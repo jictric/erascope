@@ -1,6 +1,7 @@
 # Roadmap
 
-Where Erascope is headed and in what order. Vision and phases come from the interview on 21 December 2026.
+Where Erascope is headed and in what order. Vision and phases come from two interviews on 21 December 2026: the
+first set the direction, the second (after phase 1 was built) moved relating things in time to the front.
 
 ## Vision
 
@@ -12,6 +13,13 @@ Where Erascope is headed and in what order. Vision and phases come from the inte
   search: who existed alongside Rome, what was happening in the Americas when the Middle Ages began in Europe?
 - **Value:** history becomes visible as simultaneity on one map instead of separate articles. The aha moments
   ("Cleopatra lived closer to the Moon landing than to the building of the pyramids") are what people share.
+- **Relating is the heart of it.** Many people roughly know what happened with the Egyptians, the Romans or the
+  Maya, but not how it lines up: what happened elsewhere while the pyramids were built, what the Maya were doing
+  when Rome was at its peak. Documentaries cover one empire at a time because everything at once would be too
+  much. Erascope does exactly that lining up, and keeps it readable by showing well-known reference points
+  instead of everything.
+- **Nobody knows the years.** Nobody knows when the pyramids were built, so the way in is a search for the
+  thing, not a year. The answer is a list of familiar things that happened at the same time, not a date.
 
 ### How it feels
 
@@ -39,12 +47,21 @@ Where Erascope is headed and in what order. Vision and phases come from the inte
 - **Level of detail by zoom:** in the world view large empires stand out, smaller ones appear as you zoom in,
   like place names on an online map.
 - **Time slider in era sections** that get more room where more happens.
+- **One search field for everything:** civilizations, empires, buildings, people, events and years. A result
+  jumps to its time and shows what else was happening then.
+- **"At the same time" as small cards on the map:** at their places, one card per well-known thing of that time.
+- **Civilizations with phases:** for example Egypt with Old, Middle and New Kingdom, the Maya with Preclassic,
+  Classic and Postclassic. The peak is a span, not a year. Each phase says in one line what defined it.
+- **Reference points:** buildings, people, inventions and events, chosen by how well known they are, not by kind.
+  Cultures without known borders (Caral, Stonehenge, the cities of the Indus) appear as points.
+- **Streams view:** civilizations as bands flowing side by side through time, like the "Histomap" poster of
+  1931, opened large below the map.
+- **Distances in time:** comparisons such as "Cleopatra lived closer to the Moon landing than to the building of
+  the pyramids" make a point in time tangible.
+- **Play as a documentary:** slower, with stops at key moments and a short caption; chapters; following one
+  empire.
 - **Click an empire:** first comes its life story: area over time with rise, peak and decline, next to it the
   contemporaries as bars. Below that a short, curated text.
-- **One search field for everything:** empires, people, events and years. A result jumps to the year and place.
-- **People:** rulers, thinkers, inventors with lifetime and place.
-- **Events:** wars and battles, earthquakes and volcanic eruptions, inventions and more. They appear as symbols
-  where they happened, visible in a time window around the selected year, filterable by category.
 - **Texts:** an AI writes drafts in a consistent tone, every text is checked by hand before it is published.
 
 ## Design
@@ -91,26 +108,35 @@ Showing the whole globe, 78 % of the picture is sea or empty corners and 6 % sho
 - Only change moves, nothing decorative. UI 150–250 ms, camera 600–900 ms. With Reduce Motion, borders switch,
   the camera jumps and pulses become still dots.
 
+### Play
+
+Feedback after phase 1: during play everything just crossfades into everything else; without pauses you cannot
+see what is happening. Play becomes a documentary instead:
+
+- **Documentary mode:** slower, stops at key moments with a short caption ("1206: Genghis Khan unites the
+  Mongols"), then moves on.
+- **Chapters:** jump from key moment to key moment, about 30 moments of world history, each with a stop and text.
+- **Follow an empire:** its rise and fall, the camera follows, the rest steps back.
+- Not wanted: highlighting every border change while playing (gained areas lighting up, lost ones hatched).
+  That is too much at once.
+
 ## Phases
 
-First the display of empires, then new kinds of data. After phase 1 you show Erascope to a few people and watch
-how they browse. It goes public only once phase 4 is done.
+First the display of empires, then relating things in time, then the details. After phase 2 you show Erascope
+to a few people and watch how they browse. It goes public only once phase 4 is done.
 
-### Phase 1: Display (now)
+### Phase 1: Display (done for desktop)
 
 Status on 21 December 2026: built for desktop as designed (Clear look, full-screen map, era slider, framing,
-motion). The phone view follows later.
+motion). The phone view moved to phase 4.
 
-Still open from phase 1:
+Left over from phase 1:
 
-- Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas).
 - The civilization timeline (one bar per curated civilization) is gone with the new slider. Civilizations are
-  reachable through the panel for now; phase 2 brings them back as contemporaries next to an empire's life
-  story.
+  reachable through the panel for now; phase 2 brings them back as the streams view.
+- Play crossfades year by year without pauses; phase 2 turns it into a documentary (see [Play](#play)).
 - Pulses can get dense: between 1240 and 1252 about 50 rings appear. Watch whether this reads as noise and
   thin them out if needed, for example only for changes above a size or only for states on screen.
-- Search field and layer switch (empires, people, events) from the mockups are not built yet; they arrive with
-  phase 2 and phase 4.
 
 #### Full-screen map, controls as overlays
 
@@ -172,30 +198,95 @@ Done:
 
 #### Other
 
-- Done: start view in the present instead of the year 117.
-- Open: phone view (see above).
+- Done: start view in the present instead of the year 117. Confirmed in the second interview: the start stays
+  in the present.
 
-### Phase 2: Empire in detail
+### Phase 2: Relating in time (next)
+
+The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
+
+#### Unit: civilizations
+
+Decided in the second interview. Comparisons are built on about 40 to 60 curated civilizations (Ancient Egypt,
+Rome, the Maya, China …), not on the 1,594 states from Cliopatria. "Civilization" means what people generally
+understand by it, not a strict scholarly definition. A civilization groups many Cliopatria entries (today 11
+civilizations do this via `match` patterns) and adds what Cliopatria lacks:
+
+- Phases with dates and one line each on what defined them, including how far along the civilization was
+  ("first cities, writing appears").
+- The peak as a span.
+- Regions order the streams and the lists (Europe, Near East, Africa, South Asia, East Asia, the Americas,
+  Oceania). States stay on the map as the detail you see when zooming in.
+- Edge cases, decided: China is one civilization with the dynasties as phases, like Egypt with its kingdoms.
+  Byzantium is a civilization of its own, not the late phase of Rome, because people know it as its own thing.
+
+#### Reference points
+
+- Buildings, people, inventions and events in one list, ranked by how well known they are, not by kind. A
+  possible measure: the number of Wikipedia language editions with an article (Wikidata sitelinks, CC0).
+- Start with a few hundred, each with place, time and one sentence.
+- Dates as ranges where they are uncertain ("about 2600–2560 BC"). Rather correct than tied to a single year.
+- Cultures without known borders (Caral, Stonehenge, the cities of the Indus) appear as points.
+
+#### Search and "at the same time"
+
+- One search field: a result (say, the pyramids of Giza) sets the year, moves the map there and shows what else
+  was happening.
+- What else was happening appears as small cards on the map, at their places: the best-known reference points
+  and civilization phases of that time.
+
+#### Streams view
+
+- Civilizations as bands flowing side by side through time, like the "Histomap" poster (1931). The width shows
+  size or importance, the selected year is a line across all bands.
+- Opened large below the map; the map stays the main thing.
+
+#### Distances in time
+
+- Comparisons that make a point in time tangible: "Cleopatra lived closer to the Moon landing than to the
+  building of the pyramids", "For Caesar the pyramids were older than Caesar is for us".
+
+#### Play as a documentary
+
+- Documentary mode, chapters and following an empire (see [Play](#play)).
+
+#### Test questions
+
+Erascope should answer these well. They are the benchmark for phase 2:
+
+1. What happened in the world while the great pyramids of Giza were being built?
+2. What were the Maya doing when the Roman Empire was at its largest, and how far along were they?
+3. Did Rome already exist when the Buddha lived? Who ruled China at the time?
+4. What happened in the Americas when the Middle Ages began in Europe?
+5. Who lived at the same time as Julius Caesar, in China, India and the Americas?
+6. Which empires existed when Genghis Khan lived, and which of them did he conquer?
+7. How old was the Inca Empire when the Spanish arrived?
+8. What happened in Africa while the great cathedrals were built in Europe?
+9. Did Cleopatra live closer to the Moon landing or to the building of the pyramids?
+10. What was going on in Japan when Columbus sailed to the Americas?
+11. Did the Byzantine Empire still exist when the Aztecs founded Tenochtitlan?
+12. What happened in China while Alexander the Great was conquering?
+13. Who lived at the same time as Shakespeare?
+14. How long did the Roman Empire last compared with Ancient Egypt?
+15. What did Europe look like when Angkor Wat was built?
+16. Were there still mammoths when the pyramids were built?
+
+### Phase 3: Empire in detail
 
 - An empire's life story: area over time, peak marked.
 - Contemporaries as bars next to the life story.
-- Search field for empires and years (people and events are added later).
 
-### Phase 3: English and own texts
+### Phase 4: English, own texts, phone
 
 - Make the interface translatable, English as default.
-- Curated short texts for the most important empires: AI draft, checked by hand.
+- Curated short texts for the most important civilizations and reference points: AI draft, checked by hand.
 - Replace the live fetching of Wikipedia texts (license, see below).
-
-### Phase 4: People
-
-- Important people with lifetime and place, as symbols on the map.
-- Include them in the search.
+- Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas).
 - Then: first public version.
 
 ### After that
 
-- Events: wars and battles, inventions, earthquakes and volcanic eruptions, more kinds.
+- More reference points and kinds: wars and battles, earthquakes and volcanic eruptions, more people.
 - Map styles to switch between.
 - Settle the business model.
 - Deep time (see next section).
@@ -263,7 +354,9 @@ Important because Erascope should earn money at some point:
 ## Open questions
 
 - Business model: freemium, donations, education licenses or something else.
-- Which people and how many; by what criterion they are chosen.
-- How large the time window around the selected year is for events and people.
-- How many empires get curated texts.
+- How fame is measured: Wikidata sitelinks, page views, a hand-picked list, or a mix.
+- How large the time window around the selected year is for the cards on the map.
+- Which civilizations make the first list, and where the remaining borderlines run (for example when Rome
+  ends and Byzantium begins, or whether Mesopotamia is one civilization or Sumer, Babylon and Assyria).
+- How many civilizations get curated texts.
 - How deep time connects to the rest: one continuous slider or separate modes.
