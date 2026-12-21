@@ -205,7 +205,7 @@ Done:
 
 The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
 
-Status on 21 December 2026, step 1 of 4 done: the data.
+Status on 21 December 2026, steps 1 and 2 of 4 done: the data, the search field and the cards.
 
 - 47 civilizations in `src/data/civilizations.json` with phases, peak span, region and a point on the map;
   39 are tied to Cliopatria states, 8 have no known borders and appear as points.
@@ -215,8 +215,20 @@ Status on 21 December 2026, step 1 of 4 done: the data.
 - The panel shows a civilization's phase in the selected year and all its phases; a state shows which
   civilization and phase it belongs to.
 - All texts are AI drafts and still need checking by hand.
+- One search field for civilizations, phases, reference points, Cliopatria states and years (`src/lib/find.ts`).
+  A result sets the year, selects it and moves the map.
+- Cards "at the same time" on the map: up to 12 of the best-known reference points and civilization phases,
+  placed at their spots without covering each other or the controls (`src/map/cards.ts`); a button switches
+  them off. Reference points have their own view in the panel.
+- The time window for "at the same time" is ±1 % of the slider width (`src/lib/sametime.ts`): about ±240 years
+  around the pyramids, ±21 around 1500, ±9 around 1950. The slider already gives dense eras more room, so
+  the window follows the same idea.
 
-Next steps: 2. search field and cards on the map, 3. streams view, 4. play as a documentary.
+Next steps: 3. streams view, 4. play as a documentary.
+
+Seen while building step 2: in the present the cards mostly show modern countries ("USA · Weltmacht"), because
+fame counts their "History of …" articles; and the list "at the same time" puts Europe first. Both come from
+the fame measure (see [Open points: data](#open-points-data)).
 
 #### Unit: civilizations
 
@@ -381,7 +393,6 @@ Important because Erascope should earn money at some point:
 
 - Business model: freemium, donations, education licenses or something else.
 - How fame is measured: Wikidata sitelinks, page views, a hand-picked list, or a mix.
-- How large the time window around the selected year is for the cards on the map.
 - Which civilizations make the first list, and where the remaining borderlines run (for example when Rome
   ends and Byzantium begins, or whether Mesopotamia is one civilization or Sumer, Babylon and Assyria).
 - How many civilizations get curated texts.

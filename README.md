@@ -53,6 +53,15 @@ The interface is still in German; English is planned (see [ROADMAP.md](ROADMAP.m
 
 Erascope opens in the present (2024) and frames the states of that year.
 
+- **Search:** one field at the top for civilizations, their phases, buildings, people, inventions, events,
+  states from Cliopatria and years (`/` jumps into it). A result sets the year, selects it and moves the map:
+  to its borders, or to the world of that year when it has none. A civilization jumps to its peak, a phase,
+  building, person or event to the middle of its time, a state to the year it was largest.
+- **At the same time:** small cards on the map show the best-known reference points and civilization phases
+  around the selected year, at their places; the selected one is dark and always shown. "At the same time"
+  spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. Cards
+  never cover each other or the controls, state labels make way for them, and they hide while playing. The
+  button "Zur selben Zeit" switches them off. Clicking a card opens it in the panel without changing the year.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
   Up/Down for a hundred) or play. The slider is split into eras that get more room where more happens; the
   curve above it shows how many borders change. Typing a year into "Gehe zu Jahr" (e.g. `44 v. Chr.`, `-753`,
@@ -65,11 +74,14 @@ Erascope opens in the present (2024) and frames the states of that year.
   the map to it.
 - **Civilization view:** what defined the civilization in the selected year and how far along it was, its
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
+- **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
+  built"), the civilization it belongs to and what else happened at the same time.
 - **Watch the changes:** borders crossfade while you scrub or play; rings pulse where a border really changed.
   With "reduce motion" switched on in the system, borders switch, the camera jumps and the rings stand still.
 - **Zoom:** mouse wheel, dragging or the buttons at the bottom right; the lowest button frames the states of
   the year again.
-- **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`).
+- **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
+  `?jahr=-2577&bezug=giza-pyramid`).
 
 ## Structure
 
@@ -89,9 +101,13 @@ src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
 src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
+src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
+src/lib/sametime.ts         what counts as "at the same time" around a year
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
-src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses)
+src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses, cards)
+src/search/SearchBox.tsx    search field with results
+src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
 src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right
 ```

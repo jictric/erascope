@@ -38,6 +38,11 @@ export function formatSpan(from: number, to: number, fromApprox = false): string
   return `${a} – ${b}`;
 }
 
+/** Zeitpunkt oder Zeitspanne eines Bezugspunkts: „ca. 2560 v. Chr.“ oder „100 – 44 v. Chr.“. */
+export function formatWhen([from, to]: readonly [number, number], approx = false): string {
+  return from === to ? (approx ? 'ca. ' : '') + formatYear(from) : formatSpan(from, to, approx);
+}
+
 /**
  * Liest Eingaben wie „44 v. Chr.“, „-44“, „117“, „117 n. Chr.“, „753 BC“ oder „1066 AD“.
  * Gibt null zurück, wenn nichts Sinnvolles erkannt wird.

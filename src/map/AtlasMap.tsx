@@ -6,6 +6,8 @@ import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { formatArea, formatYear } from '../lib/year';
 import { STRONG } from '../theme';
+import { KindIcon, type IconKind } from '../ui/KindIcon';
+import { placeCards, type CardInput } from './cards';
 import { createScene, drawMap, isDot, pulseLife, rowGeo, type Dot, type Pulse, type Rect, type Scene } from './draw';
 
 export interface Insets {
@@ -22,6 +24,17 @@ export interface CameraRequest {
   target: 'world' | 'selection';
   /** Bei selection: einpassen (aus Listen) statt nur sichtbar machen (Klick auf der Karte). */
   fit?: boolean;
+}
+
+/** Eine Karte „zur selben Zeit“ an ihrem Ort. */
+export interface MapMoment {
+  key: string;
+  at: [number, number];
+  kind: IconKind;
+  title: string;
+  sub: string;
+  /** Ausgewählt: steht immer zuerst und hebt sich ab. */
+  selected: boolean;
 }
 
 interface Props {
@@ -43,6 +56,11 @@ interface Props {
   /** Bereiche unter Bedienelementen, in denen keine Beschriftung stehen soll. */
   obstacles: Rect[];
   camera: CameraRequest;
+  /** Ist rechts das Panel offen? Dann bleibt dort Platz frei. */
+  panelOpen: boolean;
+  /** Karten „zur selben Zeit“, die wichtigsten zuerst. */
+  moments: MapMoment[];
+  onPickMoment: (key: string) => void;
   /** Jemand zieht, zoomt oder klickt auf der Karte. */
   onInteract?: () => void;
 }
@@ -57,6 +75,8 @@ interface Hover {
 const FADE_MS = 220;
 const MAX_PULSES = 60;
 const MAX_ZOOM = 32;
+/** So viele Karten „zur selben Zeit“ stehen höchstens auf der Karte. */
+const MAX_CARDS = 12;
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -102,6 +122,9 @@ export function AtlasMap({
   panelInset,
   obstacles,
   camera,
+  panelOpen,
+  moments,
+  onPickMoment,
   onInteract,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -118,6 +141,9 @@ export function AtlasMap({
   const hitCtx = useMemo(() => document.createElement('canvas').getContext('2d'), []);
   const interactRef = useRef(onInteract);
   interactRef.current = onInteract;
+  const momentEls = useRef(new Map<string, HTMLDivElement>());
+  /** Gemessene Kartengrößen, je Inhalt. */
+  const cardSizes = useRef(new Map<string, [number, number]>());
 
   // Größe des Fensters beobachten
   useEffect(() => {
@@ -143,8 +169,47 @@ export function AtlasMap({
   );
 
   // Alles, was der Zeichner braucht, in einer Ref, damit Zoom-Frames nicht neu rendern
-  const live = useRef({ rows, isSelected, labelFor, obstacles, hoverId: undefined as number | undefined });
-  live.current = { rows, isSelected, labelFor, obstacles, hoverId: hover?.row.id };
+  const live = useRef({ rows, isSelected, labelFor, obstacles, moments, hoverId: undefined as number | undefined });
+  live.current = { rows, isSelected, labelFor, obstacles, moments, hoverId: hover?.row.id };
+
+  /** Legt die Karten für die aktuelle Ansicht und gibt die belegten Flächen zurück. */
+  const layoutMoments = useCallback(
+    (t: ZoomTransform): Rect[] => {
+      if (!scene) return [];
+      const list = live.current.moments;
+      const inputs: CardInput[] = [];
+      for (const m of list) {
+        const el = momentEls.current.get(m.key);
+        const p = scene.projection(m.at);
+        if (!el || !p) continue;
+        const sizeKey = `${m.key}|${m.title}|${m.sub}|${m.selected}`;
+        let size = cardSizes.current.get(sizeKey);
+        if (!size) {
+          const card = el.querySelector<HTMLElement>('.moment-card');
+          if (!card?.offsetWidth) continue;
+          size = [card.offsetWidth, card.offsetHeight];
+          cardSizes.current.set(sizeKey, size);
+        }
+        inputs.push({ key: m.key, x: p[0] * t.k + t.x, y: p[1] * t.k + t.y, w: size[0], h: size[1] });
+      }
+      const placed = placeCards(inputs, live.current.obstacles, [0, 0, scene.width, scene.height], MAX_CARDS);
+      const byKey = new Map(placed.map((p) => [p.key, p]));
+      for (const c of inputs) {
+        const el = momentEls.current.get(c.key);
+        const p = byKey.get(c.key);
+        if (!el) continue;
+        if (!p) {
+          el.style.visibility = 'hidden';
+          continue;
+        }
+        el.style.transform = `translate(${c.x}px, ${c.y}px)`;
+        el.dataset.side = p.side;
+        el.style.visibility = 'visible';
+      }
+      return placed.map((p) => p.rect);
+    },
+    [scene],
+  );
 
   const draw = useCallback(() => {
     cancelAnimationFrame(frameRef.current);
@@ -156,6 +221,8 @@ export function AtlasMap({
       const t = transformRef.current;
       const reduce = reduceMotion();
       pulsesRef.current = pulsesRef.current.filter((p) => now - p.t0 < pulseLife(reduce));
+      // Erst die Karten legen: Wo sie stehen, weichen die Namen der Staaten aus
+      const cards = layoutMoments(t);
       dotsRef.current = drawMap({
         ctx,
         dpr,
@@ -165,6 +232,7 @@ export function AtlasMap({
         now,
         reduceMotion: reduce,
         ...live.current,
+        obstacles: [...live.current.obstacles, ...cards],
       });
 
       // Altes Bild ausblenden, solange sich die Ansicht nicht bewegt hat
@@ -183,7 +251,7 @@ export function AtlasMap({
       }
       if (busy) frameRef.current = requestAnimationFrame(frame);
     });
-  }, [scene]);
+  }, [scene, layoutMoments]);
 
   // Canvas-Auflösung an Größe und Pixeldichte anpassen
   useEffect(() => {
@@ -229,10 +297,14 @@ export function AtlasMap({
 
   useEffect(() => {
     draw();
-  }, [rows, isSelected, hover, obstacles, year, draw]);
+  }, [rows, isSelected, hover, obstacles, year, moments, draw]);
 
   useEffect(() => {
-    document.fonts?.ready.then(() => draw());
+    document.fonts?.ready.then(() => {
+      // Mit der richtigen Schrift sind die Karten anders breit
+      cardSizes.current.clear();
+      draw();
+    });
   }, [draw]);
 
   const setView = useCallback((t: ZoomTransform) => {
@@ -266,8 +338,6 @@ export function AtlasMap({
     [scene, setView],
   );
 
-  const panelOpen = selectedName !== undefined || selectedCiv !== undefined;
-
   /** Freier Bildschirmbereich zwischen den Bedienelementen. */
   const freeRect = useCallback(
     (withPanel: boolean): Rect =>
@@ -285,10 +355,15 @@ export function AtlasMap({
         .filter((r) => !r.relation)
         .map((r) => rowGeo(scene, r).box)
         .filter((b) => b[2] - b[0] < worldW * 0.6);
+      // Was zur selben Zeit geschah, gehört zur Welt des Jahres, auch ohne Staat ringsum
+      for (const m of moments) {
+        const p = scene.projection(m.at);
+        if (p) boxes.push([p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1]);
+      }
       const box = unionBox(boxes);
       return fitTransform(box ? pad(box, 0.06) : scene.world, freeRect(withPanel), 1, 6);
     },
-    [scene, rows, freeRect],
+    [scene, rows, moments, freeRect],
   );
 
   /** Rechteck um die Auswahl in diesem Jahr, mit etwas Luft, oder null. */
@@ -397,8 +472,24 @@ export function AtlasMap({
     if (canvas && zoomRef.current) zoomRef.current.scaleBy(select(canvas), factor);
   };
   const fitWorld = () => {
-    const t = worldTransform(selectedName !== undefined || selectedCiv !== undefined);
+    const t = worldTransform(panelOpen);
     if (t) glide(t);
+  };
+
+  // Mausrad über einer Karte zoomt trotzdem die Karte
+  const forwardWheel = (e: React.WheelEvent) => {
+    canvasRef.current?.dispatchEvent(
+      new WheelEvent('wheel', {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        deltaX: e.deltaX,
+        deltaY: e.deltaY,
+        deltaMode: e.deltaMode,
+        ctrlKey: e.ctrlKey,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
   };
 
   // Hinweiskarte neben dem Zeiger, an den Rändern auf die andere Seite
@@ -455,6 +546,36 @@ export function AtlasMap({
         onMouseLeave={() => setHover(null)}
         onClick={(e) => onPick(hit(e.clientX, e.clientY)?.row.name ?? null)}
       />
+      <div className="moments" aria-label="Zur selben Zeit">
+        {moments.map((m) => (
+          <div
+            key={m.key}
+            className={m.selected ? 'moment is-selected' : 'moment'}
+            data-kind={m.kind}
+            ref={(el) => {
+              if (el) momentEls.current.set(m.key, el);
+              else momentEls.current.delete(m.key);
+            }}
+          >
+            <span className="moment-pin" aria-hidden="true" />
+            <button
+              type="button"
+              className="moment-card"
+              aria-pressed={m.selected}
+              onClick={() => onPickMoment(m.key)}
+              onWheel={forwardWheel}
+            >
+              <span className="kind-badge" data-kind={m.kind}>
+                <KindIcon kind={m.kind} size={12} />
+              </span>
+              <span className="moment-text">
+                <strong>{m.title}</strong>
+                <small>{m.sub}</small>
+              </span>
+            </button>
+          </div>
+        ))}
+      </div>
       {tip}
       <div className="map-zoom card" style={{ right: 20 + (panelOpen ? panelInset : 0), bottom: bottom + 12 }}>
         <button type="button" aria-label="Vergrößern" onClick={() => zoomBy(1.6)}>

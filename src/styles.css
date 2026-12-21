@@ -793,3 +793,308 @@ button {
     right: 20px;
   }
 }
+
+/* ---------- Suche ---------- */
+
+.top-bar {
+  position: absolute;
+  left: 320px;
+  top: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.search {
+  position: relative;
+  width: clamp(240px, calc(100vw - 760px), 380px);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px 0 14px;
+  border-radius: 12px;
+}
+
+.search-field:focus-within {
+  box-shadow: var(--shadow), 0 0 0 2px var(--accent);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.search-field input::placeholder {
+  color: var(--muted);
+}
+
+.search-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.search-drop {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.search-list {
+  list-style: none;
+  max-height: min(60vh, 460px);
+  overflow-y: auto;
+}
+
+.search-list[hidden] {
+  display: none;
+}
+
+.search-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search-list li.is-active {
+  background: var(--hover);
+}
+
+.search-list small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.search-list .search-none {
+  font-size: 13px;
+  color: var(--muted);
+  cursor: default;
+}
+
+.search-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.search-examples button {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.search-examples button:hover {
+  background: var(--hover);
+}
+
+.moments-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.moments-toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: rgba(37, 99, 235, 0.25);
+  color: var(--accent-ink);
+}
+
+/* ---------- Arten: Form und Farbe, nie Größe ---------- */
+
+[data-kind='building'] {
+  --k: #a8693a;
+}
+[data-kind='person'] {
+  --k: #c8465a;
+}
+[data-kind='invention'] {
+  --k: #a97c0c;
+}
+[data-kind='event'] {
+  --k: #7a55c2;
+}
+[data-kind='civ'] {
+  --k: #2f7d4f;
+}
+[data-kind='polity'] {
+  --k: #6b7280;
+}
+[data-kind='year'] {
+  --k: #374151;
+}
+
+.kind-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--k, var(--ink-3));
+  color: #fff;
+}
+
+.kind-badge.lg {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- Karten „zur selben Zeit“ ---------- */
+
+.moments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.moment {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+
+.moment.is-selected {
+  z-index: 1;
+}
+
+.moment-pin {
+  position: absolute;
+  left: -4.5px;
+  top: -4.5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--k);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+}
+
+.moment-card {
+  position: absolute;
+  left: 0;
+  bottom: 9px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 220px;
+  padding: 4px 11px 4px 4px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: moment-in 180ms ease-out;
+}
+
+.moment[data-side='below'] .moment-card {
+  top: 9px;
+  bottom: auto;
+}
+
+.moment-card:hover {
+  box-shadow: var(--shadow);
+}
+
+.moment-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.moment-text strong,
+.moment-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-text strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moment-text small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.moment.is-selected .moment-card {
+  border-color: transparent;
+  background: var(--dark);
+}
+
+.moment.is-selected .moment-text strong {
+  color: #fff;
+}
+
+.moment.is-selected .moment-text small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@keyframes moment-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-card {
+    animation: none;
+  }
+}

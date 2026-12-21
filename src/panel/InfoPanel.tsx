@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Atlas, Civ, Polity, PolityRow } from '../lib/data';
-import { deTitle, duration, midYear, phaseAt, regionName, t, type Phase } from '../lib/history';
+import type { Atlas, Civ, Polity } from '../lib/data';
+import { peakYear } from '../lib/find';
+import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
+import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
-import { formatArea, formatNumber, formatSpan, formatYear, overlap, yearsBetween } from '../lib/year';
+import { formatArea, formatNumber, formatSpan, formatWhen, formatYear, overlap, yearsBetween } from '../lib/year';
 import { swatchFor } from '../theme';
+import { KindIcon } from '../ui/KindIcon';
 
 interface Props {
   atlas: Atlas;
@@ -99,17 +102,6 @@ function Facts({ items }: { items: [string, string][] }) {
   );
 }
 
-/** Jahr für „Zum Höhepunkt“: dort, wo die Zivilisation in ihrer Blüte am größten ist. */
-function peakYear(civ: Civ, rows: PolityRow[]): number | undefined {
-  if (!civ.peak) return undefined;
-  const [a, b] = civ.peak;
-  let best: PolityRow | undefined;
-  for (const r of rows)
-    if (r.civ === civ.id && !r.relation && r.from <= b && r.to >= a && (!best || r.area > best.area)) best = r;
-  if (!best) return midYear(civ.peak);
-  return Math.min(b, Math.max(a, midYear([best.from, best.to])));
-}
-
 const phaseSpan = (p: Phase) => formatSpan(p.from, p.to, p.approx);
 
 function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: number) => void }) {
@@ -196,6 +188,107 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   );
 }
 
+/** Wie der Bezugspunkt im gewählten Jahr dasteht: gebaut, geboren, vorbei. */
+function refNow(r: Ref, year: number): string {
+  const [a, b] = r.when;
+  const ca = r.approx ? 'etwa ' : '';
+  const n = (from: number, to: number) => `${ca}${formatNumber(yearsBetween(from, to))}`;
+  if (year < a) {
+    if (r.kind === 'person') return `Wird in ${n(year, a)} Jahren geboren.`;
+    if (r.kind === 'building') return `Baubeginn in ${n(year, a)} Jahren.`;
+    return `In ${n(year, a)} Jahren.`;
+  }
+  if (year > b) {
+    if (r.kind === 'person') return `Gestorben vor ${n(b, year)} Jahren.`;
+    if (r.kind === 'building') return `Fertig seit ${n(b, year)} Jahren.`;
+    return `Vor ${n(b, year)} Jahren.`;
+  }
+  if (r.kind === 'person') return `Lebt, ist ${n(a, year)} Jahre alt.`;
+  if (r.kind === 'building') return a === b ? 'Wird in diesem Jahr gebaut.' : 'Wird gerade gebaut.';
+  return a === b ? 'Geschieht in diesem Jahr.' : 'Ist im Gange.';
+}
+
+const momentTitle = (m: Moment) => (m.type === 'ref' ? t(m.ref.name) : t(m.civ.short ?? m.civ.name));
+const momentSub = (m: Moment) =>
+  m.type === 'ref' ? formatWhen(m.ref.when, m.ref.approx) : m.phase ? t(m.phase.name) : 'Zivilisation';
+
+/** Was sonst zur selben Zeit bekannt ist, die bekanntesten zuerst. */
+function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; onSelect: (s: Selection) => void }) {
+  const list = momentsAt(year)
+    .filter((m) => m.key !== exclude)
+    .slice(0, 10);
+  if (!list.length) return null;
+  return (
+    <div className="panel-section">
+      <h3 className="panel-h3">Zur selben Zeit</h3>
+      <ul className="panel-list">
+        {list.map((m) => (
+          <li key={m.key}>
+            <button
+              type="button"
+              onClick={() => onSelect(m.type === 'ref' ? { kind: 'ref', id: m.ref.id } : { kind: 'civ', id: m.civ.id })}
+            >
+              <span className="kind-badge" data-kind={m.type === 'ref' ? m.ref.kind : 'civ'}>
+                <KindIcon kind={m.type === 'ref' ? m.ref.kind : 'civ'} size={12} />
+              </span>
+              <span className="grow">
+                {momentTitle(m)}
+                <small>{momentSub(m)}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 'selection'>) {
+  const civ = r.civ ? atlas.civs.find((c) => c.id === r.civ) : undefined;
+  const mid = midYear(r.when);
+  const phase = civ ? phaseAt(civ, mid) : undefined;
+  const length = yearsBetween(r.when[0], r.when[1]);
+  const inside = r.when[0] <= year && year <= r.when[1];
+  return (
+    <>
+      <header className="panel-head">
+        <span className="panel-eyebrow">
+          {t(KIND_NAMES[r.kind])} · {t(r.place)}
+        </span>
+        <h2>
+          <span className="kind-badge lg" data-kind={r.kind}>
+            <KindIcon kind={r.kind} size={16} />
+          </span>
+          {t(r.name)}
+        </h2>
+        <p className="panel-span">
+          {formatWhen(r.when, r.approx)}
+          {length > 0 && ` · ${r.approx ? 'ca. ' : ''}${formatNumber(length)} Jahre`}
+        </p>
+      </header>
+      <p className="panel-text">{t(r.text)}</p>
+      <div className="panel-now-box">
+        <span className="panel-now-label">Im Jahr {formatYear(year)}</span>
+        <p>{refNow(r, year)}</p>
+      </div>
+      {!inside && (
+        <button type="button" className="panel-action" onClick={() => onYear(mid)}>
+          Zu {formatYear(mid)} springen
+        </button>
+      )}
+      {civ && (
+        <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
+          <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
+          Gehört zu: {t(civ.name)}
+          {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
+        </button>
+      )}
+      <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
+      <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />
+    </>
+  );
+}
+
 function PolityView({ polity, atlas, year, onSelect }: { polity: Polity } & Omit<Props, 'selection' | 'onYear'>) {
   const civ = atlas.civs.find((c) => c.id === polity.civ);
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
@@ -238,8 +331,9 @@ export function InfoPanel(props: Props) {
   const { atlas, selection, onSelect } = props;
   const civ = selection?.kind === 'civ' ? atlas.civs.find((c) => c.id === selection.id) : undefined;
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
-  if (!civ && !polity) return null;
-  const title = civ ? t(civ.name) : (polity?.label ?? '');
+  const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
+  if (!civ && !polity && !r) return null;
+  const title = civ ? t(civ.name) : r ? t(r.name) : (polity?.label ?? '');
 
   return (
     <aside className="panel card" aria-label={`Details: ${title}`}>
@@ -249,7 +343,13 @@ export function InfoPanel(props: Props) {
         </svg>
       </button>
       <div className="panel-inner">
-        {civ ? <CivView civ={civ} {...props} /> : polity ? <PolityView polity={polity} {...props} /> : null}
+        {civ ? (
+          <CivView civ={civ} {...props} />
+        ) : r ? (
+          <RefView r={r} {...props} />
+        ) : polity ? (
+          <PolityView polity={polity} {...props} />
+        ) : null}
       </div>
     </aside>
   );

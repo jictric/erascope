@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve, posToYear, yearToPos } from './lib/eras';
-import { t } from './lib/history';
+import { foundSelection, foundYear, type Found } from './lib/find';
+import { civ as civById, ref as refById, t } from './lib/history';
+import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, writeUrl, type Selection } from './lib/url';
-import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
-import { AtlasMap, type CameraRequest, type Insets } from './map/AtlasMap';
+import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
+import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map/AtlasMap';
 import type { Rect } from './map/draw';
 import { InfoPanel } from './panel/InfoPanel';
+import { SearchBox } from './search/SearchBox';
 import { TimeSlider } from './timeline/TimeSlider';
 
 /** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
@@ -19,6 +22,18 @@ const INSETS: Insets = { top: 104, right: 20, bottom: 176, left: 20 };
 const PANEL_INSET = 400;
 
 const HINT_KEY = 'erascope:hint-seen';
+const MOMENTS_KEY = 'erascope:moments';
+
+/** Suchfeld und Schalter oben neben der Jahresanzeige. */
+const SEARCH_BOX: Rect = [300, 0, 900, 80];
+/** So viele Kandidaten bekommen eine Karte; welche Platz finden, entscheidet die Karte. */
+const MOMENT_CANDIDATES = 24;
+
+function toMapMoment(m: Moment, selected: boolean): MapMoment {
+  return m.type === 'ref'
+    ? { key: m.key, at: m.at, kind: m.ref.kind, title: t(m.ref.name), sub: formatWhen(m.ref.when, m.ref.approx), selected }
+    : { key: m.key, at: m.at, kind: 'civ', title: t(m.civ.short ?? m.civ.name), sub: m.phase ? t(m.phase.name) : 'Zivilisation', selected };
+}
 
 /** Abspielen: Reglerbreiten pro Sekunde, die ganze Geschichte dauert gut eine Minute. */
 const PLAY_SPEED = 0.016;
@@ -51,7 +66,25 @@ export default function App() {
       return false;
     }
   });
+  const [showMoments, setShowMoments] = useState(() => {
+    try {
+      return localStorage.getItem(MOMENTS_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  });
   const vp = useViewport();
+
+  const toggleMoments = useCallback(() => {
+    setShowMoments((on) => {
+      try {
+        localStorage.setItem(MOMENTS_KEY, on ? 'off' : 'on');
+      } catch {
+        // Dann gilt die Wahl nur bis zum Neuladen
+      }
+      return !on;
+    });
+  }, []);
 
   const closeHint = useCallback(() => {
     setHint(false);
@@ -166,7 +199,44 @@ export default function App() {
   const panelOpen = Boolean(
     atlas &&
       ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
-        (selection?.kind === 'polity' && atlas.polities.has(selection.name))),
+        (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
+        (selection?.kind === 'ref' && refById(selection.id))),
+  );
+
+  // Karten „zur selben Zeit“: die Auswahl immer, die übrigen nur, wenn eingeschaltet und nicht beim Abspielen
+  const moments = useMemo<MapMoment[]>(() => {
+    if (!atlas) return [];
+    const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
+    const c = selection?.kind === 'civ' ? civById(selection.id) : undefined;
+    const pinned = r ? refMoment(r) : c && c.from <= year && year <= c.to ? civMoment(c, year) : undefined;
+    const rest = showMoments && !playing ? momentsAt(year).slice(0, MOMENT_CANDIDATES) : [];
+    return [
+      ...(pinned ? [toMapMoment(pinned, true)] : []),
+      ...rest.filter((m) => m.key !== pinned?.key).map((m) => toMapMoment(m, false)),
+    ];
+  }, [atlas, year, selection, showMoments, playing]);
+
+  const pickMoment = useCallback((key: string) => {
+    const [kind, id] = key.split(':');
+    setSelection(kind === 'ref' ? { kind: 'ref', id } : { kind: 'civ', id });
+  }, []);
+
+  /** Suchtreffer: ins passende Jahr springen, auswählen und die Kamera mitnehmen. */
+  const pickFound = useCallback(
+    (f: Found) => {
+      if (!atlas) return;
+      const y = normalizeYear(foundYear(f, atlas.rows));
+      const sel = foundSelection(f);
+      setPlaying(false);
+      setYear(y);
+      setSelection(sel);
+      // Mit Grenzen auf der Karte: dorthin einpassen. Sonst die Welt des Jahres samt der Karten zeigen.
+      const hasArea =
+        (sel?.kind === 'polity' && atlas.polities.get(sel.name)?.rows.some((r) => r.from <= y && y <= r.to)) ||
+        (sel?.kind === 'civ' && atlas.rows.some((r) => r.civ === sel.id && !r.relation && r.from <= y && y <= r.to));
+      fly(hasArea ? 'selection' : 'world', true);
+    },
+    [atlas, setYear, fly],
   );
 
   // Unter diesen Flächen liegen Bedienelemente, dort keine Beschriftung
@@ -174,6 +244,7 @@ export default function App() {
     const { w, h } = vp;
     const list: Rect[] = [
       [0, 0, 340, INSETS.top],
+      SEARCH_BOX,
       [0, h - INSETS.bottom, w, h],
       [w - (panelOpen ? PANEL_INSET : 0) - 84, h - INSETS.bottom - 160, w, h],
     ];
@@ -207,6 +278,9 @@ export default function App() {
           panelInset={PANEL_INSET}
           obstacles={obstacles}
           camera={camera}
+          panelOpen={panelOpen}
+          moments={moments}
+          onPickMoment={pickMoment}
           onInteract={hint ? closeHint : undefined}
         />
       ) : (
@@ -225,6 +299,31 @@ export default function App() {
           </p>
         )}
       </header>
+
+      {atlas && (
+        <div className="top-bar">
+          <SearchBox polities={atlas.polities} onPick={pickFound} />
+          <button
+            type="button"
+            className="moments-toggle card"
+            aria-pressed={showMoments}
+            title="Karten mit dem, was zur selben Zeit geschah"
+            onClick={toggleMoments}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 9h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Zur selben Zeit
+          </button>
+        </div>
+      )}
 
       {atlas?.sample && (
         <p className="banner card">
@@ -249,7 +348,9 @@ export default function App() {
       {atlas && hint && !panelOpen && (
         <div className="hint" role="note">
           <p className="hint-title">Du startest in der Gegenwart</p>
-          <p className="hint-text">Zieh das Jahr zurück oder klick einen Staat an, um seine Geschichte zu sehen.</p>
+          <p className="hint-text">
+            Such nach etwas, das du kennst, etwa den Pyramiden. Oder zieh das Jahr zurück und klick einen Staat an.
+          </p>
           <button type="button" className="hint-close" aria-label="Hinweis schließen" onClick={closeHint}>
             <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />

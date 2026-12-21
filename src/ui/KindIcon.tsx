@@ -1,0 +1,28 @@
+// Ein Symbol je Art: Die Art zeigt sich an Form und Farbe, nie an der Größe (ROADMAP, „Big and small“).
+import type { RefKind } from '../lib/history';
+
+export type IconKind = RefKind | 'civ' | 'polity' | 'year';
+
+const PATHS: Record<IconKind, string> = {
+  // Tempel mit Säulen
+  building: 'M3 20h18M5 10h14M12 3.5 20 8.5H4ZM7 10v7.5M12 10v7.5M17 10v7.5',
+  person: 'M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5ZM5 20.5c.6-3.7 3.4-6 7-6s6.4 2.3 7 6',
+  // Glühbirne
+  invention: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z',
+  // Stern
+  event: 'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7-5.1-2.9-5.1 2.9 1.1-5.7-4.3-4 5.8-.7Z',
+  // Krone
+  civ: 'M4 18.5h16M5 18.5 3.5 8l5 4 3.5-6.5 3.5 6.5 5-4L19 18.5',
+  // Landkarte
+  polity: 'M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.5v13M15 6.5v13',
+  // Uhr
+  year: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7.5V12l3 2',
+};
+
+export function KindIcon({ kind, size = 14 }: { kind: IconKind; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="kind-icon">
+      <path d={PATHS[kind]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
