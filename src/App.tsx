@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve, posToYear, yearToPos } from './lib/eras';
@@ -11,6 +11,7 @@ import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map
 import type { Rect } from './map/draw';
 import { InfoPanel } from './panel/InfoPanel';
 import { SearchBox } from './search/SearchBox';
+import { Streams } from './streams/Streams';
 import { TimeSlider } from './timeline/TimeSlider';
 
 /** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
@@ -18,6 +19,10 @@ const START_YEAR = MAX_YEAR;
 
 /** Freie Kartenfläche zwischen Jahresanzeige oben und Zeitregler unten. */
 const INSETS: Insets = { top: 104, right: 20, bottom: 176, left: 20 };
+/** Die Ströme machen den Regler höher: Kopfzeile, Abstände und Trennlinie kommen zur Bänderfläche dazu. */
+const STREAMS_CHROME = 43;
+/** Höhe der Bänderfläche, abhängig von der Fensterhöhe. */
+const streamsHeight = (vh: number) => Math.max(200, Math.min(340, Math.round(vh * 0.32)));
 /** Breite des Panels samt Abstand. */
 const PANEL_INSET = 400;
 
@@ -25,7 +30,7 @@ const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
 
 /** Suchfeld und Schalter oben neben der Jahresanzeige. */
-const SEARCH_BOX: Rect = [300, 0, 900, 80];
+const SEARCH_BOX: Rect = [300, 0, 1010, 80];
 /** So viele Kandidaten bekommen eine Karte; welche Platz finden, entscheidet die Karte. */
 const MOMENT_CANDIDATES = 24;
 
@@ -73,7 +78,13 @@ export default function App() {
       return true;
     }
   });
+  const [streams, setStreams] = useState(false);
   const vp = useViewport();
+  const streamsH = streamsHeight(vp.h);
+  const insets = useMemo<Insets>(
+    () => ({ ...INSETS, bottom: INSETS.bottom + (streams ? streamsH + STREAMS_CHROME : 0) }),
+    [streams, streamsH],
+  );
 
   const toggleMoments = useCallback(() => {
     setShowMoments((on) => {
@@ -100,6 +111,12 @@ export default function App() {
     (target: CameraRequest['target'], fit?: boolean) => setCamera((c) => ({ seq: c.seq + 1, target, fit })),
     [],
   );
+
+  // Der Regler wird höher oder niedriger, die Karte passt sich der neuen Fläche an
+  const toggleStreams = useCallback(() => {
+    setStreams((on) => !on);
+    fly(selection ? 'selection' : 'world');
+  }, [fly, selection]);
 
   useEffect(() => {
     loadAtlas()
@@ -243,21 +260,21 @@ export default function App() {
   const obstacles = useMemo<Rect[]>(() => {
     const { w, h } = vp;
     const list: Rect[] = [
-      [0, 0, 340, INSETS.top],
+      [0, 0, 340, insets.top],
       SEARCH_BOX,
-      [0, h - INSETS.bottom, w, h],
-      [w - (panelOpen ? PANEL_INSET : 0) - 84, h - INSETS.bottom - 160, w, h],
+      [0, h - insets.bottom, w, h],
+      [w - (panelOpen ? PANEL_INSET : 0) - 84, h - insets.bottom - 160, w, h],
     ];
     if (panelOpen) list.push([w - PANEL_INSET, 0, w, h]);
-    if (hint) list.push([w - 480, h - INSETS.bottom - 110, w - 200, h - INSETS.bottom]);
+    if (hint) list.push([w - 480, h - insets.bottom - 110, w - 200, h - insets.bottom]);
     return list;
-  }, [vp, panelOpen, hint]);
+  }, [vp, panelOpen, hint, insets]);
 
   const areaCount = active.filter((r) => !r.relation).length;
   const { num, era } = splitYear(year);
 
   return (
-    <div className="app">
+    <div className="app" style={{ '--bottom': `${insets.bottom}px` } as CSSProperties}>
       {atlas ? (
         <AtlasMap
           land={atlas.land}
@@ -274,7 +291,7 @@ export default function App() {
             if (name) fly('selection', false);
           }}
           ariaLabel={`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`}
-          insets={INSETS}
+          insets={insets}
           panelInset={PANEL_INSET}
           obstacles={obstacles}
           camera={camera}
@@ -321,6 +338,24 @@ export default function App() {
               />
             </svg>
             Zur selben Zeit
+          </button>
+          <button
+            type="button"
+            className="moments-toggle card"
+            aria-pressed={streams}
+            title="Alle Zivilisationen nebeneinander durch die Zeit"
+            onClick={toggleStreams}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 7c3 0 4-2 7-2s4 3 7 3 3-1 4-1M3 12c3 0 4 1 7 1s4-2 7-2 3 1 4 1M3 17c3 0 4-1 7-1s4 2 7 2 3-1 4-1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            Ströme
           </button>
         </div>
       )}
@@ -373,6 +408,26 @@ export default function App() {
             setPlaying((p) => !p);
           }}
           activity={activity}
+          above={
+            streams && (
+              <Streams
+                civs={atlas.civs}
+                rows={atlas.rows}
+                height={streamsH}
+                year={year}
+                selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+                onYear={setYear}
+                onPick={(id, y) => {
+                  setPlaying(false);
+                  setYear(y);
+                  setSelection({ kind: 'civ', id });
+                  const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
+                  fly(hasArea ? 'selection' : 'world', true);
+                }}
+                onClose={toggleStreams}
+              />
+            )
+          }
         />
       )}
     </div>

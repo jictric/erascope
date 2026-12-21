@@ -62,6 +62,11 @@ Erascope opens in the present (2024) and frames the states of that year.
   spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. Cards
   never cover each other or the controls, state labels make way for them, and they hide while playing. The
   button "Zur selben Zeit" switches them off. Clicking a card opens it in the panel without changing the year.
+- **Streams:** the button "Ströme" opens all civilizations as bands flowing side by side through time, above
+  the time slider and on the same time axis. Each region has its own lane (from the Americas in the west to
+  Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its
+  peak and thin white lines mark its phases. Hover a band for its phase in that year; click it to jump there and
+  select the civilization; click empty space or drag to move the year.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
   Up/Down for a hundred) or play. The slider is split into eras that get more room where more happens; the
   curve above it shows how many borders change. Typing a year into "Gehe zu Jahr" (e.g. `44 v. Chr.`, `-753`,
@@ -103,10 +108,12 @@ src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year
+src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
 src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses, cards)
 src/search/SearchBox.tsx    search field with results
+src/streams/Streams.tsx     streams view above the time slider
 src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
 src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right

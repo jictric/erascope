@@ -235,8 +235,14 @@ button {
   left: 20px;
   right: 20px;
   bottom: 20px;
-  height: 136px;
-  padding: 14px 20px;
+  /* 13 + 108 + 13 + Rand = 136 px, so hoch wie INSETS in App.tsx es annimmt */
+  padding: 13px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.slider-row {
+  height: 108px;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -411,7 +417,7 @@ button {
 .hint {
   position: absolute;
   right: 200px;
-  bottom: 188px;
+  bottom: calc(var(--bottom, 176px) + 12px);
   width: 270px;
   padding: 14px 40px 14px 16px;
   border-radius: 12px;
@@ -470,7 +476,7 @@ button {
   top: 20px;
   right: 20px;
   width: 380px;
-  max-height: calc(100% - 20px - 176px);
+  max-height: calc(100% - 20px - var(--bottom, 176px));
   overflow-y: auto;
   padding: 20px;
   animation: panel-in 200ms ease-out;
@@ -808,7 +814,7 @@ button {
 
 .search {
   position: relative;
-  width: clamp(240px, calc(100vw - 760px), 380px);
+  width: clamp(220px, calc(100vw - 990px), 380px);
 }
 
 .search-field {
@@ -1097,4 +1103,186 @@ button {
   .moment-card {
     animation: none;
   }
+}
+
+/* ---------- Ströme ---------- */
+
+/* Liegt über dem Regler und teilt dessen Spalten, damit die Zeitachsen genau übereinanderstehen */
+.streams {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  animation: streams-in 200ms ease-out;
+}
+
+@keyframes streams-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streams {
+    animation: none;
+  }
+}
+
+.streams-head {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.streams-title {
+  margin: 0;
+  width: 48px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.streams-note {
+  margin: 0 0 0 20px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.streams-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.streams-close:hover {
+  background: var(--hover);
+}
+
+.streams-body {
+  display: flex;
+  gap: 20px;
+}
+
+.streams-gutter {
+  width: 48px;
+  flex: none;
+}
+
+.streams-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.streams-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.streams-lane {
+  fill: #f6f7f9;
+}
+
+.streams-era {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.streams-cut {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.streams-edge {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.75;
+}
+
+.streams-hover,
+.streams-selected {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.streams-selected {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.streams-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-2);
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.streams-year {
+  stroke: var(--accent);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.streams-tip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.streams-tip .tip-head {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.streams-lanes {
+  position: relative;
+  width: 170px;
+  flex: none;
+}
+
+.streams-lanes span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  line-height: 1;
+  color: var(--ink-3);
+  white-space: nowrap;
 }

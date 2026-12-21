@@ -205,7 +205,7 @@ Done:
 
 The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
 
-Status on 21 December 2026, steps 1 and 2 of 4 done: the data, the search field and the cards.
+Status on 21 December 2026, steps 1 to 3 of 4 done: the data, the search field and the cards, the streams.
 
 - 47 civilizations in `src/data/civilizations.json` with phases, peak span, region and a point on the map;
   39 are tied to Cliopatria states, 8 have no known borders and appear as points.
@@ -223,8 +223,19 @@ Status on 21 December 2026, steps 1 and 2 of 4 done: the data, the search field 
 - The time window for "at the same time" is ±1 % of the slider width (`src/lib/sametime.ts`): about ±240 years
   around the pyramids, ±21 around 1500, ±9 around 1950. The slider already gives dense eras more room, so
   the window follows the same idea.
+- Streams view behind the button "Ströme" (`src/lib/streams.ts`, `src/streams/Streams.tsx`): it opens inside
+  the time slider card and shares its time axis, so the year line runs straight down to the slider. One lane per
+  region, west to east; within a lane the civilizations are stacked, the oldest on top. A band's width is the
+  square root of its area in Cliopatria (collective entities such as "(British Empire)" count instead of their
+  members, not on top of them), plus a base width so civilizations without borders stay visible. The peak is
+  darker, phases are thin white lines. Hover shows the phase, a click selects the civilization in that year.
 
-Next steps: 3. streams view, 4. play as a documentary.
+Next step: 4. play as a documentary.
+
+Seen while building step 3: each lane is as high as its busiest moment, and Europe's busiest moment is modern
+times with many states side by side. So Rome is a thin band next to modern Russia, and early eras look sparse
+overall. Possible later: lanes that change height over time, or a width that compares a civilization with its
+own time instead of all of history.
 
 Seen while building step 2: in the present the cards mostly show modern countries ("USA · Weltmacht"), because
 fame counts their "History of …" articles; and the list "at the same time" puts Europe first. Both come from
@@ -263,8 +274,8 @@ civilizations do this via `match` patterns) and adds what Cliopatria lacks:
 #### Streams view
 
 - Civilizations as bands flowing side by side through time, like the "Histomap" poster (1931). The width shows
-  size or importance, the selected year is a line across all bands.
-- Opened large below the map; the map stays the main thing.
+  size, the selected year is a line across all bands.
+- Opened at the bottom, above the time slider; the map stays the main thing and gets smaller while it is open.
 
 #### Distances in time
 
