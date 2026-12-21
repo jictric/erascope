@@ -1,139 +1,903 @@
 [
   {
+    "id": "pueblo",
+    "name": { "de": "Pueblo-Kultur", "en": "Ancestral Puebloans" },
+    "short": { "de": "Pueblo" },
+    "region": "north-america",
+    "from": -1500, "to": 1600, "approx": true,
+    "peak": [850, 1150],
+    "at": [-107.96, 36.06],
+    "capital": { "de": "Chaco Canyon, Mesa Verde" },
+    "summary": { "de": "Bauernkultur im Südwesten der heutigen USA, berühmt für mehrstöckige Steinbauten und Dörfer in Felsnischen. Ihre Nachfahren sind die Hopi, Zuñi und andere Pueblo-Völker." },
+    "phases": [
+      { "name": { "de": "Korbmacher-Zeit" }, "from": -1500, "to": 750, "approx": true, "text": { "de": "Bauern bauen Mais an, leben in Grubenhäusern und flechten kunstvolle Körbe." } },
+      { "name": { "de": "Chaco-Zeit" }, "from": 750, "to": 1150, "approx": true, "text": { "de": "Im Chaco Canyon entstehen Großbauten mit Hunderten Räumen, verbunden durch schnurgerade Straßen." } },
+      { "name": { "de": "Klippensiedlungen" }, "from": 1150, "to": 1300, "approx": true, "text": { "de": "Dörfer in Felsnischen wie in Mesa Verde; um 1300 verlassen die Menschen nach langen Dürren die Region." } },
+      { "name": { "de": "Spätere Pueblos" }, "from": 1300, "to": 1600, "approx": true, "text": { "de": "Die Nachfahren leben in großen Dörfern am Rio Grande, wo die Spanier sie 1540 antreffen." } }
+    ],
+    "wiki": { "en": "Ancestral Puebloans" },
+    "aka": ["Anasazi", "Chaco Canyon", "Mesa Verde"],
+    "states": ["Puebloans - Chaco Regional System", "Puebloans - Aztec Regional System"],
+    "map": "civ"
+  },
+  {
+    "id": "mississippi",
+    "name": { "de": "Mississippi-Kultur", "en": "Mississippian culture" },
+    "region": "north-america",
+    "from": 800, "to": 1600, "approx": true,
+    "peak": [1050, 1200],
+    "at": [-90.06, 38.66],
+    "capital": { "de": "Cahokia" },
+    "summary": { "de": "Maisbauern im Tal des Mississippi, die gewaltige Erdhügel als Plattformen für Tempel und Häuptlingshäuser aufschütten." },
+    "phases": [
+      { "name": { "de": "Aufstieg" }, "from": 800, "to": 1050, "approx": true, "text": { "de": "Dörfer mit Maisfeldern und ersten Erdhügeln entstehen entlang der großen Flüsse." } },
+      { "name": { "de": "Cahokia" }, "from": 1050, "to": 1350, "approx": true, "text": { "de": "Cahokia wird mit vielleicht 15.000 Menschen die größte Stadt nördlich von Mexiko; der Monks Mound ist 30 Meter hoch." } },
+      { "name": { "de": "Häuptlingstümer" }, "from": 1350, "to": 1600, "approx": true, "text": { "de": "Cahokia ist verlassen, viele kleinere Fürstentümer bestehen bis zur Ankunft der Europäer." } }
+    ],
+    "wiki": { "en": "Mississippian culture" },
+    "aka": ["Cahokia", "Monks Mound"]
+  },
+  {
+    "id": "usa",
+    "name": { "de": "USA", "en": "United States" },
+    "region": "north-america",
+    "from": 1776, "to": 2024,
+    "at": [-77.04, 38.91],
+    "capital": { "de": "Washington" },
+    "summary": { "de": "Aus 13 britischen Kolonien an der Atlantikküste wird die mächtigste Nation des 20. Jahrhunderts." },
+    "phases": [
+      { "name": { "de": "Junge Republik" }, "from": 1776, "to": 1861, "text": { "de": "Die Kolonien lösen sich von Großbritannien; das Land dehnt sich bis zum Pazifik aus, oft auf Kosten der Ureinwohner." } },
+      { "name": { "de": "Bürgerkrieg und Industrialisierung" }, "from": 1861, "to": 1917, "text": { "de": "Der Bürgerkrieg beendet die Sklaverei; Einwanderer und Eisenbahnen machen das Land zur größten Industriemacht." } },
+      { "name": { "de": "Weltmacht" }, "from": 1917, "to": 2024, "text": { "de": "Zwei Weltkriege und der Kalte Krieg machen die USA zur Supermacht." } }
+    ],
+    "wiki": { "en": "United States" },
+    "aka": ["Vereinigte Staaten", "Amerika", "United States"],
+    "states": ["United States of America"]
+  },
+  {
+    "id": "olmec",
+    "name": { "de": "Olmeken", "en": "Olmecs" },
+    "region": "mesoamerica",
+    "from": -1500, "to": -400, "approx": true,
+    "peak": [-1200, -400],
+    "at": [-94.04, 18.1],
+    "capital": { "de": "San Lorenzo, La Venta" },
+    "summary": { "de": "Die älteste Hochkultur Mesoamerikas, an der Golfküste Mexikos. Vieles, was später Maya und Azteken ausmacht, etwa das Ballspiel, taucht hier zuerst auf." },
+    "phases": [
+      { "name": { "de": "Frühzeit" }, "from": -1500, "to": -1200, "approx": true, "text": { "de": "Erste Dörfer und Kultplätze in den Sümpfen und Flusstälern der Golfküste." } },
+      { "name": { "de": "San Lorenzo" }, "from": -1200, "to": -900, "approx": true, "text": { "de": "Erstes großes Zentrum; hier entstehen die berühmten Kolossalköpfe aus Basalt." } },
+      { "name": { "de": "La Venta" }, "from": -900, "to": -400, "approx": true, "text": { "de": "Neues Zentrum mit einer frühen Pyramide; olmekische Symbole verbreiten sich in ganz Mesoamerika." } }
+    ],
+    "wiki": { "en": "Olmecs" },
+    "states": ["Olmec Civilization"],
+    "map": "civ"
+  },
+  {
     "id": "maya",
-    "name": "Maya",
-    "from": -2000,
-    "to": 1697,
-    "fromApprox": true,
-    "peak": 750,
-    "region": "Mesoamerika",
-    "capital": "Tikal, Calakmul, Chichén Itzá",
-    "wiki": "Maya",
-    "text": "Keine Einheit, sondern ein Netz rivalisierender Stadtstaaten. Die Klassische Periode reicht etwa von 250 bis 900; die letzte unabhängige Maya-Stadt, Nojpetén, fiel erst 1697.",
+    "name": { "de": "Maya", "en": "Maya" },
+    "region": "mesoamerica",
+    "from": -2000, "to": 1697, "approx": true,
+    "peak": [600, 800],
+    "at": [-89.62, 17.22],
+    "capital": { "de": "Tikal, Calakmul, Chichén Itzá" },
+    "summary": { "de": "Kein Reich, sondern ein Netz rivalisierender Stadtstaaten im Regenwald von Mexiko, Guatemala und Belize. Ihre Schrift ist die am besten entzifferte des alten Amerika." },
+    "phases": [
+      { "name": { "de": "Frühe Präklassik" }, "from": -2000, "to": -400, "approx": true, "text": { "de": "Aus Dörfern mit Maisfeldern werden erste Kultzentren mit Plattformen und Pyramiden." } },
+      { "name": { "de": "Späte Präklassik" }, "from": -400, "to": 250, "approx": true, "text": { "de": "Erste große Städte wie El Mirador mit gewaltigen Pyramiden; die Maya-Schrift entsteht." } },
+      { "name": { "de": "Klassik" }, "from": 250, "to": 900, "approx": true, "text": { "de": "Blüte der Stadtstaaten Tikal, Calakmul, Copán und Palenque; Schrift, Kalender und Astronomie auf ihrem Höhepunkt. Um 900 werden die Städte im Süden verlassen." } },
+      { "name": { "de": "Postklassik" }, "from": 900, "to": 1524, "approx": true, "text": { "de": "Im Norden Yucatáns blühen Chichén Itzá und später Mayapán." } },
+      { "name": { "de": "Spanische Eroberung" }, "from": 1524, "to": 1697, "text": { "de": "Die Spanier erobern die Maya-Gebiete Stück für Stück; Nojpetén fällt 1697 als letzte unabhängige Stadt." } }
+    ],
+    "wiki": { "en": "Maya civilization" },
+    "aka": ["Maya-Kultur", "Tikal", "Calakmul", "Copán", "Palenque"],
     "match": ["maya", "tikal", "calakmul", "kaanul", "copan", "palenque", "caracol", "naranjo", "yaxchilan", "chichen", "mayapan", "itza", "petén", "peten"],
-    "exclude": ["namayan"]
+    "exclude": ["namayan"],
+    "map": "civ"
   },
   {
-    "id": "rom",
-    "name": "Römisches Reich",
-    "from": -753,
-    "to": 1453,
-    "peak": 117,
-    "region": "Mittelmeerraum",
-    "capital": "Rom, später Konstantinopel",
-    "wiki": "Römisches_Reich",
-    "text": "Vom Stadtstaat am Tiber zum Reich rund ums Mittelmeer. Der Westen endet 476, der Osten besteht als Byzanz bis 1453.",
-    "match": ["roman", "rome", "byzant"],
-    "exclude": ["holy roman", "romania"]
+    "id": "teotihuacan",
+    "name": { "de": "Teotihuacán", "en": "Teotihuacan" },
+    "region": "mesoamerica",
+    "from": -100, "to": 650, "approx": true,
+    "peak": [250, 550],
+    "at": [-98.84, 19.69],
+    "summary": { "de": "Rätselhafte Großstadt im Hochland Mexikos. Wie ihre Bewohner sich selbst nannten, weiß niemand; den Namen „Ort der Götter“ gaben ihr Jahrhunderte später die Azteken." },
+    "phases": [
+      { "name": { "de": "Aufstieg" }, "from": -100, "to": 250, "approx": true, "text": { "de": "Aus Dörfern im Hochtal von Mexiko wird eine geplante Stadt; die Sonnenpyramide entsteht." } },
+      { "name": { "de": "Blüte" }, "from": 250, "to": 550, "approx": true, "text": { "de": "Mit bis zu 100.000 Menschen eine der größten Städte der Welt; ihr Einfluss reicht bis zu den Maya." } },
+      { "name": { "de": "Niedergang" }, "from": 550, "to": 650, "approx": true, "text": { "de": "Brände zerstören das Zentrum, die Stadt verliert rasch an Bedeutung." } }
+    ],
+    "wiki": { "en": "Teotihuacan" },
+    "states": ["Teotihuacan"],
+    "map": "civ"
   },
   {
-    "id": "parther",
-    "name": "Partherreich",
-    "from": -247,
-    "to": 224,
-    "peak": -100,
-    "region": "Iran, Mesopotamien",
-    "capital": "Ktesiphon",
-    "wiki": "Partherreich",
-    "text": "Iranische Großmacht und jahrhundertelang Roms Rivale im Osten. 224 lösen die Sasaniden die Parther ab.",
-    "match": ["parthia", "arsacid"]
+    "id": "aztec",
+    "name": { "de": "Azteken", "en": "Aztecs" },
+    "region": "mesoamerica",
+    "from": 1325, "to": 1521,
+    "peak": [1486, 1519],
+    "at": [-99.13, 19.43],
+    "capital": { "de": "Tenochtitlan" },
+    "summary": { "de": "Kriegerisches Reich der Mexica um Tenochtitlan, das heutige Mexiko-Stadt. 1521 von Spaniern und ihren indigenen Verbündeten erobert." },
+    "phases": [
+      { "name": { "de": "Gründung und Aufstieg" }, "from": 1325, "to": 1428, "approx": true, "text": { "de": "Die Mexica gründen Tenochtitlan auf einer Insel im Texcoco-See und dienen zunächst mächtigeren Nachbarn als Krieger." } },
+      { "name": { "de": "Dreibund" }, "from": 1428, "to": 1521, "text": { "de": "Mit Texcoco und Tlacopan beherrschen sie Zentralmexiko; Tenochtitlan wird mit vielleicht 200.000 Menschen eine der größten Städte der Welt." } }
+    ],
+    "wiki": { "en": "Aztecs" },
+    "aka": ["Mexica", "Aztekenreich", "Tenochtitlan"],
+    "states": ["Aztec Triple Alliance"],
+    "map": "civ"
   },
   {
-    "id": "han",
-    "name": "Han-Dynastie",
-    "from": -206,
-    "to": 220,
-    "peak": 100,
-    "region": "China",
-    "capital": "Chang’an, später Luoyang",
-    "wiki": "Han-Dynastie",
-    "text": "Prägt Verwaltung, Schrift und Selbstbild Chinas bis heute. Unter den Han öffnen sich die Handelswege der Seidenstraße.",
-    "match": ["\\bhan\\b"]
+    "id": "caral",
+    "name": { "de": "Caral", "en": "Norte Chico civilization" },
+    "region": "andes",
+    "from": -3000, "to": -1800, "approx": true,
+    "peak": [-2600, -2000],
+    "at": [-77.52, -10.89],
+    "summary": { "de": "Die älteste bekannte Stadtkultur Amerikas, an der Küste Perus. Sie entsteht ohne Kontakt zur übrigen Welt, fast gleichzeitig mit Ägypten und Mesopotamien." },
+    "phases": [
+      { "name": { "de": "Anfänge" }, "from": -3000, "to": -2600, "approx": true, "text": { "de": "In den Flusstälern an der Küste Perus entstehen erste große Siedlungen mit Plattformhügeln." } },
+      { "name": { "de": "Blüte von Caral" }, "from": -2600, "to": -2000, "approx": true, "text": { "de": "Caral hat sechs große Pyramiden, weite Plätze und vielleicht 3.000 Einwohner. Keramik kennt man hier noch nicht." } },
+      { "name": { "de": "Niedergang" }, "from": -2000, "to": -1800, "approx": true, "text": { "de": "Die Orte werden nach und nach verlassen, vielleicht nach Erdbeben und Dürren." } }
+    ],
+    "wiki": { "en": "Norte Chico civilization" },
+    "aka": ["Norte Chico", "Caral-Supe"]
   },
   {
-    "id": "kuschana",
-    "name": "Kuschana-Reich",
-    "from": 30,
-    "to": 375,
-    "fromApprox": true,
-    "peak": 150,
-    "region": "Zentralasien, Nordindien",
-    "capital": "Purushapura (Peschawar)",
-    "wiki": "Kuschana",
-    "text": "Drehscheibe zwischen Persien, Indien und China; unter Kanischka ein Zentrum des Buddhismus.",
-    "match": ["kushan"]
+    "id": "nazca",
+    "name": { "de": "Nazca", "en": "Nazca culture" },
+    "region": "andes",
+    "from": -100, "to": 800, "approx": true,
+    "at": [-75.12, -14.82],
+    "summary": { "de": "Wüstenkultur an der Südküste Perus, berühmt für ihre riesigen Linien und Figuren im Boden." },
+    "phases": [
+      { "name": { "de": "Frühe Nazca" }, "from": -100, "to": 300, "approx": true, "text": { "de": "Bauern in der Küstenwüste töpfern farbige Keramik und weben feine Stoffe; Cahuachi ist ihr Kultzentrum." } },
+      { "name": { "de": "Späte Nazca" }, "from": 300, "to": 800, "approx": true, "text": { "de": "Dürren setzen den Siedlungen zu; der Einfluss der Wari aus dem Hochland wächst." } }
+    ],
+    "wiki": { "en": "Nazca culture" },
+    "aka": ["Nasca"]
+  },
+  {
+    "id": "moche",
+    "name": { "de": "Moche", "en": "Moche culture" },
+    "region": "andes",
+    "from": 100, "to": 800, "approx": true,
+    "at": [-78.99, -8.15],
+    "summary": { "de": "Kultur der Lehmpyramiden an der Nordküste Perus, Meister der Goldschmiedekunst und der Keramik." },
+    "phases": [
+      { "name": { "de": "Blüte" }, "from": 100, "to": 600, "approx": true, "text": { "de": "Fürstentümer mit Bewässerungskanälen und riesigen Lehmpyramiden; das Grab des Herrn von Sipán ist eines der reichsten Amerikas." } },
+      { "name": { "de": "Niedergang" }, "from": 600, "to": 800, "approx": true, "text": { "de": "Heftige El-Niño-Regen und lange Dürren schwächen die Fürstentümer." } }
+    ],
+    "wiki": { "en": "Moche culture" },
+    "aka": ["Mochica", "Herr von Sipán"]
+  },
+  {
+    "id": "inca",
+    "name": { "de": "Inka", "en": "Inca" },
+    "region": "andes",
+    "from": 1200, "to": 1572, "approx": true,
+    "peak": [1471, 1527],
+    "at": [-71.97, -13.53],
+    "capital": { "de": "Cusco" },
+    "summary": { "de": "Das größte Reich im Amerika vor Kolumbus, aber auch eines der jüngsten: Als die Spanier kamen, bestand es noch keine 100 Jahre." },
+    "phases": [
+      { "name": { "de": "Königreich Cusco" }, "from": 1200, "to": 1438, "approx": true, "text": { "de": "Ein kleines Reich im Tal von Cusco, eines von vielen in den Anden." } },
+      { "name": { "de": "Inkareich" }, "from": 1438, "to": 1532, "text": { "de": "Unter Pachacútec und seinen Nachfolgern das größte Reich Amerikas, von Ecuador bis Chile, verbunden durch rund 40.000 Kilometer Straßen." } },
+      { "name": { "de": "Spanische Eroberung" }, "from": 1532, "to": 1572, "text": { "de": "Pizarro nimmt 1532 den Herrscher Atahualpa gefangen; der letzte Inka-Staat in Vilcabamba fällt 1572." } }
+    ],
+    "wiki": { "en": "Inca Empire" },
+    "aka": ["Inkareich", "Tawantinsuyu", "Inca"],
+    "states": ["Inca Empire"],
+    "map": "civ"
+  },
+  {
+    "id": "minoan",
+    "name": { "de": "Minoer", "en": "Minoans" },
+    "region": "europe",
+    "from": -3100, "to": -1100, "approx": true,
+    "peak": [-1700, -1450],
+    "at": [25.16, 35.3],
+    "capital": { "de": "Knossos" },
+    "summary": { "de": "Die erste Hochkultur Europas, auf der Insel Kreta. Ihre Schrift, Linear A, ist bis heute nicht entziffert." },
+    "phases": [
+      { "name": { "de": "Vorpalastzeit" }, "from": -3100, "to": -1900, "approx": true, "text": { "de": "Bauern und Seefahrer auf Kreta handeln mit Ägypten und den Inseln der Ägäis." } },
+      { "name": { "de": "Ältere Palastzeit" }, "from": -1900, "to": -1700, "approx": true, "text": { "de": "Die ersten Paläste wie Knossos entstehen, dazu eine eigene Schrift." } },
+      { "name": { "de": "Jüngere Palastzeit" }, "from": -1700, "to": -1450, "approx": true, "text": { "de": "Höhepunkt mit prächtigen Wandmalereien; um 1600 v. Chr. bricht auf Thera (Santorini) ein gewaltiger Vulkan aus." } },
+      { "name": { "de": "Mykenische Herrschaft" }, "from": -1450, "to": -1100, "approx": true, "text": { "de": "Griechen vom Festland übernehmen Knossos, die minoische Kultur geht in der mykenischen auf." } }
+    ],
+    "wiki": { "en": "Minoan civilization" },
+    "aka": ["Minoische Kultur", "Kreta", "Knossos"],
+    "states": ["Minoan civilization"],
+    "map": "civ"
+  },
+  {
+    "id": "greece",
+    "name": { "de": "Antikes Griechenland", "en": "Ancient Greece" },
+    "short": { "de": "Griechenland" },
+    "region": "europe",
+    "from": -1600, "to": -30, "approx": true,
+    "peak": [-480, -323],
+    "at": [23.73, 37.98],
+    "capital": { "de": "Athen, Sparta und viele andere Stadtstaaten" },
+    "summary": { "de": "Viele Stadtstaaten mit gemeinsamer Sprache und Kultur. Demokratie, Philosophie, Theater und Olympische Spiele haben hier ihren Ursprung." },
+    "phases": [
+      { "name": { "de": "Mykenische Zeit" }, "from": -1600, "to": -1100, "approx": true, "text": { "de": "Burgen wie Mykene und Pylos, Paläste mit Schreibern in Linear B, der ältesten griechischen Schrift." }, "at": [22.76, 37.73] },
+      { "name": { "de": "Dunkle Jahrhunderte" }, "from": -1100, "to": -800, "approx": true, "text": { "de": "Nach dem Zusammenbruch der Paläste gerät die Schrift in Vergessenheit, die Bevölkerung schrumpft." } },
+      { "name": { "de": "Archaische Zeit" }, "from": -800, "to": -480, "approx": true, "text": { "de": "Stadtstaaten entstehen, Griechen gründen Kolonien rund ums Mittelmeer; die Epen Homers werden aufgeschrieben." } },
+      { "name": { "de": "Klassische Zeit" }, "from": -480, "to": -323, "text": { "de": "Athen und Sparta, Demokratie, Philosophie und Theater; auf der Akropolis entsteht der Parthenon." } },
+      { "name": { "de": "Hellenismus" }, "from": -323, "to": -30, "text": { "de": "Alexanders Nachfolger teilen sein Reich; griechische Sprache und Kultur prägen den Osten von Ägypten bis Afghanistan. 146 v. Chr. wird Griechenland selbst römisch." } }
+    ],
+    "wiki": { "en": "Ancient Greece" },
+    "aka": ["Griechen", "Antike", "Hellenismus", "Mykene", "Athen", "Sparta"],
+    "states": ["Mycenaean Greece", "Greek Dark Ages", "Greek City-States", "Peloponnesian League", "Second Athenian League", "Athenian Coalition", "Macedonian Empire", "(Macedonian Empire)", "Antigonid Macedonia", "Antigonid Dynasty", "Greek Colonies", "Kingdom of Lysimachus", "Seleucid Empire", "Kingdom of Pergamon", "Greco-Bactrian Kingdom", "Indo-Greeks"]
+  },
+  {
+    "id": "celts",
+    "name": { "de": "Kelten", "en": "Celts" },
+    "region": "europe",
+    "from": -800, "to": -50, "approx": true,
+    "at": [13.64, 47.56],
+    "summary": { "de": "Kein Reich, sondern viele Stämme mit verwandter Sprache und Kunst, von Spanien bis Anatolien. In Irland, Schottland und Wales leben keltische Sprachen bis heute." },
+    "phases": [
+      { "name": { "de": "Hallstatt-Kultur" }, "from": -800, "to": -450, "approx": true, "text": { "de": "Fürstensitze in Mitteleuropa, reich durch Salz und Eisen; prunkvolle Gräber wie das des Fürsten von Hochdorf." } },
+      { "name": { "de": "La-Tène-Kultur" }, "from": -450, "to": -50, "approx": true, "text": { "de": "Befestigte Städte, eigene Münzen und feine Metallkunst; um 390 v. Chr. plündern Kelten sogar Rom. Mit Caesars Eroberung Galliens endet ihre Freiheit auf dem Festland." }, "at": [4.04, 46.92] }
+    ],
+    "wiki": { "en": "Celts" },
+    "aka": ["Gallier", "Hallstatt", "La Tène"]
+  },
+  {
+    "id": "rome",
+    "name": { "de": "Römisches Reich", "en": "Ancient Rome" },
+    "short": { "de": "Rom" },
+    "region": "europe",
+    "from": -753, "to": 476, "approx": true,
+    "peak": [-27, 180],
+    "at": [12.48, 41.89],
+    "capital": { "de": "Rom" },
+    "summary": { "de": "Vom Stadtstaat am Tiber zum Reich rund ums Mittelmeer. Recht, Latein und Straßenbau prägen Europa bis heute; der Osten lebt als Byzanz bis 1453 weiter." },
+    "phases": [
+      { "name": { "de": "Königszeit" }, "from": -753, "to": -509, "approx": true, "text": { "de": "Der Sage nach gründen Romulus und Remus die Stadt; zeitweise herrschen etruskische Könige." } },
+      { "name": { "de": "Republik" }, "from": -509, "to": -27, "approx": true, "text": { "de": "Konsuln und Senat regieren; Rom erobert Italien, besiegt Karthago und beherrscht bald das ganze Mittelmeer." } },
+      { "name": { "de": "Kaiserzeit" }, "from": -27, "to": 284, "text": { "de": "Augustus wird erster Kaiser; unter Trajan erreicht das Reich 117 seine größte Ausdehnung." } },
+      { "name": { "de": "Spätantike" }, "from": 284, "to": 476, "text": { "de": "Das Christentum wird Staatsreligion, 395 wird das Reich geteilt; 476 setzt ein germanischer Heerführer den letzten Kaiser im Westen ab." } }
+    ],
+    "wiki": { "en": "Ancient Rome" },
+    "aka": ["Rom", "Römer", "Römische Republik", "Weströmisches Reich", "Roman Empire"],
+    "states": ["Roman Kingdom", "Roman Republic", "Roman Empire", "Western Roman Empire"],
+    "map": "civ"
+  },
+  {
+    "id": "byzantium",
+    "name": { "de": "Byzantinisches Reich", "en": "Byzantine Empire" },
+    "short": { "de": "Byzanz" },
+    "region": "europe",
+    "from": 330, "to": 1453,
+    "peak": [527, 565],
+    "at": [28.98, 41.01],
+    "capital": { "de": "Konstantinopel" },
+    "summary": { "de": "Die östliche Hälfte des Römischen Reichs, griechischsprachig und christlich. Sie überdauert den Westen um fast 1.000 Jahre." },
+    "phases": [
+      { "name": { "de": "Frühbyzantinische Zeit" }, "from": 330, "to": 610, "text": { "de": "Konstantinopel wird neue Hauptstadt; unter Justinian entsteht die Hagia Sophia, Italien und Nordafrika werden zurückerobert." } },
+      { "name": { "de": "Mittelbyzantinische Zeit" }, "from": 610, "to": 1204, "text": { "de": "Griechisch wird Amtssprache; nach großen Verlusten an die Araber folgt um das Jahr 1000 eine neue Blüte." } },
+      { "name": { "de": "Spätbyzantinische Zeit" }, "from": 1204, "to": 1453, "text": { "de": "Kreuzfahrer plündern 1204 Konstantinopel; danach bleibt ein schrumpfender Rest, bis die Osmanen die Stadt 1453 erobern." } }
+    ],
+    "wiki": { "en": "Byzantine Empire" },
+    "aka": ["Byzanz", "Oströmisches Reich", "Ostrom", "Konstantinopel"],
+    "states": ["Eastern Roman Empire", "Byzantine Empire", "Nicaean Empire", "Empire of Trebizond"],
+    "map": "civ"
+  },
+  {
+    "id": "vikings",
+    "name": { "de": "Wikinger", "en": "Vikings" },
+    "region": "europe",
+    "from": 793, "to": 1066,
+    "at": [9.57, 54.49],
+    "summary": { "de": "Seefahrer aus Skandinavien, die als Plünderer, Händler und Siedler von Nordamerika bis zum Kaspischen Meer kommen." },
+    "phases": [
+      { "name": { "de": "Raubzüge" }, "from": 793, "to": 870, "approx": true, "text": { "de": "793 überfallen Wikinger das Kloster Lindisfarne; bald tauchen ihre Langschiffe an allen Küsten Europas auf." } },
+      { "name": { "de": "Siedler und Händler" }, "from": 870, "to": 1066, "approx": true, "text": { "de": "Sie besiedeln Island und Grönland, gründen Reiche in England und der Normandie und handeln über die Flüsse Russlands bis Byzanz; um 1000 erreichen sie Amerika." } }
+    ],
+    "wiki": { "en": "Vikings" },
+    "aka": ["Normannen", "Haithabu", "Hedeby"],
+    "states": ["Viking settlements", "North Sea Empire", "Denmark-England"],
+    "map": "civ"
+  },
+  {
+    "id": "franks",
+    "name": { "de": "Frankenreich", "en": "Francia" },
+    "short": { "de": "Franken" },
+    "region": "europe",
+    "from": 481, "to": 843,
+    "peak": [768, 814],
+    "at": [6.08, 50.78],
+    "capital": { "de": "Paris, später Aachen" },
+    "summary": { "de": "Aus germanischen Stämmen wächst das mächtigste Reich des frühen Mittelalters, aus dem später Frankreich und Deutschland hervorgehen." },
+    "phases": [
+      { "name": { "de": "Merowinger" }, "from": 481, "to": 751, "text": { "de": "Chlodwig eint die fränkischen Stämme und lässt sich taufen; das Reich umfasst bald fast ganz Gallien." } },
+      { "name": { "de": "Karolinger" }, "from": 751, "to": 843, "text": { "de": "Karl der Große erobert große Teile Europas und wird 800 in Rom zum Kaiser gekrönt; 843 teilen seine Enkel das Reich." } }
+    ],
+    "wiki": { "en": "Francia" },
+    "aka": ["Franken", "Merowinger", "Karolinger", "Karolingerreich"],
+    "states": ["Kingdom of the Franks", "(Kingdom of the Franks)", "(Merovingian Empire)", "(Carolingian Empire)", "Salian Franks", "Ripuarian Franks"],
+    "map": "civ"
+  },
+  {
+    "id": "germany",
+    "name": { "de": "Deutschland", "en": "Germany" },
+    "region": "europe",
+    "from": 843, "to": 2024,
+    "at": [8.68, 50.11],
+    "capital": { "de": "Lange keine feste, seit 1871 Berlin (1949–1990 im Westen Bonn)" },
+    "summary": { "de": "Lange kein Staat, sondern das Heilige Römische Reich mit Hunderten Fürstentümern, Bistümern und Städten. Erst 1871 entsteht ein deutscher Nationalstaat." },
+    "phases": [
+      { "name": { "de": "Ostfrankenreich" }, "from": 843, "to": 962, "text": { "de": "Der östliche Teil des Frankenreichs; 955 besiegt Otto I. die Ungarn auf dem Lechfeld." } },
+      { "name": { "de": "Heiliges Römisches Reich" }, "from": 962, "to": 1806, "text": { "de": "Otto I. wird 962 Kaiser. Das Reich ist ein Flickenteppich aus Hunderten Herrschaften; Reformation und Dreißigjähriger Krieg nehmen hier ihren Anfang." } },
+      { "name": { "de": "Deutscher Bund" }, "from": 1806, "to": 1871, "text": { "de": "Napoleon beendet das alte Reich; danach lose verbundene Einzelstaaten, Preußen und Österreich ringen um die Führung." } },
+      { "name": { "de": "Kaiserreich" }, "from": 1871, "to": 1918, "text": { "de": "Bismarck gründet einen deutschen Nationalstaat, der schnell zur Industriemacht wird." } },
+      { "name": { "de": "Weimarer Republik und NS-Zeit" }, "from": 1918, "to": 1945, "text": { "de": "Die erste Demokratie scheitert; Hitlers Diktatur führt in den Zweiten Weltkrieg und den Holocaust." } },
+      { "name": { "de": "Geteiltes Deutschland" }, "from": 1945, "to": 1990, "text": { "de": "Bundesrepublik im Westen, DDR im Osten, getrennt durch die Mauer." } },
+      { "name": { "de": "Wiedervereinigtes Deutschland" }, "from": 1990, "to": 2024, "text": { "de": "Seit 1990 wieder ein Staat, mitten in der Europäischen Union." } }
+    ],
+    "wiki": { "en": "Germany" },
+    "aka": ["Heiliges Römisches Reich", "Holy Roman Empire", "Ostfranken", "Preußen", "Kaiserreich", "DDR", "Bundesrepublik"],
+    "states": ["East Franks", "Kingdom of Germany", "Holy Roman Empire", "(Holy Roman Empire)", "Holy Roman Empire Minor States", "Duchy of Prussia", "Brandenburg-Prussia", "Kingdom of Prussia", "German Confederation", "North German Confederation", "German Empire", "Weimar Republic", "Nazi Germany", "Federal Republic of Germany", "German Democratic Republic", "Federated Republic of Germany"]
+  },
+  {
+    "id": "france",
+    "name": { "de": "Frankreich", "en": "France" },
+    "region": "europe",
+    "from": 843, "to": 2024,
+    "peak": [1643, 1715],
+    "at": [2.35, 48.86],
+    "capital": { "de": "Paris" },
+    "summary": { "de": "Aus dem Westteil des Frankenreichs wird eines der ältesten Königreiche Europas und 1789 das Land der Revolution." },
+    "phases": [
+      { "name": { "de": "Westfrankenreich" }, "from": 843, "to": 987, "text": { "de": "Der westliche Teil des Frankenreichs, geschwächt durch Überfälle der Wikinger." } },
+      { "name": { "de": "Kapetinger" }, "from": 987, "to": 1328, "text": { "de": "Die Könige festigen von Paris aus ihre Macht; gotische Kathedralen wie Notre-Dame und Chartres entstehen." } },
+      { "name": { "de": "Valois und Hundertjähriger Krieg" }, "from": 1328, "to": 1453, "text": { "de": "Kampf mit England um den französischen Thron; Jeanne d’Arc wendet das Blatt." } },
+      { "name": { "de": "Absolutismus" }, "from": 1453, "to": 1789, "text": { "de": "Die Könige herrschen unbeschränkt; Ludwig XIV. baut Versailles und macht Frankreich zur führenden Macht Europas." } },
+      { "name": { "de": "Revolution und Napoleon" }, "from": 1789, "to": 1815, "text": { "de": "Die Revolution stürzt den König, Napoleon erobert halb Europa." } },
+      { "name": { "de": "Monarchien und Republiken" }, "from": 1815, "to": 2024, "text": { "de": "Könige, ein zweites Kaiserreich und Republiken wechseln sich ab; seit 1958 gilt die Fünfte Republik." } }
+    ],
+    "wiki": { "en": "France" },
+    "aka": ["Westfranken", "Kapetinger", "Bourbonen"],
+    "states": ["West Franks", "Kingdom of France", "(Kingdom of France)", "French First Republic", "(French First Republic)", "French Directory", "(French Directory)", "French Consulate", "(French Consulate)", "First French Empire", "(First French Empire)", "Bourbon Kingdom of France", "(Bourbon Kingdom of France)", "French Second Republic", "(French Second Republic)", "Second French Empire", "(Second French Empire)", "French Third Republic", "(French Third Republic)", "Vichy France", "(Vichy France)", "Free French", "French Fourth Republic", "(French Fourth Republic)", "French Fifth Republic"]
+  },
+  {
+    "id": "england",
+    "name": { "de": "England und Großbritannien", "en": "England and Britain" },
+    "short": { "de": "England" },
+    "region": "europe",
+    "from": 927, "to": 2024,
+    "peak": [1815, 1914],
+    "at": [-0.13, 51.51],
+    "capital": { "de": "London" },
+    "summary": { "de": "Eine Insel am Rand Europas, die ab dem 18. Jahrhundert das größte Weltreich der Geschichte aufbaut." },
+    "phases": [
+      { "name": { "de": "Angelsächsisches England" }, "from": 927, "to": 1066, "text": { "de": "König Æthelstan eint die angelsächsischen Reiche zum Königreich England." } },
+      { "name": { "de": "Normannen und Plantagenets" }, "from": 1066, "to": 1485, "text": { "de": "Wilhelm der Eroberer siegt 1066 bei Hastings; 1215 begrenzt die Magna Carta die Macht des Königs." } },
+      { "name": { "de": "Tudors und Stuarts" }, "from": 1485, "to": 1707, "text": { "de": "Heinrich VIII. bricht mit Rom, unter Elisabeth I. schreibt Shakespeare; England wird Seemacht." } },
+      { "name": { "de": "Britisches Weltreich" }, "from": 1707, "to": 1945, "text": { "de": "England und Schottland werden zu Großbritannien; Industrielle Revolution und ein Weltreich, das um 1920 ein Viertel der Landfläche der Erde umfasst." } },
+      { "name": { "de": "Vereinigtes Königreich" }, "from": 1945, "to": 2024, "text": { "de": "Die Kolonien werden unabhängig; das Land bleibt eine wichtige Mittelmacht." } }
+    ],
+    "wiki": { "en": "History of England" },
+    "aka": ["England", "Großbritannien", "Britisches Weltreich", "Vereinigtes Königreich", "British Empire"],
+    "states": ["(Anglo-Saxon England)", "Kingdom of England", "(Kingdom of England)", "Norman England", "Commonwealth of England", "Kingdom of Great Britain", "United Kingdom", "British Empire", "(British Empire)", "British Colonial Empire"]
+  },
+  {
+    "id": "spain",
+    "name": { "de": "Spanien", "en": "Spain" },
+    "region": "europe",
+    "from": 1479, "to": 2024,
+    "peak": [1516, 1598],
+    "at": [-3.7, 40.42],
+    "capital": { "de": "Madrid (seit 1561)" },
+    "summary": { "de": "Nach dem Fall Granadas 1492 das erste Weltreich, in dem „die Sonne nie untergeht“." },
+    "phases": [
+      { "name": { "de": "Weltreich" }, "from": 1479, "to": 1700, "text": { "de": "Kastilien und Aragón werden vereint; 1492 fällt Granada und Kolumbus erreicht Amerika. Unter Karl V. und Philipp II. reicht das Reich rund um die Erde." } },
+      { "name": { "de": "Bourbonen" }, "from": 1700, "to": 1898, "text": { "de": "Eine neue Königsfamilie, langsamer Niedergang; die Kolonien in Amerika werden unabhängig." } },
+      { "name": { "de": "Modernes Spanien" }, "from": 1898, "to": 2024, "text": { "de": "Bürgerkrieg und Franco-Diktatur, seit 1978 eine Demokratie." } }
+    ],
+    "wiki": { "en": "Spain" },
+    "aka": ["Spanisches Weltreich", "Kastilien", "Aragón", "Spanish Empire"],
+    "states": ["Crown of Castile", "Crown of Aragon", "Kingdom of Spain", "Spanish Empire", "(Spanish Empire)", "Iberian Union", "Pro-Habsburg Spain", "First Spanish Republic", "Second Spanish Republic", "Spanish Nationalists", "Francoist Spain"]
+  },
+  {
+    "id": "russia",
+    "name": { "de": "Russland", "en": "Russia" },
+    "region": "europe",
+    "from": 882, "to": 2024,
+    "at": [37.62, 55.75],
+    "capital": { "de": "Kiew, später Moskau und Sankt Petersburg" },
+    "summary": { "de": "Vom Moskauer Fürstentum zum größten Flächenstaat der Erde. Seine Anfänge im Reich der Kiewer Rus teilt Russland mit der Ukraine und Belarus." },
+    "phases": [
+      { "name": { "de": "Kiewer Rus" }, "from": 882, "to": 1240, "text": { "de": "Wikinger und Slawen gründen ein Reich um Kiew, das 988 christlich wird." }, "at": [30.52, 50.45] },
+      { "name": { "de": "Mongolenherrschaft und Moskau" }, "from": 1240, "to": 1547, "text": { "de": "Die Mongolen unterwerfen die Fürstentümer; Moskau steigt auf und schüttelt 1480 die Herrschaft der Goldenen Horde ab." } },
+      { "name": { "de": "Zarenreich" }, "from": 1547, "to": 1917, "text": { "de": "Iwan der Schreckliche wird erster Zar; Russland dehnt sich bis zum Pazifik aus, Peter der Große öffnet es nach Westen." } },
+      { "name": { "de": "Sowjetunion" }, "from": 1917, "to": 1991, "text": { "de": "Nach der Revolution eine kommunistische Diktatur; im Zweiten Weltkrieg Sieg über Deutschland, danach Supermacht im Kalten Krieg." } },
+      { "name": { "de": "Russische Föderation" }, "from": 1991, "to": 2024, "text": { "de": "Nach dem Zerfall der Sowjetunion wieder ein eigener Staat." } }
+    ],
+    "wiki": { "en": "History of Russia" },
+    "aka": ["Kiewer Rus", "Zarenreich", "Sowjetunion", "UdSSR", "Moskau"],
+    "states": ["Kievan Rus'", "Principality of Kiev", "Novgorod Republic", "Grand Principality of Moscow", "Tsardom of Russia", "Russian Empire", "Russian Republic", "Russian State", "Republics of the Soviet Union", "Union of Soviet Socialist Republics", "Russian Federation", "(Russian Federation)"]
+  },
+  {
+    "id": "mesopotamia",
+    "name": { "de": "Mesopotamien", "en": "Mesopotamia" },
+    "region": "near-east",
+    "from": -3500, "to": -539, "approx": true,
+    "peak": [-745, -562],
+    "at": [44.42, 32.54],
+    "capital": { "de": "Uruk, Ur, Babylon, Assur, Ninive" },
+    "summary": { "de": "Das Land zwischen Euphrat und Tigris, wo Städte, Schrift und Gesetze zuerst entstehen. Sumerer, Akkader, Babylonier und Assyrer lösen sich hier ab." },
+    "phases": [
+      { "name": { "de": "Uruk-Zeit" }, "from": -3500, "to": -2900, "approx": true, "text": { "de": "Uruk wird die erste Großstadt der Welt; um 3300 v. Chr. entsteht hier die Keilschrift." }, "at": [45.64, 31.32] },
+      { "name": { "de": "Sumerische Stadtstaaten" }, "from": -2900, "to": -2334, "approx": true, "text": { "de": "Ur, Uruk, Lagasch und andere Städte mit Tempeln und Königen; hier hat das Gilgamesch-Epos seine Wurzeln." }, "at": [46.1, 30.96] },
+      { "name": { "de": "Akkad und Ur" }, "from": -2334, "to": -2004, "approx": true, "text": { "de": "Sargon von Akkad gründet das erste Großreich der Geschichte; danach folgt eine letzte sumerische Blüte unter den Königen von Ur." }, "at": [46.1, 30.96] },
+      { "name": { "de": "Altbabylonische Zeit" }, "from": -2004, "to": -1595, "approx": true, "text": { "de": "Hammurabi macht Babylon zur Großmacht und lässt seine Gesetze in Stein meißeln." } },
+      { "name": { "de": "Kassiten und Assyrer" }, "from": -1595, "to": -911, "approx": true, "text": { "de": "Kassitische Könige herrschen in Babylon, Assyrien wird stark; um 1200 v. Chr. erschüttert der Zusammenbruch der Bronzezeit die Region." } },
+      { "name": { "de": "Neuassyrisches Reich" }, "from": -911, "to": -609, "text": { "de": "Assyrien erobert den ganzen Nahen Osten bis nach Ägypten; in Ninive entsteht eine berühmte Bibliothek aus Tontafeln." }, "at": [43.15, 36.36] },
+      { "name": { "de": "Neubabylonisches Reich" }, "from": -626, "to": -539, "text": { "de": "Nebukadnezar II. baut Babylon mit dem Ischtar-Tor prächtig aus; 539 v. Chr. erobert der Perserkönig Kyros die Stadt." } }
+    ],
+    "wiki": { "en": "Mesopotamia" },
+    "aka": ["Sumerer", "Sumer", "Babylon", "Babylonier", "Assyrer", "Assyrien", "Akkad", "Uruk", "Zweistromland"],
+    "states": ["Sumerian City-States", "Akkadian Empire", "Babylonia", "Assyria", "Neo-Assyrian Empire", "Neo-Babylonian Empire", "First Sealand Dynasty"]
+  },
+  {
+    "id": "hittites",
+    "name": { "de": "Hethiter", "en": "Hittites" },
+    "region": "near-east",
+    "from": -1650, "to": -1180, "approx": true,
+    "peak": [-1350, -1200],
+    "at": [34.62, 40.02],
+    "capital": { "de": "Hattuša" },
+    "summary": { "de": "Großreich in Anatolien, im Herzen der heutigen Türkei, einst ebenbürtiger Rivale Ägyptens." },
+    "phases": [
+      { "name": { "de": "Altes Reich" }, "from": -1650, "to": -1400, "approx": true, "text": { "de": "Von Hattuša aus erobern die Hethiter weite Teile Anatoliens und plündern 1595 v. Chr. sogar Babylon." } },
+      { "name": { "de": "Großreich" }, "from": -1400, "to": -1180, "approx": true, "text": { "de": "Großmacht neben Ägypten; nach der Schlacht bei Kadesch schließen beide einen der ältesten bekannten Friedensverträge. Um 1180 v. Chr. bricht das Reich zusammen." } }
+    ],
+    "wiki": { "en": "Hittites" },
+    "aka": ["Hattuša", "Hattusa", "Kadesch"],
+    "states": ["Hittites"],
+    "map": "civ"
+  },
+  {
+    "id": "phoenicians",
+    "name": { "de": "Phönizier und Karthago", "en": "Phoenicians and Carthage" },
+    "short": { "de": "Phönizier" },
+    "region": "near-east",
+    "from": -1200, "to": -146, "approx": true,
+    "peak": [-500, -264],
+    "at": [35.2, 33.27],
+    "capital": { "de": "Tyros, später Karthago" },
+    "summary": { "de": "Händler und Seefahrer aus dem heutigen Libanon. Ihr Alphabet ist der Vorfahr fast aller Alphabete Europas." },
+    "phases": [
+      { "name": { "de": "Handelsstädte der Levante" }, "from": -1200, "to": -800, "approx": true, "text": { "de": "Tyros, Sidon und Byblos handeln mit Zedernholz und Purpur im ganzen Mittelmeer." } },
+      { "name": { "de": "Kolonien und Karthago" }, "from": -800, "to": -264, "approx": true, "text": { "de": "Phönizier gründen Städte von Zypern bis Spanien; Karthago wird zur Großmacht im westlichen Mittelmeer." }, "at": [10.32, 36.85] },
+      { "name": { "de": "Punische Kriege" }, "from": -264, "to": -146, "text": { "de": "Drei Kriege gegen Rom; Hannibal zieht mit Elefanten über die Alpen, 146 v. Chr. wird Karthago zerstört." }, "at": [10.32, 36.85] }
+    ],
+    "wiki": { "en": "Phoenicia" },
+    "aka": ["Phönizien", "Karthago", "Punier", "Tyros", "Carthage"],
+    "states": ["Phoenicia", "(Phoenician Empire)", "Phoenician Colonies", "Carthage"]
+  },
+  {
+    "id": "persia",
+    "name": { "de": "Persien", "en": "Persia" },
+    "region": "near-east",
+    "from": -550, "to": 2024,
+    "peak": [-522, -330],
+    "at": [52.89, 29.94],
+    "capital": { "de": "Persepolis, Ktesiphon, Isfahan, Teheran" },
+    "summary": { "de": "Eines der ältesten Reiche der Welt, das über alle Eroberungen hinweg seine Sprache und Kultur bewahrt. Seit 1935 heißt es auch offiziell Iran." },
+    "phases": [
+      { "name": { "de": "Achämeniden" }, "from": -550, "to": -330, "text": { "de": "Kyros der Große gründet das erste persische Weltreich; unter Dareios reicht es von Ägypten bis zum Indus." } },
+      { "name": { "de": "Seleukiden und Parther" }, "from": -330, "to": 224, "text": { "de": "Nach Alexander herrschen erst griechische Könige, dann die Parther, die Rom im Osten trotzen." }, "at": [44.58, 33.09] },
+      { "name": { "de": "Sasaniden" }, "from": 224, "to": 651, "text": { "de": "Vier Jahrhunderte lang Großmacht neben Rom und Byzanz, bis zur arabischen Eroberung." }, "at": [44.58, 33.09] },
+      { "name": { "de": "Islamisches Persien" }, "from": 651, "to": 1501, "text": { "de": "Teil der Kalifate, später von Seldschuken und Mongolen beherrscht; die persische Dichtung blüht mit Firdausi, Rumi und Hafis." }, "at": [51.39, 35.69] },
+      { "name": { "de": "Safawiden" }, "from": 1501, "to": 1736, "text": { "de": "Der schiitische Islam wird Staatsreligion; Isfahan wird eine der prächtigsten Städte der Welt." }, "at": [51.67, 32.65] },
+      { "name": { "de": "Neuzeit" }, "from": 1736, "to": 2024, "text": { "de": "Kadscharen und Pahlavi-Schahs; seit der Revolution von 1979 die Islamische Republik." }, "at": [51.39, 35.69] }
+    ],
+    "wiki": { "en": "History of Iran" },
+    "aka": ["Iran", "Perser", "Perserreich", "Achämenidenreich", "Parther", "Partherreich", "Sasaniden", "Sasanidenreich", "Safawiden"],
+    "states": ["Achaemenid Empire", "Parthian Empire", "Sasanian Empire", "Safavid Dynasty", "Afsharid Iran", "Zand Dynasty", "Qajar Dynasty", "Pahlavi Dynasty", "Islamic Republic of Iran"]
+  },
+  {
+    "id": "caliphates",
+    "name": { "de": "Arabische Kalifate", "en": "Caliphates" },
+    "short": { "de": "Kalifat" },
+    "region": "near-east",
+    "from": 632, "to": 1258,
+    "peak": [786, 861],
+    "at": [44.37, 33.31],
+    "capital": { "de": "Medina, Damaskus, Bagdad" },
+    "summary": { "de": "Die Reiche der Nachfolger Mohammeds. In nur hundert Jahren tragen sie den Islam von Spanien bis nach Zentralasien." },
+    "phases": [
+      { "name": { "de": "Die ersten Kalifen" }, "from": 632, "to": 661, "text": { "de": "Nach Mohammeds Tod erobern die Araber in wenigen Jahrzehnten Syrien, Ägypten und Persien." }, "at": [39.61, 24.47] },
+      { "name": { "de": "Umayyaden" }, "from": 661, "to": 750, "text": { "de": "Von Damaskus aus reicht das Reich von Spanien bis zum Indus." }, "at": [36.29, 33.51] },
+      { "name": { "de": "Abbasiden" }, "from": 750, "to": 1258, "text": { "de": "Bagdad wird Hauptstadt und Zentrum der Wissenschaft, im „Haus der Weisheit“ werden griechische Werke übersetzt. 1258 zerstören die Mongolen die Stadt." } }
+    ],
+    "wiki": { "en": "Caliphate" },
+    "aka": ["Kalifat", "Umayyaden", "Abbasiden", "Abbasiden-Kalifat", "Bagdad"],
+    "states": ["Rashidun Caliphate", "Umayyad Caliphate", "Abbasid Caliphate", "Abbasid Caliphate/Buyid Dynasty"]
+  },
+  {
+    "id": "ottomans",
+    "name": { "de": "Osmanisches Reich", "en": "Ottoman Empire" },
+    "short": { "de": "Osmanen" },
+    "region": "near-east",
+    "from": 1299, "to": 1922,
+    "peak": [1520, 1566],
+    "at": [28.98, 41.01],
+    "capital": { "de": "Bursa, Edirne, ab 1453 Konstantinopel (Istanbul)" },
+    "summary": { "de": "Über 600 Jahre ein Reich auf drei Kontinenten, mit Istanbul als Mittelpunkt." },
+    "phases": [
+      { "name": { "de": "Aufstieg" }, "from": 1299, "to": 1453, "text": { "de": "Ein kleines Fürstentum in Anatolien erobert den Balkan; 1453 fällt Konstantinopel." }, "at": [29.06, 40.19] },
+      { "name": { "de": "Großmacht" }, "from": 1453, "to": 1683, "text": { "de": "Unter Süleyman dem Prächtigen reicht das Reich von Ungarn bis Arabien; 1683 scheitert die zweite Belagerung Wiens." } },
+      { "name": { "de": "Niedergang" }, "from": 1683, "to": 1922, "text": { "de": "Gebiet um Gebiet geht verloren; nach dem Ersten Weltkrieg zerfällt das Reich, 1923 entsteht die Türkei." } }
+    ],
+    "wiki": { "en": "Ottoman Empire" },
+    "aka": ["Osmanen", "Türken", "Ottomanen"],
+    "states": ["Ottoman Empire", "Ottoman Tripolitania"]
+  },
+  {
+    "id": "egypt",
+    "name": { "de": "Altes Ägypten", "en": "Ancient Egypt" },
+    "short": { "de": "Ägypten" },
+    "region": "africa",
+    "from": -3100, "to": -30, "approx": true,
+    "peak": [-1479, -1213],
+    "at": [31.25, 29.85],
+    "capital": { "de": "Memphis, Theben, Alexandria" },
+    "summary": { "de": "Über 3.000 Jahre Pharaonen am Nil. Für Kleopatra lagen die Pyramiden schon weiter zurück als Kleopatra für uns." },
+    "phases": [
+      { "name": { "de": "Frühzeit" }, "from": -3100, "to": -2686, "approx": true, "text": { "de": "Ober- und Unterägypten werden vereint, die Hieroglyphenschrift entsteht." } },
+      { "name": { "de": "Altes Reich" }, "from": -2686, "to": -2181, "approx": true, "text": { "de": "Die Zeit der großen Pyramiden; die Pharaonen gelten als Götter auf Erden." } },
+      { "name": { "de": "Erste Zwischenzeit" }, "from": -2181, "to": -2055, "approx": true, "text": { "de": "Das Reich zerfällt in rivalisierende Herrschaften." } },
+      { "name": { "de": "Mittleres Reich" }, "from": -2055, "to": -1650, "approx": true, "text": { "de": "Ägypten ist wieder geeint; Literatur und Kunst blühen." } },
+      { "name": { "de": "Zweite Zwischenzeit" }, "from": -1650, "to": -1550, "approx": true, "text": { "de": "Die Hyksos aus Vorderasien herrschen im Norden." } },
+      { "name": { "de": "Neues Reich" }, "from": -1550, "to": -1069, "approx": true, "text": { "de": "Ägypten ist Großmacht von Nubien bis Syrien; Hatschepsut, Echnaton, Tutanchamun und Ramses II. regieren." }, "at": [32.65, 25.7] },
+      { "name": { "de": "Spätzeit" }, "from": -1069, "to": -332, "approx": true, "text": { "de": "Fremde Herrscher lösen sich ab: Libyer, Nubier, Assyrer und Perser." } },
+      { "name": { "de": "Ptolemäerzeit" }, "from": -332, "to": -30, "text": { "de": "Nach Alexander herrschen makedonische Könige, Alexandria wird Zentrum der Gelehrsamkeit; mit Kleopatra endet das Alte Ägypten." }, "at": [29.92, 31.2] }
+    ],
+    "wiki": { "en": "Ancient Egypt" },
+    "aka": ["Ägypten", "Ägypter", "Pharaonen", "Ptolemäer"],
+    "states": ["Early Dynastic Period of Egypt", "Old Kingdom of Egypt", "Lower Egypt", "Upper Egypt", "Middle Kingdom of Egypt", "Fifteenth Dynasty of Egypt", "Sixteenth Dynasty of Egypt", "Seventeenth Dynasty of Egypt", "New Kingdom of Egypt", "Twenty-first Dynasty of Egypt", "Twenty-second Dynasty of Egypt", "Twenty-third Dynasty of Egypt", "Twenty-sixth Dynasty of Egypt", "Thirtieth Dynasty of Egypt", "Ptolemaic Kingdom"],
+    "map": "civ"
+  },
+  {
+    "id": "kush",
+    "name": { "de": "Kusch", "en": "Kingdom of Kush" },
+    "region": "africa",
+    "from": -2500, "to": 350, "approx": true,
+    "peak": [-744, -656],
+    "at": [33.75, 16.94],
+    "capital": { "de": "Kerma, Napata, Meroë" },
+    "summary": { "de": "Reich der Nubier südlich von Ägypten, im heutigen Sudan. Zeitweise herrschen seine Könige auch über Ägypten." },
+    "phases": [
+      { "name": { "de": "Kerma" }, "from": -2500, "to": -1500, "approx": true, "text": { "de": "Das erste Reich Nubiens wird reich durch Gold, Elfenbein und den Handel mit Ägypten." }, "at": [30.42, 19.6] },
+      { "name": { "de": "Unter Ägypten" }, "from": -1500, "to": -1070, "approx": true, "text": { "de": "Die Pharaonen des Neuen Reichs beherrschen Nubien und seine Goldminen." }, "at": [31.83, 18.53] },
+      { "name": { "de": "Napata" }, "from": -900, "to": -300, "approx": true, "text": { "de": "Kuschitische Könige erobern Ägypten und regieren dort um 700 v. Chr. selbst als Pharaonen." }, "at": [31.83, 18.53] },
+      { "name": { "de": "Meroë" }, "from": -300, "to": 350, "approx": true, "text": { "de": "Bei der neuen Hauptstadt Meroë stehen mehr Pyramiden als in ganz Ägypten; dazu Eisenhütten und eine eigene Schrift." } }
+    ],
+    "wiki": { "en": "Kingdom of Kush" },
+    "aka": ["Nubien", "Nubier", "Meroë", "Kerma", "Napata"],
+    "states": ["Kingdom of Kush"],
+    "map": "civ"
   },
   {
     "id": "aksum",
-    "name": "Aksum",
-    "from": 100,
-    "to": 940,
-    "fromApprox": true,
-    "peak": 350,
-    "region": "Äthiopien, Eritrea",
-    "capital": "Aksum",
-    "wiki": "Aksumitisches_Reich",
-    "text": "Handelsmacht am Roten Meer mit eigenen Münzen; im 4. Jahrhundert wird der Hof christlich.",
-    "match": ["aksum", "axum"]
+    "name": { "de": "Aksum", "en": "Kingdom of Aksum" },
+    "region": "africa",
+    "from": 100, "to": 940, "approx": true,
+    "peak": [300, 550],
+    "at": [38.72, 14.13],
+    "capital": { "de": "Aksum" },
+    "summary": { "de": "Königreich im Hochland von Äthiopien und Eritrea. Der Prophet Mani zählte es im 3. Jahrhundert zu den vier Großmächten der Welt, neben Rom, Persien und China." },
+    "phases": [
+      { "name": { "de": "Handelsmacht" }, "from": 100, "to": 330, "approx": true, "text": { "de": "Aksum beherrscht den Handel am Roten Meer zwischen Rom und Indien und prägt eigene Münzen; riesige Steinstelen markieren die Königsgräber." } },
+      { "name": { "de": "Christliches Königreich" }, "from": 330, "to": 940, "approx": true, "text": { "de": "König Ezana wird um 330 Christ, Aksum ist eines der ersten christlichen Reiche. Mit dem Aufstieg des Islam verliert es den Seehandel." } }
+    ],
+    "wiki": { "en": "Kingdom of Aksum" },
+    "aka": ["Axum", "Aksumitisches Reich"],
+    "states": ["Kingdom of Axum"],
+    "map": "civ"
   },
   {
-    "id": "sasaniden",
-    "name": "Sasanidenreich",
-    "from": 224,
-    "to": 651,
-    "peak": 620,
-    "region": "Iran, Mesopotamien",
-    "capital": "Ktesiphon",
-    "wiki": "Sasanidenreich",
-    "text": "Folgt auf die Parther und ist vier Jahrhunderte lang Großmacht neben Rom und Byzanz, bis zur arabischen Eroberung.",
-    "match": ["sasanian", "sassanid", "sasanid"]
+    "id": "ethiopia",
+    "name": { "de": "Äthiopien", "en": "Ethiopia" },
+    "region": "africa",
+    "from": 1137, "to": 2024, "approx": true,
+    "at": [38.74, 9.03],
+    "capital": { "de": "Lalibela, Gondar, Addis Abeba" },
+    "summary": { "de": "Christliches Kaiserreich im Hochland Ostafrikas, Erbe von Aksum. Bis auf eine kurze italienische Besatzung nie Kolonie." },
+    "phases": [
+      { "name": { "de": "Zagwe-Dynastie" }, "from": 1137, "to": 1270, "approx": true, "text": { "de": "Unter König Lalibela werden um 1200 Kirchen ganz aus dem Fels gehauen." }, "at": [39.05, 12.03] },
+      { "name": { "de": "Salomonisches Kaiserreich" }, "from": 1270, "to": 1974, "text": { "de": "Die Kaiser führen ihre Herkunft auf König Salomo und die Königin von Saba zurück; 1896 besiegt Äthiopien bei Adwa ein italienisches Heer." }, "at": [37.47, 12.61] },
+      { "name": { "de": "Modernes Äthiopien" }, "from": 1974, "to": 2024, "text": { "de": "1974 wird Kaiser Haile Selassie gestürzt; auf die Militärherrschaft folgt 1991 eine neue Ordnung." } }
+    ],
+    "wiki": { "en": "Ethiopian Empire" },
+    "aka": ["Abessinien", "Zagwe", "Lalibela"],
+    "states": ["Zagwe Dynasty", "Ethiopian Empire", "Ethiopia"]
   },
   {
-    "id": "abbasiden",
-    "name": "Abbasiden-Kalifat",
-    "from": 750,
-    "to": 1258,
-    "peak": 850,
-    "region": "Naher Osten, Nordafrika",
-    "capital": "Bagdad",
-    "wiki": "Abbasiden",
-    "text": "Kalifat mit Zentrum Bagdad, einer der größten Städte seiner Zeit. Endet 1258 mit der Eroberung Bagdads durch die Mongolen.",
-    "match": ["abbasid"]
+    "id": "ghana",
+    "name": { "de": "Ghana-Reich", "en": "Ghana Empire" },
+    "region": "africa",
+    "from": 300, "to": 1240, "approx": true,
+    "peak": [700, 1050],
+    "at": [-7.98, 15.66],
+    "capital": { "de": "Koumbi Saleh" },
+    "summary": { "de": "Das erste große Reich Westafrikas, im heutigen Mauretanien und Mali, nicht im heutigen Ghana, das nur seinen Namen trägt." },
+    "phases": [
+      { "name": { "de": "Wagadu" }, "from": 300, "to": 1050, "approx": true, "text": { "de": "Das Reich der Soninke kontrolliert den Goldhandel durch die Sahara; arabische Reisende nennen es „Land des Goldes“." } },
+      { "name": { "de": "Niedergang" }, "from": 1050, "to": 1240, "approx": true, "text": { "de": "Kriege mit den Almoraviden und Dürren schwächen das Reich, Mali tritt an seine Stelle." } }
+    ],
+    "wiki": { "en": "Ghana Empire" },
+    "aka": ["Wagadu", "Soninke"],
+    "states": ["Ghana Empire"],
+    "map": "civ"
   },
   {
-    "id": "mongolen",
-    "name": "Mongolisches Reich",
-    "from": 1206,
-    "to": 1368,
-    "peak": 1279,
-    "region": "Eurasien",
-    "capital": "Karakorum, später Khanbaliq",
-    "wiki": "Mongolisches_Reich",
-    "text": "Das größte zusammenhängende Landreich der Geschichte. Es zerfällt in Teilreiche; die Yuan-Dynastie endet 1368.",
-    "match": ["mongol", "yuan", "golden horde", "ilkhan", "chagatai"]
+    "id": "mali",
+    "name": { "de": "Mali-Reich", "en": "Mali Empire" },
+    "region": "africa",
+    "from": 1235, "to": 1600, "approx": true,
+    "peak": [1312, 1360],
+    "at": [-8.38, 11.38],
+    "capital": { "de": "Niani (Lage umstritten)" },
+    "summary": { "de": "Westafrikanisches Großreich am Niger, reich durch Gold und Salz. Sein Herrscher Mansa Musa gilt als einer der reichsten Menschen der Geschichte." },
+    "phases": [
+      { "name": { "de": "Gründung" }, "from": 1235, "to": 1312, "text": { "de": "Sundiata Keita besiegt die Sosso und gründet ein Reich am oberen Niger." } },
+      { "name": { "de": "Blüte" }, "from": 1312, "to": 1400, "approx": true, "text": { "de": "Mansa Musa pilgert 1324 nach Mekka und verteilt unterwegs so viel Gold, dass dessen Preis in Kairo jahrelang fällt; Timbuktu wird eine Stadt der Gelehrten." }, "at": [-3.01, 16.77] },
+      { "name": { "de": "Niedergang" }, "from": 1400, "to": 1600, "approx": true, "text": { "de": "Songhai übernimmt den Osten, Mali schrumpft auf sein Kernland." } }
+    ],
+    "wiki": { "en": "Mali Empire" },
+    "aka": ["Mali", "Timbuktu", "Sundiata Keita"],
+    "states": ["Mali Empire"],
+    "map": "civ"
   },
   {
-    "id": "azteken",
-    "name": "Aztekenreich",
-    "from": 1428,
-    "to": 1521,
-    "peak": 1519,
-    "region": "Zentralmexiko",
-    "capital": "Tenochtitlan",
-    "wiki": "Azteken",
-    "text": "Dreibund um Tenochtitlan, um 1500 eine der größten Städte der Welt. 1521 von Spaniern und indigenen Verbündeten erobert.",
-    "match": ["aztec", "mexica", "triple alliance", "tenochtitlan"]
+    "id": "songhai",
+    "name": { "de": "Songhai-Reich", "en": "Songhai Empire" },
+    "region": "africa",
+    "from": 1464, "to": 1591,
+    "peak": [1493, 1528],
+    "at": [-0.04, 16.27],
+    "capital": { "de": "Gao" },
+    "summary": { "de": "Das größte Reich in der Geschichte Westafrikas, mit Gao am Niger als Hauptstadt." },
+    "phases": [
+      { "name": { "de": "Eroberungen" }, "from": 1464, "to": 1493, "text": { "de": "Sonni Ali erobert Timbuktu und Djenné." } },
+      { "name": { "de": "Askia-Dynastie" }, "from": 1493, "to": 1591, "text": { "de": "Askia Mohammed ordnet das Reich nach islamischem Recht, Timbuktu blüht. 1591 siegt ein marokkanisches Heer mit Feuerwaffen." } }
+    ],
+    "wiki": { "en": "Songhai Empire" },
+    "aka": ["Songhay", "Gao"],
+    "states": ["Songhai Empire"],
+    "map": "civ"
   },
   {
-    "id": "inka",
-    "name": "Inkareich",
-    "from": 1438,
-    "to": 1533,
-    "peak": 1525,
-    "region": "Anden",
-    "capital": "Cusco",
-    "wiki": "Inka",
-    "text": "Das größte Reich im vorkolumbischen Amerika, verbunden durch ein Straßennetz entlang der Anden. Endet mit der spanischen Eroberung.",
-    "match": ["inca", "inka", "tawantinsuyu"]
+    "id": "zimbabwe",
+    "name": { "de": "Groß-Simbabwe", "en": "Great Zimbabwe" },
+    "region": "africa",
+    "from": 1100, "to": 1450, "approx": true,
+    "peak": [1300, 1420],
+    "at": [30.93, -20.27],
+    "summary": { "de": "Steinerne Stadt im südlichen Afrika, deren Ruinen dem heutigen Simbabwe den Namen gaben." },
+    "phases": [
+      { "name": { "de": "Aufstieg" }, "from": 1100, "to": 1300, "approx": true, "text": { "de": "Viehzüchter und Händler auf dem Hochland zwischen Sambesi und Limpopo errichten erste Steinmauern." } },
+      { "name": { "de": "Blüte" }, "from": 1300, "to": 1450, "approx": true, "text": { "de": "Bis zu 18.000 Menschen leben hier, hinter Mauern von bis zu 11 Metern Höhe, ganz ohne Mörtel gebaut. Über die Swahili-Küste kommen chinesisches Porzellan und persisches Glas." } }
+    ],
+    "wiki": { "en": "Great Zimbabwe" },
+    "aka": ["Great Zimbabwe", "Simbabwe"]
+  },
+  {
+    "id": "swahili",
+    "name": { "de": "Swahili-Städte", "en": "Swahili coast" },
+    "region": "africa",
+    "from": 800, "to": 1505, "approx": true,
+    "peak": [1250, 1500],
+    "at": [39.51, -8.96],
+    "capital": { "de": "Kilwa, Mombasa, Sansibar" },
+    "summary": { "de": "Kette von Handelsstädten an der Küste Ostafrikas, Drehscheibe zwischen Afrika, Arabien, Indien und China." },
+    "phases": [
+      { "name": { "de": "Handelsorte" }, "from": 800, "to": 1100, "approx": true, "text": { "de": "Afrikanische Küstenorte handeln über den Indischen Ozean mit Arabien, Persien und Indien; der Islam fasst Fuß." } },
+      { "name": { "de": "Blüte" }, "from": 1100, "to": 1505, "approx": true, "text": { "de": "Kilwa, Mombasa und Sansibar werden reiche Stadtstaaten mit Moscheen aus Korallenstein; durch sie fließt das Gold aus Groß-Simbabwe. Ab 1498 kommen die Portugiesen." } }
+    ],
+    "wiki": { "en": "Swahili coast" },
+    "aka": ["Kilwa", "Swahili", "Sansibar", "Mombasa"]
+  },
+  {
+    "id": "indus",
+    "name": { "de": "Indus-Kultur", "en": "Indus Valley Civilisation" },
+    "region": "south-asia",
+    "from": -3300, "to": -1300, "approx": true,
+    "peak": [-2600, -1900],
+    "at": [68.14, 27.33],
+    "capital": { "de": "Mohenjo-Daro, Harappa" },
+    "summary": { "de": "Die flächenmäßig größte der drei frühesten Hochkulturen, im heutigen Pakistan und Nordwestindien. Ihre Schrift ist bis heute nicht entziffert." },
+    "phases": [
+      { "name": { "de": "Frühe Harappa-Zeit" }, "from": -3300, "to": -2600, "approx": true, "text": { "de": "Bauerndörfer am Indus wachsen zu ersten Städten zusammen." } },
+      { "name": { "de": "Reife Harappa-Zeit" }, "from": -2600, "to": -1900, "approx": true, "text": { "de": "Planstädte wie Mohenjo-Daro und Harappa mit Abwasserkanälen, genormten Ziegeln und Gewichten; Handel bis nach Mesopotamien." } },
+      { "name": { "de": "Späte Harappa-Zeit" }, "from": -1900, "to": -1300, "approx": true, "text": { "de": "Die großen Städte werden verlassen, vielleicht weil Flüsse austrocknen; die Menschen ziehen in Dörfer." } }
+    ],
+    "wiki": { "en": "Indus Valley Civilisation" },
+    "aka": ["Harappa-Kultur", "Harappa", "Mohenjo-Daro", "Industal"],
+    "states": ["Indus Valley Civilization"],
+    "map": "civ"
+  },
+  {
+    "id": "india",
+    "name": { "de": "Indien", "en": "India" },
+    "region": "south-asia",
+    "from": -1500, "to": 2024, "approx": true,
+    "peak": [320, 550],
+    "at": [77.21, 28.61],
+    "capital": { "de": "Pataliputra, Delhi, Agra" },
+    "summary": { "de": "Ein Subkontinent mit vielen Reichen und Religionen: Hinduismus, Buddhismus, Jainismus und Sikhismus entstehen hier." },
+    "phases": [
+      { "name": { "de": "Vedische Zeit" }, "from": -1500, "to": -600, "approx": true, "text": { "de": "Die Veden entstehen, die ältesten heiligen Texte des Hinduismus; Ackerbau breitet sich am Ganges aus." }, "at": [80.0, 28.0] },
+      { "name": { "de": "Zeit Buddhas" }, "from": -600, "to": -322, "approx": true, "text": { "de": "Sechzehn Großkönigreiche ringen um die Macht; Buddha und Mahavira lehren." }, "at": [85.14, 25.61] },
+      { "name": { "de": "Maurya-Reich" }, "from": -322, "to": -185, "text": { "de": "Das erste Reich über fast ganz Indien; Kaiser Ashoka fördert den Buddhismus." }, "at": [85.14, 25.61] },
+      { "name": { "de": "Regionale Reiche" }, "from": -185, "to": 320, "approx": true, "text": { "de": "Kuschana im Norden, Satavahana im Süden; reger Seehandel mit Rom." } },
+      { "name": { "de": "Gupta-Reich" }, "from": 320, "to": 550, "approx": true, "text": { "de": "Goldenes Zeitalter: Aryabhata berechnet die Drehung der Erde, das Stellenwertsystem unserer Ziffern entsteht." }, "at": [85.14, 25.61] },
+      { "name": { "de": "Königreiche des Mittelalters" }, "from": 550, "to": 1206, "approx": true, "text": { "de": "Viele Reiche nebeneinander; im Süden schicken die Chola Flotten bis nach Südostasien." }, "at": [79.13, 10.78] },
+      { "name": { "de": "Sultanat von Delhi" }, "from": 1206, "to": 1526, "text": { "de": "Muslimische Sultane herrschen von Delhi aus über Nordindien; im Süden blüht Vijayanagara." } },
+      { "name": { "de": "Mogulreich" }, "from": 1526, "to": 1857, "text": { "de": "Die Mogulkaiser einen fast ganz Indien; unter Akbar herrscht Toleranz, unter Shah Jahan entsteht das Taj Mahal." }, "at": [78.01, 27.18] },
+      { "name": { "de": "Britisch-Indien" }, "from": 1857, "to": 1947, "text": { "de": "Großbritannien herrscht direkt; Gandhi führt den gewaltfreien Kampf um die Unabhängigkeit." } },
+      { "name": { "de": "Republik Indien" }, "from": 1947, "to": 2024, "text": { "de": "Unabhängig, aber geteilt in Indien und Pakistan; heute das bevölkerungsreichste Land der Welt." } }
+    ],
+    "wiki": { "en": "History of India" },
+    "aka": ["Mogulreich", "Moguln", "Maurya", "Gupta", "Delhi-Sultanat", "Britisch-Indien", "Mughal Empire"],
+    "states": ["(Mahajanapadas)", "Magadha - Haryanka Dynasty", "Magadha - Shaishunaga Dynasty", "Nanda Empire", "Maurya Empire", "Shunga Empire", "Kanva Dynasty", "Satavahana Dynasty", "Gupta Empire", "Vakataka Kingdom", "Harsha's Empire", "Chalukya Dynasty", "Pala Empire", "Rashtrakuta Dynasty", "Gurjara-Pratihara Dynasty", "Chola Empire", "Western Chalukya Empire", "(Delhi Sultanate)", "Mamluk Dynasty", "Khalji Dynasty", "Tughlaq Dynasty", "Sayyid Dynasty", "Lodi Dynasty", "Vijayanagara Empire", "Bahmani Sultanate", "Mughal Empire", "Sur Empire", "Maratha Empire", "British East India Company", "British Raj", "Republic of India"]
+  },
+  {
+    "id": "huns",
+    "name": { "de": "Hunnen", "en": "Huns" },
+    "region": "steppe",
+    "from": 370, "to": 469, "approx": true,
+    "peak": [434, 453],
+    "at": [20.0, 46.9],
+    "summary": { "de": "Reitervolk aus der Steppe, dessen Ankunft in Europa die Völkerwanderung anstößt." },
+    "phases": [
+      { "name": { "de": "Ankunft in Europa" }, "from": 370, "to": 434, "approx": true, "text": { "de": "Die Hunnen besiegen die Goten am Schwarzen Meer; ganze Völker fliehen über die Grenzen des Römischen Reichs." } },
+      { "name": { "de": "Attila" }, "from": 434, "to": 469, "text": { "de": "Attila erpresst Tribute von Byzanz und fällt in Gallien und Italien ein; nach seinem Tod 453 zerfällt das Reich." } }
+    ],
+    "wiki": { "en": "Huns" },
+    "aka": ["Hunnenreich", "Attila"],
+    "states": ["Huns", "Hunnic Empire"],
+    "map": "civ"
+  },
+  {
+    "id": "mongols",
+    "name": { "de": "Mongolisches Reich", "en": "Mongol Empire" },
+    "short": { "de": "Mongolen" },
+    "region": "steppe",
+    "from": 1206, "to": 1368,
+    "peak": [1206, 1294],
+    "at": [102.84, 47.2],
+    "capital": { "de": "Karakorum, später Khanbaliq (Peking)" },
+    "summary": { "de": "Das größte zusammenhängende Landreich der Geschichte, in wenigen Jahrzehnten von Reiternomaden erobert." },
+    "phases": [
+      { "name": { "de": "Eroberungen" }, "from": 1206, "to": 1260, "text": { "de": "Dschingis Khan eint die Steppenvölker; er und seine Nachfolger erobern ein Reich von Korea bis Ungarn." } },
+      { "name": { "de": "Vier Khanate" }, "from": 1260, "to": 1368, "text": { "de": "Das Reich zerfällt in die Goldene Horde, das Ilchanat, das Tschagatai-Khanat und die Yuan-Dynastie in China; der Handel über die Seidenstraße blüht." } }
+    ],
+    "wiki": { "en": "Mongol Empire" },
+    "aka": ["Mongolen", "Goldene Horde", "Ilchanat", "Dschingis Khan"],
+    "states": ["Mongol Empire", "Golden Horde", "Ilkhanate", "Chagatai Khanate", "White Horde", "Blue Horde"]
+  },
+  {
+    "id": "china",
+    "name": { "de": "China", "en": "China" },
+    "region": "east-asia",
+    "from": -3300, "to": 2024, "approx": true,
+    "peak": [618, 755],
+    "at": [108.94, 34.34],
+    "capital": { "de": "Xi’an, Luoyang, Kaifeng, Hangzhou, Nanjing, Peking" },
+    "summary": { "de": "Eine der ältesten durchgehend bestehenden Zivilisationen der Welt: Dynastien kommen und gehen, Schrift und Kultur bleiben." },
+    "phases": [
+      { "name": { "de": "Jungsteinzeit" }, "from": -3300, "to": -2070, "approx": true, "text": { "de": "Noch kein Reich, aber Bauern mit Reis und Hirse, Jade und Seide; Liangzhu im Jangtse-Delta ist schon eine große ummauerte Stadt." }, "at": [120.0, 30.4] },
+      { "name": { "de": "Xia-Dynastie" }, "from": -2070, "to": -1600, "approx": true, "text": { "de": "Die erste Dynastie der Überlieferung; ob es sie wirklich gab, ist umstritten." }, "at": [112.7, 34.7] },
+      { "name": { "de": "Shang-Dynastie" }, "from": -1600, "to": -1046, "approx": true, "text": { "de": "Kunstvolle Bronzegüsse und Orakelknochen mit der ältesten chinesischen Schrift." }, "at": [114.31, 36.12] },
+      { "name": { "de": "Westliche Zhou" }, "from": -1046, "to": -771, "approx": true, "text": { "de": "Die Zhou-Könige herrschen über Lehensfürsten; das „Mandat des Himmels“ rechtfertigt ihre Macht." } },
+      { "name": { "de": "Frühlings- und Herbstperiode" }, "from": -771, "to": -476, "text": { "de": "Die Fürsten machen sich selbstständig; Konfuzius lehrt." }, "at": [112.45, 34.62] },
+      { "name": { "de": "Zeit der Streitenden Reiche" }, "from": -476, "to": -221, "text": { "de": "Sieben Staaten kämpfen mit großen Heeren und Eisenwaffen um die Vorherrschaft." } },
+      { "name": { "de": "Qin-Dynastie" }, "from": -221, "to": -206, "text": { "de": "Der erste Kaiser eint China, vereinheitlicht Schrift und Maße und lässt sich mit der Terrakotta-Armee begraben." } },
+      { "name": { "de": "Han-Dynastie" }, "from": -206, "to": 220, "text": { "de": "Eines der großen Reiche der Antike, zur selben Zeit wie Rom; Papier wird erfunden, die Seidenstraße öffnet sich." } },
+      { "name": { "de": "Zeit der Teilung" }, "from": 220, "to": 589, "text": { "de": "Drei Reiche, dann Nord- und Süddynastien; der Buddhismus breitet sich aus." } },
+      { "name": { "de": "Sui- und Tang-Dynastie" }, "from": 589, "to": 907, "text": { "de": "China wird wieder geeint; Chang’an ist mit rund einer Million Menschen die größte Stadt der Welt." } },
+      { "name": { "de": "Fünf Dynastien" }, "from": 907, "to": 960, "text": { "de": "Das Reich zerfällt erneut in viele Staaten." } },
+      { "name": { "de": "Song-Dynastie" }, "from": 960, "to": 1279, "text": { "de": "Buchdruck, Kompass, Schießpulver und Papiergeld; Kaifeng und Hangzhou zählen über eine Million Menschen." }, "at": [114.31, 34.8] },
+      { "name": { "de": "Yuan-Dynastie" }, "from": 1271, "to": 1368, "text": { "de": "Die Mongolen unter Kublai Khan beherrschen China; Marco Polo berichtet vom Hof in Khanbaliq, dem heutigen Peking." }, "at": [116.4, 39.9] },
+      { "name": { "de": "Ming-Dynastie" }, "from": 1368, "to": 1644, "text": { "de": "Die Verbotene Stadt und die Große Mauer, wie man sie heute kennt, entstehen; Zheng Hes Flotten segeln bis Ostafrika." }, "at": [116.4, 39.9] },
+      { "name": { "de": "Qing-Dynastie" }, "from": 1644, "to": 1912, "text": { "de": "Mandschurische Kaiser regieren das größte China der Geschichte; im 19. Jahrhundert folgen Opiumkriege und Niedergang." }, "at": [116.4, 39.9] },
+      { "name": { "de": "Republik China" }, "from": 1912, "to": 1949, "text": { "de": "Das Kaisertum endet; Bürgerkrieg und japanische Besatzung." }, "at": [118.8, 32.06] },
+      { "name": { "de": "Volksrepublik China" }, "from": 1949, "to": 2024, "text": { "de": "Kommunistische Herrschaft unter Mao, seit 1978 rasanter Aufstieg zur Wirtschaftsmacht." }, "at": [116.4, 39.9] }
+    ],
+    "wiki": { "en": "History of China" },
+    "aka": ["Chinesen", "Kaiserreich China", "Han", "Tang", "Song", "Ming", "Qing"],
+    "states": ["Xia Dynasty", "Shang Dynasty", "Zhou Dynasty", "Eastern Zhou", "(Spring and Autumn States)", "(Warring States China)", "Qin Dynasty", "Han Dynasty", "Xin Dynasty", "Cao Wei", "Shu Han", "Eastern Wu", "Western Jin", "Liu Song Dynasty", "Southern Qi", "Liang Dynasty", "Chen Dynasty", "Northern Wei", "Eastern Wei", "Western Wei", "Northern Qi", "Northern Zhou", "Sui Dynasty", "Tang Dynasty", "(Five Dynasties and Ten Kingdoms)", "Later Liang Dynasty", "Later Tang", "Later Jin", "Later Han", "Later Zhou", "Northern Song", "Southern Song", "Yuan Dynasty", "Ming Dynasty", "Southern Ming", "Qing Dynasty", { "name": "Republic of China", "to": 1949 }, "Empire of China", "Kuomintang", "Communist Party of China", "People's Republic of China"]
+  },
+  {
+    "id": "japan",
+    "name": { "de": "Japan", "en": "Japan" },
+    "region": "east-asia",
+    "from": -14000, "to": 2024, "approx": true,
+    "peak": [794, 1185],
+    "at": [135.77, 35.01],
+    "capital": { "de": "Nara, Kyoto, Kamakura, Edo (Tokio)" },
+    "summary": { "de": "Inselreich am Rand Ostasiens, das vieles aus China übernimmt und eigenständig weiterentwickelt. Seit dem 6. Jahrhundert regiert dieselbe Kaiserfamilie." },
+    "phases": [
+      { "name": { "de": "Jōmon-Zeit" }, "from": -14000, "to": -300, "approx": true, "text": { "de": "Jäger, Fischer und Sammler mit einigen der ältesten Töpferwaren der Welt." }, "at": [140.7, 40.81] },
+      { "name": { "de": "Yayoi-Zeit" }, "from": -300, "to": 250, "approx": true, "text": { "de": "Nassreisanbau, Bronze und Eisen kommen vom Festland." } },
+      { "name": { "de": "Kofun-Zeit" }, "from": 250, "to": 538, "approx": true, "text": { "de": "Riesige schlüssellochförmige Grabhügel; die ersten Herrscher von Yamato einen das Land." }, "at": [135.49, 34.56] },
+      { "name": { "de": "Asuka- und Nara-Zeit" }, "from": 538, "to": 794, "text": { "de": "Buddhismus und chinesische Schrift kommen ins Land; Nara wird die erste feste Hauptstadt." }, "at": [135.8, 34.69] },
+      { "name": { "de": "Heian-Zeit" }, "from": 794, "to": 1185, "text": { "de": "Verfeinerte Hofkultur in Kyoto; Murasaki Shikibu schreibt die Geschichte vom Prinzen Genji." } },
+      { "name": { "de": "Kamakura- und Muromachi-Zeit" }, "from": 1185, "to": 1467, "text": { "de": "Shogune und Samurai regieren statt des Kaisers; zwei mongolische Invasionen scheitern." }, "at": [139.55, 35.32] },
+      { "name": { "de": "Sengoku-Zeit" }, "from": 1467, "to": 1603, "text": { "de": "Zeit der streitenden Reiche: Fürsten kämpfen um die Macht, Portugiesen bringen Feuerwaffen." } },
+      { "name": { "de": "Edo-Zeit" }, "from": 1603, "to": 1868, "text": { "de": "Die Tokugawa-Shogune einen das Land und schließen es über 200 Jahre weitgehend ab." }, "at": [139.69, 35.69] },
+      { "name": { "de": "Modernes Japan" }, "from": 1868, "to": 2024, "text": { "de": "Meiji-Reformen, rasche Industrialisierung, Weltkriege; danach eine der großen Wirtschaftsmächte." }, "at": [139.69, 35.69] }
+    ],
+    "wiki": { "en": "History of Japan" },
+    "aka": ["Japaner", "Samurai", "Shogunat", "Edo", "Sengoku"],
+    "states": ["Asuka Japan", "Nara Japan", "Heian Japan", "Kamakura Shogunate", "Ashikaga Shogunate", "Warring States Japan", "Tokugawa Shogunate", "Empire of Japan", "Japan"],
+    "map": "civ"
+  },
+  {
+    "id": "korea",
+    "name": { "de": "Korea", "en": "Korea" },
+    "region": "east-asia",
+    "from": -400, "to": 2024, "approx": true,
+    "at": [126.98, 37.57],
+    "capital": { "de": "Gyeongju, Kaesong, Seoul" },
+    "summary": { "de": "Halbinsel zwischen China und Japan, mit eigener Sprache und eigener Schrift, dem Hangeul." },
+    "phases": [
+      { "name": { "de": "Gojoseon" }, "from": -400, "to": -108, "approx": true, "text": { "de": "Erstes koreanisches Reich im Norden der Halbinsel; die chinesischen Han erobern es 108 v. Chr." }, "at": [125.75, 39.03] },
+      { "name": { "de": "Drei Reiche" }, "from": -57, "to": 668, "approx": true, "text": { "de": "Goguryeo, Baekje und Silla ringen um die Halbinsel." } },
+      { "name": { "de": "Vereinigtes Silla" }, "from": 668, "to": 935, "text": { "de": "Silla eint die Halbinsel; buddhistische Kunst blüht in der Hauptstadt Gyeongju." }, "at": [129.21, 35.86] },
+      { "name": { "de": "Goryeo" }, "from": 918, "to": 1392, "text": { "de": "Das Reich, das Korea den Namen gibt; 1377 entsteht hier das älteste erhaltene Buch, gedruckt mit beweglichen Metalllettern." }, "at": [126.55, 37.97] },
+      { "name": { "de": "Joseon" }, "from": 1392, "to": 1897, "text": { "de": "König Sejong lässt 1443 die Hangeul-Schrift entwickeln; später schließt sich das Land nach außen ab." } },
+      { "name": { "de": "Kaiserreich und Kolonie" }, "from": 1897, "to": 1945, "text": { "de": "Kurz ein Kaiserreich, ab 1910 japanische Kolonie." } },
+      { "name": { "de": "Geteiltes Korea" }, "from": 1945, "to": 2024, "text": { "de": "Nach dem Koreakrieg getrennt in den kommunistischen Norden und den demokratischen Süden." } }
+    ],
+    "wiki": { "en": "History of Korea" },
+    "aka": ["Koreaner", "Joseon", "Goryeo", "Silla", "Südkorea", "Nordkorea"],
+    "states": ["Gojoseon", "Korean Jin", "Goguryeo", "Baekje", "Silla", "Unified Silla", "Hubaekje", "Goryeo", "Joseon", "Korean Empire", "Republic of Korea", "Democratic People's Republic of Korea"]
+  },
+  {
+    "id": "khmer",
+    "name": { "de": "Khmer-Reich", "en": "Khmer Empire" },
+    "short": { "de": "Khmer" },
+    "region": "southeast-asia",
+    "from": 802, "to": 1431,
+    "peak": [1113, 1220],
+    "at": [103.87, 13.41],
+    "capital": { "de": "Angkor" },
+    "summary": { "de": "Reich der Tempelbauer im heutigen Kambodscha. Angkor ist flächenmäßig die größte Stadt der vorindustriellen Welt." },
+    "phases": [
+      { "name": { "de": "Aufstieg" }, "from": 802, "to": 1113, "text": { "de": "Jayavarman II. lässt sich zum Gottkönig erklären; Angkor wird Hauptstadt mit riesigen Wasserbecken." } },
+      { "name": { "de": "Blüte" }, "from": 1113, "to": 1220, "approx": true, "text": { "de": "Suryavarman II. baut Angkor Wat, Jayavarman VII. die Tempelstadt Angkor Thom." } },
+      { "name": { "de": "Niedergang" }, "from": 1220, "to": 1431, "approx": true, "text": { "de": "Kriege mit Ayutthaya und Probleme mit der Wasserversorgung; 1431 wird Angkor aufgegeben." } }
+    ],
+    "wiki": { "en": "Khmer Empire" },
+    "aka": ["Angkor", "Kambodscha"],
+    "states": ["Khmer Empire"],
+    "map": "civ"
+  },
+  {
+    "id": "polynesia",
+    "name": { "de": "Polynesier", "en": "Polynesians" },
+    "region": "oceania",
+    "from": -1500, "to": 1800, "approx": true,
+    "at": [-149.43, -17.65],
+    "summary": { "de": "Die größten Seefahrer der Vorgeschichte: Ohne Kompass besiedeln sie ein Dreieck im Pazifik von Hawaii über Neuseeland bis zur Osterinsel." },
+    "phases": [
+      { "name": { "de": "Lapita-Seefahrer" }, "from": -1500, "to": -500, "approx": true, "text": { "de": "Von den Inseln vor Neuguinea aus besiedeln Seefahrer in Auslegerkanus Fidschi, Tonga und Samoa." }, "at": [-175.2, -21.13] },
+      { "name": { "de": "Polynesische Kultur entsteht" }, "from": -500, "to": 900, "approx": true, "text": { "de": "Auf Tonga und Samoa bildet sich über Jahrhunderte die polynesische Kultur heraus." }, "at": [-172.0, -13.75] },
+      { "name": { "de": "Große Fahrten" }, "from": 900, "to": 1300, "approx": true, "text": { "de": "Mit Doppelrumpfkanus, nach Sternen, Wellen und Vögeln navigierend, erreichen sie Hawaii, die Osterinsel und um 1250 Neuseeland." } },
+      { "name": { "de": "Inselkulturen" }, "from": 1300, "to": 1800, "approx": true, "text": { "de": "Auf der Osterinsel entstehen die Moai, in Neuseeland die Kultur der Māori." } }
+    ],
+    "wiki": { "en": "Polynesians" },
+    "aka": ["Polynesien", "Lapita", "Māori", "Maori", "Hawaii", "Osterinsel"]
   }
 ]

@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "data": "node --max-old-space-size=8192 scripts/build-data.mjs",
+    "wikidata": "node scripts/wikidata.mjs",
     "test": "vitest run"
   },
   "dependencies": {

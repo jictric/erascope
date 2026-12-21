@@ -205,6 +205,19 @@ Done:
 
 The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
 
+Status on 21 December 2026, step 1 of 4 done: the data.
+
+- 47 civilizations in `src/data/civilizations.json` with phases, peak span, region and a point on the map;
+  39 are tied to Cliopatria states, 8 have no known borders and appear as points.
+- 145 reference points in `src/data/references.json`: 37 buildings, 64 people, 16 inventions, 28 events.
+- Fame from Wikidata (`npm run wikidata`), search logic in `src/lib/history.ts`.
+- The 16 test questions run as automated tests against this data (`src/lib/history.test.ts`).
+- The panel shows a civilization's phase in the selected year and all its phases; a state shows which
+  civilization and phase it belongs to.
+- All texts are AI drafts and still need checking by hand.
+
+Next steps: 2. search field and cards on the map, 3. streams view, 4. play as a documentary.
+
 #### Unit: civilizations
 
 Decided in the second interview. Comparisons are built on about 40 to 60 curated civilizations (Ancient Egypt,
@@ -337,8 +350,12 @@ Important because Erascope should earn money at some point:
 ## Open points: data
 
 - Cliopatria stores BC years as negative numbers. Whether `-1` means 1 BC there still has to be checked.
-- Empire names come from Cliopatria in English. That fits English as the default, but the eleven curated
-  civilizations have German names.
+- Empire names come from Cliopatria in English. That fits English as the default, but the curated
+  civilizations have German names; on the map the two mix ("Ägypten" next to "Sumerian City-States").
+- Fame counts Wikipedia language editions. General concepts get high numbers through their concept article
+  ("Wheel" 167, "Chess" 203), and countries more than their history ("France" 339, "Ancient Rome" 150). For
+  civilizations that reach the present, the "History of …" article is used instead. Good enough for ranking
+  cards; page views could refine it later.
 - Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
 - Wikipedia extracts are fetched live on click.
 - Cliopatria stores borders as snapshots, often per decade. A new snapshot does not always mean a real border

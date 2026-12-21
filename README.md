@@ -53,21 +53,27 @@ Erascope opens in the present (2024) and frames the states of that year.
   `1066`) jumps there and frames the states of that year.
 - **Hover a state:** a card shows its name, time span and area. States too small for the current zoom appear
   as dots and can still be hovered and clicked.
-- **Click a state:** the panel on the right shows its time span, its area in the selected year, a short
-  Wikipedia extract and which civilizations existed at the same time. Picking a civilization there flies the
-  map to it; "Zur Blütezeit springen" (jump to its peak) sets the year.
+- **Click a state:** the panel on the right shows its time span, its area in the selected year, the
+  civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
+  a short Wikipedia extract and which civilizations existed at the same time. Picking a civilization there flies
+  the map to it.
+- **Civilization view:** what defined the civilization in the selected year and how far along it was, its
+  peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Watch the changes:** borders crossfade while you scrub or play; rings pulse where a border really changed.
   With "reduce motion" switched on in the system, borders switch, the camera jumps and the rings stand still.
 - **Zoom:** mouse wheel, dragging or the buttons at the bottom right; the lowest button frames the states of
   the year again.
-- **Share:** year and selection are kept in the address (`?jahr=117&zivi=rom`).
+- **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`).
 
 ## Structure
 
 ```
 scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json
 public/data/                built data (sample data included)
-src/data/civilizations.json curated civilizations: name, time span, text, matching
+src/data/civilizations.json curated civilizations: phases, peak, region, texts, matching to Cliopatria
+src/data/references.json    reference points: buildings, people, inventions, events
+src/data/wikidata.json      generated: Wikidata ID, fame (Wikipedia languages), German title
+scripts/wikidata.mjs        fetches src/data/wikidata.json
 src/theme.ts                map style "Clear": colors, fonts, size classes (UI colors in styles.css)
 src/lib/year.ts             year logic (no year 0), formatting, parsing input
 src/lib/eras.ts             time slider in era sections, activity curve
@@ -76,6 +82,7 @@ src/lib/tones.ts            colors that stay the same per state and differ betwe
 src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
 src/lib/data.ts             loading, matching to civilizations, colors
+src/lib/history.ts          civilizations and reference points: types, lookups by year, search
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
 src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses)
@@ -83,18 +90,38 @@ src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right
 ```
 
-## Maintaining civilizations
+## Civilizations and reference points
 
-In Cliopatria the Maya are not a single empire but many city states, and Rome consists of several entries.
-`src/data/civilizations.json` groups such entries: `match` holds regular expressions for the Cliopatria names,
-`exclude` removes matches (e.g. "Holy Roman Empire" for Rome). Only entries that overlap in time with
-`from`/`to` count. After `npm run data` the summary shows what was matched; use `data/names.txt` to refine the
-patterns.
+Comparisons are built on about 50 curated civilizations, not on the 1,594 states in Cliopatria. "Civilization"
+means what people generally understand by it: China is one civilization with its dynasties as phases, like
+Egypt with its kingdoms; Byzantium is its own.
+
+`src/data/civilizations.json`, one entry per civilization:
+
+- `phases`: what defined each phase and how far along the civilization was. Dates are ranges; `approx` marks
+  uncertain ones. Rather correct than tied to a single year.
+- `peak`: the peak as a span. `region` orders the streams and lists. `at` is the point on the map, also used
+  for cultures without known borders (Caral, the Celts, Great Zimbabwe …). A phase may move it (`at`).
+- `states`: Cliopatria names that belong to it, optionally limited to a time window
+  (`{ "name": "Republic of China", "to": 1949 }`). `match`/`exclude` hold regular expressions for cases with
+  many small entries (the Maya city states). Only entries that overlap in time count.
+- `map: "civ"`: all its states share one color and the civilization's name on the map. Without it, each state
+  keeps its own name and color and only the panel shows where it belongs.
+
+`src/data/references.json` holds reference points: buildings, people, inventions and events, each with a time
+span (lifetime, construction, duration), place and one sentence. What counts is how well known they are, not
+their kind.
+
+Fame is the number of Wikipedia language editions with an article. `npm run wikidata` fetches it into
+`src/data/wikidata.json`, together with the Wikidata ID and the German article title; run it after adding
+entries. `npm run data` lists which Cliopatria names each civilization matched and which listed names are
+missing.
 
 ## Tests and build
 
 ```bash
-npm test         # year logic, era scale, border changes, colors, names, TopoJSON decoder
+npm test         # year logic, era scale, border changes, colors, names, TopoJSON decoder,
+                 # civilization and reference data, search, the test questions from ROADMAP.md
 npm run build    # type check and production build into dist/
 ```
 
@@ -110,4 +137,6 @@ See [ROADMAP.md](ROADMAP.md), together with the next steps and the vision.
   Databank, CC BY 4.0 – the attribution is shown in the time slider.
 - Coastlines: Natural Earth (public domain) via the `world-atlas` package.
 - Font: Inter (SIL Open Font License) via Fontsource, self-hosted.
-- Short texts: Wikipedia, CC BY-SA.
+- Short texts in the panel: Wikipedia, CC BY-SA, fetched live.
+- Fame and German article titles: [Wikidata](https://www.wikidata.org), CC0.
+- Texts of civilizations, phases and reference points: written for Erascope (AI draft, to be checked by hand).

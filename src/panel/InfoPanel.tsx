@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Atlas, Civ, Polity } from '../lib/data';
+import type { Atlas, Civ, Polity, PolityRow } from '../lib/data';
+import { deTitle, duration, midYear, phaseAt, regionName, t, type Phase } from '../lib/history';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
 import { formatArea, formatNumber, formatSpan, formatYear, overlap, yearsBetween } from '../lib/year';
@@ -73,7 +74,7 @@ function Concurrent({
             <button type="button" onClick={() => onSelect({ kind: 'civ', id: c.id })}>
               <span className="swatch" style={{ background: swatchFor(c.tone) }} />
               <span className="grow">
-                {c.name}
+                {t(c.name)}
                 <small>{formatSpan(o[0], o[1])}</small>
               </span>
               <span className="num">{formatNumber(n)} J.</span>
@@ -98,42 +99,98 @@ function Facts({ items }: { items: [string, string][] }) {
   );
 }
 
+/** Jahr für „Zum Höhepunkt“: dort, wo die Zivilisation in ihrer Blüte am größten ist. */
+function peakYear(civ: Civ, rows: PolityRow[]): number | undefined {
+  if (!civ.peak) return undefined;
+  const [a, b] = civ.peak;
+  let best: PolityRow | undefined;
+  for (const r of rows)
+    if (r.civ === civ.id && !r.relation && r.from <= b && r.to >= a && (!best || r.area > best.area)) best = r;
+  if (!best) return midYear(civ.peak);
+  return Math.min(b, Math.max(a, midYear([best.from, best.to])));
+}
+
+const phaseSpan = (p: Phase) => formatSpan(p.from, p.to, p.approx);
+
+function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: number) => void }) {
+  const now = phaseAt(civ, year);
+  return (
+    <div className="panel-section">
+      <h3 className="panel-h3">Phasen</h3>
+      <ol className="panel-list panel-phases">
+        {civ.phases.map((p) => {
+          const current = p === now;
+          return (
+            <li key={`${p.from}-${t(p.name)}`}>
+              <button
+                type="button"
+                className={current ? 'is-current' : undefined}
+                aria-current={current ? 'step' : undefined}
+                onClick={() => onYear(midYear([p.from, p.to]))}
+              >
+                <span className="panel-phase-dot" aria-hidden="true" />
+                <span className="grow">
+                  {t(p.name)}
+                  <small>{phaseSpan(p)}</small>
+                </span>
+                {current && <span className="panel-now">jetzt</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Props, 'selection'>) {
   const active = civ.from <= year && year <= civ.to;
+  const phase = active ? phaseAt(civ, year) : undefined;
+  const jump = peakYear(civ, atlas.rows);
   return (
     <>
       <header className="panel-head">
-        <span className="panel-eyebrow">Zivilisation</span>
+        <span className="panel-eyebrow">Zivilisation · {regionName(civ.region)}</span>
         <h2>
           <span className="swatch lg" style={{ background: swatchFor(civ.tone) }} />
-          {civ.name}
+          {t(civ.name)}
         </h2>
         <p className="panel-span">
-          {formatSpan(civ.from, civ.to, civ.fromApprox)} · {civ.fromApprox ? 'ca. ' : ''}
-          {formatNumber(yearsBetween(civ.from, civ.to))} Jahre
+          {formatSpan(civ.from, civ.to, civ.approx)} · {civ.approx ? 'ca. ' : ''}
+          {formatNumber(duration(civ))} Jahre
         </p>
       </header>
-      <p className="panel-text">{civ.text}</p>
+      <p className="panel-text">{t(civ.summary)}</p>
+      <div className="panel-now-box">
+        <span className="panel-now-label">Im Jahr {formatYear(year)}</span>
+        {phase ? (
+          <>
+            <strong>{t(phase.name)}</strong>
+            <p>{t(phase.text)}</p>
+          </>
+        ) : (
+          <p>
+            {active
+              ? `Besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren.`
+              : year < civ.from
+                ? `Noch nicht entstanden, das dauert noch ${formatNumber(yearsBetween(year, civ.from))} Jahre.`
+                : `Schon vergangen, seit ${formatNumber(yearsBetween(civ.to, year))} Jahren.`}
+          </p>
+        )}
+      </div>
       <Facts
         items={[
-          ['Hauptort', civ.capital],
-          ['Region', civ.region],
-          [
-            `Im Jahr ${formatYear(year)}`,
-            active
-              ? `besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren`
-              : year < civ.from
-                ? 'noch nicht entstanden'
-                : 'bereits vergangen',
-          ],
+          ...(civ.capital ? ([['Hauptorte', t(civ.capital)]] as [string, string][]) : []),
+          ...(civ.peak ? ([['Höhepunkt', formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
         ]}
       />
-      {civ.peak !== undefined && civ.peak !== year && (
-        <button type="button" className="panel-action" onClick={() => onYear(civ.peak!)}>
-          Zur Blütezeit springen ({formatYear(civ.peak)})
+      {jump !== undefined && !(civ.peak && civ.peak[0] <= year && year <= civ.peak[1]) && (
+        <button type="button" className="panel-action" onClick={() => onYear(jump)}>
+          Zum Höhepunkt springen
         </button>
       )}
-      <WikiBlock refInfo={{ deTitle: civ.wiki }} />
+      <Phases civ={civ} year={year} onYear={onYear} />
+      <WikiBlock refInfo={{ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en }} />
       <Concurrent span={[civ.from, civ.to]} exclude={civ.id} civs={atlas.civs} onSelect={onSelect} />
     </>
   );
@@ -159,7 +216,8 @@ function PolityView({ polity, atlas, year, onSelect }: { polity: Polity } & Omit
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          Gehört zu: {civ.name}
+          Gehört zu: {t(civ.name)}
+          {phaseAt(civ, year) && <span className="panel-chip-phase">· {t(phaseAt(civ, year)!.name)}</span>}
         </button>
       )}
       <Facts
@@ -181,7 +239,7 @@ export function InfoPanel(props: Props) {
   const civ = selection?.kind === 'civ' ? atlas.civs.find((c) => c.id === selection.id) : undefined;
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
   if (!civ && !polity) return null;
-  const title = civ?.name ?? polity?.label ?? '';
+  const title = civ ? t(civ.name) : (polity?.label ?? '');
 
   return (
     <aside className="panel card" aria-label={`Details: ${title}`}>

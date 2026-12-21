@@ -1,0 +1,958 @@
+{
+ "civ:pueblo": {
+  "qid": "Q478805",
+  "sitelinks": 41,
+  "de": "Anasazi"
+ },
+ "civ:mississippi": {
+  "qid": "Q1052095",
+  "sitelinks": 40,
+  "de": "Mississippi-Kultur"
+ },
+ "civ:usa": {
+  "qid": "Q30",
+  "sitelinks": 333,
+  "de": "Vereinigte Staaten"
+ },
+ "civ:olmec": {
+  "qid": "Q135364",
+  "sitelinks": 74,
+  "de": "Olmeken"
+ },
+ "civ:maya": {
+  "qid": "Q28567",
+  "sitelinks": 134,
+  "de": "Maya-Zivilisation"
+ },
+ "civ:teotihuacan": {
+  "qid": "Q172613",
+  "sitelinks": 70,
+  "de": "Teotihuacán"
+ },
+ "civ:aztec": {
+  "qid": "Q12542",
+  "sitelinks": 145,
+  "de": "Azteken"
+ },
+ "civ:caral": {
+  "qid": "Q153836",
+  "sitelinks": 41,
+  "de": "Norte-Chico-Kultur"
+ },
+ "civ:nazca": {
+  "qid": "Q210570",
+  "sitelinks": 41,
+  "de": "Nazca-Kultur"
+ },
+ "civ:moche": {
+  "qid": "Q208188",
+  "sitelinks": 53,
+  "de": "Moche-Kultur"
+ },
+ "civ:inca": {
+  "qid": "Q28573",
+  "sitelinks": 135,
+  "de": "Inkareich"
+ },
+ "civ:minoan": {
+  "qid": "Q134178",
+  "sitelinks": 82,
+  "de": "Minoische Kultur"
+ },
+ "civ:greece": {
+  "qid": "Q11772",
+  "sitelinks": 163,
+  "de": "Antikes Griechenland"
+ },
+ "civ:celts": {
+  "qid": "Q35966",
+  "sitelinks": 111,
+  "de": "Kelten"
+ },
+ "civ:rome": {
+  "qid": "Q1747689",
+  "sitelinks": 150,
+  "de": "Römisches Reich"
+ },
+ "civ:byzantium": {
+  "qid": "Q12544",
+  "sitelinks": 178,
+  "de": "Byzantinisches Reich"
+ },
+ "civ:vikings": {
+  "qid": "Q12567",
+  "sitelinks": 150,
+  "de": "Wikinger"
+ },
+ "civ:franks": {
+  "qid": "Q146246",
+  "sitelinks": 81,
+  "de": "Fränkisches Reich"
+ },
+ "civ:germany": {
+  "qid": "Q183",
+  "sitelinks": 315,
+  "de": "Deutschland"
+ },
+ "civ:france": {
+  "qid": "Q142",
+  "sitelinks": 339,
+  "de": "Frankreich"
+ },
+ "civ:england": {
+  "qid": "Q11755949",
+  "sitelinks": 57,
+  "de": "Geschichte Englands"
+ },
+ "civ:spain": {
+  "qid": "Q29",
+  "sitelinks": 313,
+  "de": "Spanien"
+ },
+ "civ:russia": {
+  "qid": "Q161414",
+  "sitelinks": 86,
+  "de": "Geschichte Russlands"
+ },
+ "civ:mesopotamia": {
+  "qid": "Q11767",
+  "sitelinks": 171,
+  "de": "Mesopotamien"
+ },
+ "civ:hittites": {
+  "qid": "Q5406",
+  "sitelinks": 94,
+  "de": "Hethiter"
+ },
+ "civ:phoenicians": {
+  "qid": "Q41642",
+  "sitelinks": 105,
+  "de": "Phönizien"
+ },
+ "civ:persia": {
+  "qid": "Q28926",
+  "sitelinks": 81,
+  "de": "Geschichte Irans"
+ },
+ "civ:caliphates": {
+  "qid": "Q131401",
+  "sitelinks": 89,
+  "de": "Kalifat"
+ },
+ "civ:ottomans": {
+  "qid": "Q12560",
+  "sitelinks": 192,
+  "de": "Osmanisches Reich"
+ },
+ "civ:egypt": {
+  "qid": "Q11768",
+  "sitelinks": 179,
+  "de": "Altes Ägypten"
+ },
+ "civ:kush": {
+  "qid": "Q241790",
+  "sitelinks": 63,
+  "de": "Reich von Kusch"
+ },
+ "civ:aksum": {
+  "qid": "Q139377",
+  "sitelinks": 77,
+  "de": "Aksumitisches Reich"
+ },
+ "civ:ethiopia": {
+  "qid": "Q207521",
+  "sitelinks": 70,
+  "de": "Kaiserreich Abessinien"
+ },
+ "civ:ghana": {
+  "qid": "Q206789",
+  "sitelinks": 68,
+  "de": "Reich von Ghana"
+ },
+ "civ:mali": {
+  "qid": "Q184536",
+  "sitelinks": 103,
+  "de": "Malireich"
+ },
+ "civ:songhai": {
+  "qid": "Q202687",
+  "sitelinks": 64,
+  "de": "Songhaireich"
+ },
+ "civ:zimbabwe": {
+  "qid": "Q209217",
+  "sitelinks": 73,
+  "de": "Groß-Simbabwe"
+ },
+ "civ:swahili": {
+  "qid": "Q2739014",
+  "sitelinks": 30
+ },
+ "civ:indus": {
+  "qid": "Q42534",
+  "sitelinks": 113,
+  "de": "Indus-Kultur"
+ },
+ "civ:india": {
+  "qid": "Q133136",
+  "sitelinks": 98,
+  "de": "Geschichte Indiens"
+ },
+ "civ:huns": {
+  "qid": "Q45813",
+  "sitelinks": 98,
+  "de": "Hunnen"
+ },
+ "civ:mongols": {
+  "qid": "Q12557",
+  "sitelinks": 138,
+  "de": "Mongolisches Reich"
+ },
+ "civ:china": {
+  "qid": "Q82972",
+  "sitelinks": 100,
+  "de": "Geschichte Chinas"
+ },
+ "civ:japan": {
+  "qid": "Q130436",
+  "sitelinks": 89,
+  "de": "Geschichte Japans"
+ },
+ "civ:korea": {
+  "qid": "Q713414",
+  "sitelinks": 55,
+  "de": "Geschichte Koreas"
+ },
+ "civ:khmer": {
+  "qid": "Q201705",
+  "sitelinks": 79,
+  "de": "Khmer-Reich"
+ },
+ "civ:polynesia": {
+  "qid": "Q1042001",
+  "sitelinks": 51,
+  "de": "Polynesier"
+ },
+ "ref:mammoths": {
+  "qid": "Q3699044",
+  "sitelinks": 61,
+  "de": "Wollhaarmammut"
+ },
+ "ref:wheel": {
+  "qid": "Q446",
+  "sitelinks": 167,
+  "de": "Rad"
+ },
+ "ref:cuneiform": {
+  "qid": "Q401",
+  "sitelinks": 102,
+  "de": "Keilschrift"
+ },
+ "ref:oetzi": {
+  "qid": "Q171291",
+  "sitelinks": 68,
+  "de": "Ötzi"
+ },
+ "ref:stonehenge": {
+  "qid": "Q39671",
+  "sitelinks": 118,
+  "de": "Stonehenge"
+ },
+ "ref:giza-pyramid": {
+  "qid": "Q37200",
+  "sitelinks": 123,
+  "de": "Cheops-Pyramide"
+ },
+ "ref:sargon": {
+  "qid": "Q199461",
+  "sitelinks": 77,
+  "de": "Sargon von Akkad"
+ },
+ "ref:ur-ziggurat": {
+  "qid": "Q202927",
+  "sitelinks": 42,
+  "de": "Zikkurat des Mondgottes Nanna"
+ },
+ "ref:mohenjo-daro": {
+  "qid": "Q5725",
+  "sitelinks": 91,
+  "de": "Mohenjo-Daro"
+ },
+ "ref:hammurabi": {
+  "qid": "Q36359",
+  "sitelinks": 114,
+  "de": "Hammurapi I. (Babylon)"
+ },
+ "ref:knossos": {
+  "qid": "Q173527",
+  "sitelinks": 70,
+  "de": "Knossos"
+ },
+ "ref:hatshepsut": {
+  "qid": "Q129234",
+  "sitelinks": 91,
+  "de": "Hatschepsut"
+ },
+ "ref:nefertiti": {
+  "qid": "Q40930",
+  "sitelinks": 102,
+  "de": "Nofretete"
+ },
+ "ref:tutankhamun": {
+  "qid": "Q12154",
+  "sitelinks": 113,
+  "de": "Tutanchamun"
+ },
+ "ref:ramesses": {
+  "qid": "Q1523",
+  "sitelinks": 100,
+  "de": "Ramses II."
+ },
+ "ref:abu-simbel": {
+  "qid": "Q134140",
+  "sitelinks": 86,
+  "de": "Tempel von Abu Simbel"
+ },
+ "ref:bronze-collapse": {
+  "qid": "Q1059758",
+  "sitelinks": 45,
+  "de": "Zusammenbruch der Bronzezeit"
+ },
+ "ref:olmec-heads": {
+  "qid": "Q3062269",
+  "sitelinks": 16
+ },
+ "ref:alphabet": {
+  "qid": "Q26752",
+  "sitelinks": 92,
+  "de": "Phönizische Schrift"
+ },
+ "ref:homer": {
+  "qid": "Q6691",
+  "sitelinks": 201,
+  "de": "Homer"
+ },
+ "ref:olympics": {
+  "qid": "Q188468",
+  "sitelinks": 68,
+  "de": "Olympische Spiele der Antike"
+ },
+ "ref:rome-founded": {
+  "qid": "Q1247524",
+  "sitelinks": 46,
+  "de": "Gründung Roms"
+ },
+ "ref:coins": {
+  "qid": "Q41207",
+  "sitelinks": 118,
+  "de": "Münze"
+ },
+ "ref:nebuchadnezzar": {
+  "qid": "Q12591",
+  "sitelinks": 90,
+  "de": "Nabū-kudurrī-uṣur II."
+ },
+ "ref:cyrus": {
+  "qid": "Q8423",
+  "sitelinks": 141,
+  "de": "Kyros II."
+ },
+ "ref:buddha": {
+  "qid": "Q9441",
+  "sitelinks": 221,
+  "de": "Siddhartha Gautama"
+ },
+ "ref:confucius": {
+  "qid": "Q4604",
+  "sitelinks": 243,
+  "de": "Konfuzius"
+ },
+ "ref:athens-democracy": {
+  "qid": "Q223767",
+  "sitelinks": 52,
+  "de": "Attische Demokratie"
+ },
+ "ref:persepolis": {
+  "qid": "Q129072",
+  "sitelinks": 94,
+  "de": "Persepolis"
+ },
+ "ref:parthenon": {
+  "qid": "Q10288",
+  "sitelinks": 135,
+  "de": "Parthenon"
+ },
+ "ref:socrates": {
+  "qid": "Q913",
+  "sitelinks": 207,
+  "de": "Sokrates"
+ },
+ "ref:plato": {
+  "qid": "Q859",
+  "sitelinks": 222,
+  "de": "Platon"
+ },
+ "ref:aristotle": {
+  "qid": "Q868",
+  "sitelinks": 235,
+  "de": "Aristoteles"
+ },
+ "ref:alexander": {
+  "qid": "Q8409",
+  "sitelinks": 223,
+  "de": "Alexander der Große"
+ },
+ "ref:ashoka": {
+  "qid": "Q8589",
+  "sitelinks": 167,
+  "de": "Ashoka"
+ },
+ "ref:archimedes": {
+  "qid": "Q8739",
+  "sitelinks": 194,
+  "de": "Archimedes"
+ },
+ "ref:library-alexandria": {
+  "qid": "Q435",
+  "sitelinks": 89,
+  "de": "Bibliothek von Alexandria"
+ },
+ "ref:qin-shi-huang": {
+  "qid": "Q7192",
+  "sitelinks": 188,
+  "de": "Qin Shihuangdi"
+ },
+ "ref:terracotta-army": {
+  "qid": "Q47672",
+  "sitelinks": 91,
+  "de": "Terrakotta-Armee"
+ },
+ "ref:hannibal": {
+  "qid": "Q36456",
+  "sitelinks": 118,
+  "de": "Hannibal"
+ },
+ "ref:silk-road": {
+  "qid": "Q36288",
+  "sitelinks": 127,
+  "de": "Seidenstraße"
+ },
+ "ref:caesar": {
+  "qid": "Q1048",
+  "sitelinks": 218,
+  "de": "Gaius Iulius Caesar"
+ },
+ "ref:cleopatra": {
+  "qid": "Q635",
+  "sitelinks": 161,
+  "de": "Kleopatra VII."
+ },
+ "ref:augustus": {
+  "qid": "Q1405",
+  "sitelinks": 213,
+  "de": "Augustus"
+ },
+ "ref:petra": {
+  "qid": "Q5788",
+  "sitelinks": 102,
+  "de": "Petra (Jordanien)"
+ },
+ "ref:el-mirador": {
+  "qid": "Q504904",
+  "sitelinks": 24,
+  "de": "El Mirador"
+ },
+ "ref:nazca-lines": {
+  "qid": "Q2620036",
+  "sitelinks": 67,
+  "de": "Nazca-Linien"
+ },
+ "ref:jesus": {
+  "qid": "Q302",
+  "sitelinks": 286,
+  "de": "Jesus Christus"
+ },
+ "ref:colosseum": {
+  "qid": "Q10285",
+  "sitelinks": 143,
+  "de": "Kolosseum"
+ },
+ "ref:pompeii": {
+  "qid": "Q43332",
+  "sitelinks": 106,
+  "de": "Pompeji"
+ },
+ "ref:paper": {
+  "qid": "Q11472",
+  "sitelinks": 177,
+  "de": "Papier"
+ },
+ "ref:trajan": {
+  "qid": "Q1425",
+  "sitelinks": 111,
+  "de": "Trajan"
+ },
+ "ref:pantheon": {
+  "qid": "Q99309",
+  "sitelinks": 79,
+  "de": "Pantheon (Rom)"
+ },
+ "ref:hadrians-wall": {
+  "qid": "Q57357",
+  "sitelinks": 76,
+  "de": "Hadrianswall"
+ },
+ "ref:sun-pyramid": {
+  "qid": "Q29238",
+  "sitelinks": 49,
+  "de": "Sonnenpyramide von Teotihuacán"
+ },
+ "ref:tikal": {
+  "qid": "Q181172",
+  "sitelinks": 69,
+  "de": "Tikal"
+ },
+ "ref:constantine": {
+  "qid": "Q8413",
+  "sitelinks": 145,
+  "de": "Konstantin der Große"
+ },
+ "ref:attila": {
+  "qid": "Q36724",
+  "sitelinks": 106,
+  "de": "Attila"
+ },
+ "ref:fall-west-rome": {
+  "qid": "Q608613",
+  "sitelinks": 58,
+  "de": "Untergang des Römischen Reiches"
+ },
+ "ref:justinian": {
+  "qid": "Q41866",
+  "sitelinks": 104,
+  "de": "Justinian I."
+ },
+ "ref:hagia-sophia": {
+  "qid": "Q12506",
+  "sitelinks": 141,
+  "de": "Hagia Sophia"
+ },
+ "ref:chess": {
+  "qid": "Q718",
+  "sitelinks": 203,
+  "de": "Schach"
+ },
+ "ref:muhammad": {
+  "qid": "Q9458",
+  "sitelinks": 233,
+  "de": "Mohammed"
+ },
+ "ref:zero": {
+  "qid": "Q204",
+  "sitelinks": 173,
+  "de": "Null"
+ },
+ "ref:dome-of-the-rock": {
+  "qid": "Q172077",
+  "sitelinks": 86,
+  "de": "Felsendom"
+ },
+ "ref:charlemagne": {
+  "qid": "Q3044",
+  "sitelinks": 170,
+  "de": "Karl der Große"
+ },
+ "ref:harun": {
+  "qid": "Q131002",
+  "sitelinks": 86,
+  "de": "Hārūn ar-Raschīd"
+ },
+ "ref:borobudur": {
+  "qid": "Q42798",
+  "sitelinks": 91,
+  "de": "Borobudur"
+ },
+ "ref:mezquita": {
+  "qid": "Q33200",
+  "sitelinks": 61,
+  "de": "Mezquita-Catedral de Córdoba"
+ },
+ "ref:chichen-itza": {
+  "qid": "Q5859",
+  "sitelinks": 99,
+  "de": "Chichén Itzá"
+ },
+ "ref:gunpowder": {
+  "qid": "Q12861",
+  "sitelinks": 117,
+  "de": "Schwarzpulver"
+ },
+ "ref:murasaki": {
+  "qid": "Q81731",
+  "sitelinks": 147,
+  "de": "Murasaki Shikibu"
+ },
+ "ref:vikings-america": {
+  "qid": "Q189113",
+  "sitelinks": 53,
+  "de": "L’Anse aux Meadows"
+ },
+ "ref:compass": {
+  "qid": "Q34735",
+  "sitelinks": 124,
+  "de": "Kompass"
+ },
+ "ref:hastings": {
+  "qid": "Q83224",
+  "sitelinks": 81,
+  "de": "Schlacht bei Hastings"
+ },
+ "ref:crusade": {
+  "qid": "Q51649",
+  "sitelinks": 84,
+  "de": "Erster Kreuzzug"
+ },
+ "ref:angkor-wat": {
+  "qid": "Q43473",
+  "sitelinks": 136,
+  "de": "Angkor Wat"
+ },
+ "ref:saladin": {
+  "qid": "Q8581",
+  "sitelinks": 149,
+  "de": "Saladin"
+ },
+ "ref:genghis-khan": {
+  "qid": "Q720",
+  "sitelinks": 185,
+  "de": "Dschingis Khan"
+ },
+ "ref:notre-dame": {
+  "qid": "Q2981",
+  "sitelinks": 116,
+  "de": "Kathedrale Notre-Dame de Paris"
+ },
+ "ref:lalibela": {
+  "qid": "Q642979",
+  "sitelinks": 35,
+  "de": "Felsenkirchen von Lalibela"
+ },
+ "ref:chartres": {
+  "qid": "Q180274",
+  "sitelinks": 66,
+  "de": "Kathedrale von Chartres"
+ },
+ "ref:magna-carta": {
+  "qid": "Q12519",
+  "sitelinks": 96,
+  "de": "Magna Carta"
+ },
+ "ref:alhambra": {
+  "qid": "Q47476",
+  "sitelinks": 91,
+  "de": "Alhambra"
+ },
+ "ref:moai": {
+  "qid": "Q20350",
+  "sitelinks": 79,
+  "de": "Moai"
+ },
+ "ref:marco-polo": {
+  "qid": "Q6101",
+  "sitelinks": 187,
+  "de": "Marco Polo"
+ },
+ "ref:mansa-musa": {
+  "qid": "Q309333",
+  "sitelinks": 82,
+  "de": "Mansa Musa"
+ },
+ "ref:tenochtitlan": {
+  "qid": "Q13695",
+  "sitelinks": 86,
+  "de": "Tenochtitlan"
+ },
+ "ref:timbuktu-mosque": {
+  "qid": "Q2480949",
+  "sitelinks": 23
+ },
+ "ref:black-death": {
+  "qid": "Q42005",
+  "sitelinks": 128,
+  "de": "Schwarzer Tod"
+ },
+ "ref:zheng-he": {
+  "qid": "Q7333",
+  "sitelinks": 148,
+  "de": "Zheng He"
+ },
+ "ref:forbidden-city": {
+  "qid": "Q80290",
+  "sitelinks": 101,
+  "de": "Verbotene Stadt"
+ },
+ "ref:joan-of-arc": {
+  "qid": "Q7226",
+  "sitelinks": 164,
+  "de": "Jeanne d’Arc"
+ },
+ "ref:pachacuti": {
+  "qid": "Q213758",
+  "sitelinks": 45,
+  "de": "Pachacútec Yupanqui"
+ },
+ "ref:printing-press": {
+  "qid": "Q144334",
+  "sitelinks": 78,
+  "de": "Druckpresse"
+ },
+ "ref:machu-picchu": {
+  "qid": "Q676203",
+  "sitelinks": 133,
+  "de": "Machu Picchu"
+ },
+ "ref:leonardo": {
+  "qid": "Q762",
+  "sitelinks": 244,
+  "de": "Leonardo da Vinci"
+ },
+ "ref:fall-constantinople": {
+  "qid": "Q160077",
+  "sitelinks": 80,
+  "de": "Eroberung von Konstantinopel (1453)"
+ },
+ "ref:moctezuma": {
+  "qid": "Q141791",
+  "sitelinks": 65,
+  "de": "Moctezuma II."
+ },
+ "ref:copernicus": {
+  "qid": "Q619",
+  "sitelinks": 180,
+  "de": "Nikolaus Kopernikus"
+ },
+ "ref:michelangelo": {
+  "qid": "Q5592",
+  "sitelinks": 213,
+  "de": "Michelangelo"
+ },
+ "ref:luther": {
+  "qid": "Q9554",
+  "sitelinks": 201,
+  "de": "Martin Luther"
+ },
+ "ref:columbus": {
+  "qid": "Q7322",
+  "sitelinks": 214,
+  "de": "Christoph Kolumbus"
+ },
+ "ref:suleiman": {
+  "qid": "Q8474",
+  "sitelinks": 136,
+  "de": "Süleyman I."
+ },
+ "ref:st-peters": {
+  "qid": "Q12512",
+  "sitelinks": 131,
+  "de": "Petersdom"
+ },
+ "ref:aztec-conquest": {
+  "qid": "Q828435",
+  "sitelinks": 43,
+  "de": "Spanische Eroberung Mexikos"
+ },
+ "ref:magellan": {
+  "qid": "Q1225170",
+  "sitelinks": 31,
+  "de": "Magellan-Expedition"
+ },
+ "ref:inca-conquest": {
+  "qid": "Q636771",
+  "sitelinks": 33,
+  "de": "Spanische Eroberung Perus"
+ },
+ "ref:elizabeth": {
+  "qid": "Q7207",
+  "sitelinks": 161,
+  "de": "Elisabeth I."
+ },
+ "ref:akbar": {
+  "qid": "Q8597",
+  "sitelinks": 159,
+  "de": "Akbar"
+ },
+ "ref:ieyasu": {
+  "qid": "Q171977",
+  "sitelinks": 79,
+  "de": "Tokugawa Ieyasu"
+ },
+ "ref:cervantes": {
+  "qid": "Q5682",
+  "sitelinks": 189,
+  "de": "Miguel de Cervantes"
+ },
+ "ref:shakespeare": {
+  "qid": "Q692",
+  "sitelinks": 237,
+  "de": "William Shakespeare"
+ },
+ "ref:galileo": {
+  "qid": "Q307",
+  "sitelinks": 210,
+  "de": "Galileo Galilei"
+ },
+ "ref:thirty-years-war": {
+  "qid": "Q2487",
+  "sitelinks": 124,
+  "de": "Dreißigjähriger Krieg"
+ },
+ "ref:taj-mahal": {
+  "qid": "Q9141",
+  "sitelinks": 178,
+  "de": "Taj Mahal"
+ },
+ "ref:louis-xiv": {
+  "qid": "Q7742",
+  "sitelinks": 146,
+  "de": "Ludwig XIV."
+ },
+ "ref:newton": {
+  "qid": "Q935",
+  "sitelinks": 239,
+  "de": "Isaac Newton"
+ },
+ "ref:versailles": {
+  "qid": "Q2946",
+  "sitelinks": 106,
+  "de": "Schloss Versailles"
+ },
+ "ref:peter-the-great": {
+  "qid": "Q8479",
+  "sitelinks": 159,
+  "de": "Peter der Große"
+ },
+ "ref:washington": {
+  "qid": "Q23",
+  "sitelinks": 218,
+  "de": "George Washington"
+ },
+ "ref:goethe": {
+  "qid": "Q5879",
+  "sitelinks": 195,
+  "de": "Johann Wolfgang von Goethe"
+ },
+ "ref:mozart": {
+  "qid": "Q254",
+  "sitelinks": 231,
+  "de": "Wolfgang Amadeus Mozart"
+ },
+ "ref:steam-engine": {
+  "qid": "Q12760",
+  "sitelinks": 118,
+  "de": "Dampfmaschine"
+ },
+ "ref:us-independence": {
+  "qid": "Q127912",
+  "sitelinks": 95,
+  "de": "Unabhängigkeitserklärung der Vereinigten Staaten"
+ },
+ "ref:french-revolution": {
+  "qid": "Q6534",
+  "sitelinks": 178,
+  "de": "Französische Revolution"
+ },
+ "ref:napoleon": {
+  "qid": "Q517",
+  "sitelinks": 223,
+  "de": "Napoleon Bonaparte"
+ },
+ "ref:railway": {
+  "qid": "Q375044",
+  "sitelinks": 24,
+  "de": "Stockton and Darlington Railway"
+ },
+ "ref:darwin": {
+  "qid": "Q1035",
+  "sitelinks": 213,
+  "de": "Charles Darwin"
+ },
+ "ref:lincoln": {
+  "qid": "Q91",
+  "sitelinks": 211,
+  "de": "Abraham Lincoln"
+ },
+ "ref:bismarck": {
+  "qid": "Q8442",
+  "sitelinks": 164,
+  "de": "Otto von Bismarck"
+ },
+ "ref:victoria": {
+  "qid": "Q9439",
+  "sitelinks": 153,
+  "de": "Victoria (Vereinigtes Königreich)"
+ },
+ "ref:telephone": {
+  "qid": "Q11035",
+  "sitelinks": 189,
+  "de": "Telefon"
+ },
+ "ref:automobile": {
+  "qid": "Q326248",
+  "sitelinks": 41,
+  "de": "Benz Patent-Motorwagen Nummer 1"
+ },
+ "ref:eiffel-tower": {
+  "qid": "Q243",
+  "sitelinks": 178,
+  "de": "Eiffelturm"
+ },
+ "ref:einstein": {
+  "qid": "Q937",
+  "sitelinks": 237,
+  "de": "Albert Einstein"
+ },
+ "ref:gandhi": {
+  "qid": "Q1001",
+  "sitelinks": 211,
+  "de": "Mohandas Karamchand Gandhi"
+ },
+ "ref:airplane": {
+  "qid": "Q688605",
+  "sitelinks": 43,
+  "de": "Wright Flyer"
+ },
+ "ref:ww1": {
+  "qid": "Q361",
+  "sitelinks": 231,
+  "de": "Erster Weltkrieg"
+ },
+ "ref:russian-revolution": {
+  "qid": "Q8729",
+  "sitelinks": 122,
+  "de": "Russische Revolution"
+ },
+ "ref:ww2": {
+  "qid": "Q362",
+  "sitelinks": 243,
+  "de": "Zweiter Weltkrieg"
+ },
+ "ref:prc": {
+  "qid": "Q32993",
+  "sitelinks": 34
+ },
+ "ref:moon-landing": {
+  "qid": "Q43653",
+  "sitelinks": 106,
+  "de": "Apollo 11"
+ },
+ "ref:berlin-wall": {
+  "qid": "Q69163529",
+  "sitelinks": 38,
+  "de": "Mauerfall"
+ },
+ "ref:www": {
+  "qid": "Q466",
+  "sitelinks": 154,
+  "de": "World Wide Web"
+ }
+}

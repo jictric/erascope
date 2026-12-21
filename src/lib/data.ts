@@ -1,29 +1,17 @@
 import { geoArea } from 'd3-geo';
 import type { Feature, Geometry, Position } from 'geojson';
-import civsJson from '../data/civilizations.json';
 import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
 import { indexChanges, markChanges, type ChangeIndex } from './changes';
 import { assignTones, type ToneNode } from './tones';
+import { civs as civData, type CivData } from './history';
 import { displayName } from './names';
 import { anyToFeatures } from './topo';
 import { overlap } from './year';
 
-export interface Civ {
-  id: string;
-  name: string;
-  from: number;
-  to: number;
-  fromApprox?: boolean;
-  peak?: number;
+export interface Civ extends CivData {
   /** Farbton, beim Laden vergeben (Index in die Palette des Kartenstils). */
   tone: number;
-  region: string;
-  capital: string;
-  wiki: string;
-  text: string;
-  match: string[];
-  exclude?: string[];
 }
 
 /** Ein Eintrag aus Cliopatria: ein Gebiet in einer Zeitspanne. */
@@ -69,8 +57,6 @@ export interface Atlas {
   changeYears: number[];
   sample: boolean;
 }
-
-type CivJson = Omit<Civ, 'tone'>;
 
 const EARTH_KM2 = 6371 * 6371;
 
@@ -120,26 +106,45 @@ function lonLatBox(feature: Feature): [number, number, number, number] {
   return [x0, y0, x1, y1];
 }
 
-function civMatcher(civs: CivJson[]) {
-  const compiled = civs.map((c) => ({
-    civ: c,
-    inc: c.match.map((m) => new RegExp(m, 'i')),
-    exc: (c.exclude ?? []).map((m) => new RegExp(m, 'i')),
-  }));
-  return (name: string, from: number, to: number): CivJson | undefined =>
-    compiled.find(
+/**
+ * Ordnet Cliopatria-Einträge Zivilisationen zu: per genauem Namen (wahlweise mit Zeitfenster)
+ * oder per Muster. Ein Eintrag gehört nur dazu, wenn er sich zeitlich mit der Zivilisation überschneidet.
+ */
+export function civMatcher(civs: CivData[]) {
+  const byName = new Map<string, { civ: CivData; from: number; to: number }[]>();
+  for (const c of civs)
+    for (const s of c.states ?? []) {
+      const e = typeof s === 'string' ? { name: s } : s;
+      const list = byName.get(e.name) ?? [];
+      list.push({ civ: c, from: e.from ?? -Infinity, to: e.to ?? Infinity });
+      byName.set(e.name, list);
+    }
+  const patterns = civs
+    .filter((c) => c.match?.length)
+    .map((c) => ({
+      civ: c,
+      inc: (c.match ?? []).map((m) => new RegExp(m, 'i')),
+      exc: (c.exclude ?? []).map((m) => new RegExp(m, 'i')),
+    }));
+  return (name: string, from: number, to: number): CivData | undefined => {
+    const exact = byName
+      .get(name)
+      ?.find((e) => overlap([from, to], [Math.max(e.from, e.civ.from), Math.min(e.to, e.civ.to)]) !== null);
+    if (exact) return exact.civ;
+    return patterns.find(
       ({ civ, inc, exc }) =>
         inc.some((r) => r.test(name)) &&
         !exc.some((r) => r.test(name)) &&
         overlap([from, to], [civ.from, civ.to]) !== null,
     )?.civ;
+  };
 }
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 export function buildAtlas(polityData: unknown, landData: unknown, sample: boolean): Atlas {
-  const civJson = civsJson as CivJson[];
-  const matchCiv = civMatcher(civJson);
+  const matchCiv = civMatcher(civData);
+  const civMode = new Map(civData.map((c) => [c.id, c.map ?? 'states']));
   const rows: PolityRow[] = [];
   const boxes: [number, number, number, number][] = [];
   anyToFeatures(polityData).forEach((raw, i) => {
@@ -168,9 +173,9 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
 
   markChanges(rows);
 
-  // Farbtöne: ein Knoten je Zivilisation bzw. je Staat, Nachbarn in Raum und Zeit bekommen
-  // verschiedene Töne. So bleibt die Farbe eines Staats über alle Jahre gleich.
-  const nodeOf = (r: PolityRow) => (r.civ ? `civ:${r.civ}` : r.name);
+  // Farbtöne: ein Knoten je Staat, bei Zivilisationen mit gemeinsamer Kartenfarbe einer für alle.
+  // Nachbarn in Raum und Zeit bekommen verschiedene Töne, die Farbe bleibt über alle Jahre gleich.
+  const nodeOf = (r: PolityRow) => (r.civ && civMode.get(r.civ) === 'civ' ? `civ:${r.civ}` : r.name);
   const nodes = new Map<string, ToneNode>();
   rows.forEach((r, i) => {
     if (r.relation) return;
@@ -186,7 +191,17 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
   const tones = assignTones([...nodes.values()], TONES);
   for (const r of rows) r.tone = tones.get(nodeOf(r)) ?? 0;
 
-  const civs: Civ[] = civJson.map((c) => ({ ...c, tone: tones.get(`civ:${c.id}`) ?? 0 }));
+  // Zivilisationen ohne gemeinsame Kartenfarbe nehmen den Ton ihres größten Staats
+  const biggest = new Map<string, PolityRow>();
+  for (const r of rows) {
+    if (!r.civ || r.relation) continue;
+    const b = biggest.get(r.civ);
+    if (!b || r.area > b.area) biggest.set(r.civ, r);
+  }
+  const civs: Civ[] = civData.map((c, i) => ({
+    ...c,
+    tone: tones.get(`civ:${c.id}`) ?? biggest.get(c.id)?.tone ?? i % TONES,
+  }));
 
   const polities = new Map<string, Polity>();
   for (const r of rows) {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve, posToYear, yearToPos } from './lib/eras';
+import { t } from './lib/history';
 import { readUrl, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
 import { AtlasMap, type CameraRequest, type Insets } from './map/AtlasMap';
@@ -140,10 +141,15 @@ export default function App() {
   const active = useMemo(() => (atlas ? activeRows(atlas.rows, year) : []), [atlas, year]);
   const activity = useMemo(() => (atlas ? activityCurve(atlas.changeYears) : []), [atlas]);
 
-  const civName = useMemo(() => new Map(atlas?.civs.map((c) => [c.id, c.name]) ?? []), [atlas]);
+  // Zivilisationen mit gemeinsamer Kartenfarbe heißen auf der Karte wie die Zivilisation
+  const civLabel = useMemo(
+    () => new Map(atlas?.civs.filter((c) => c.map === 'civ').map((c) => [c.id, t(c.short ?? c.name)]) ?? []),
+    [atlas],
+  );
   const labelFor = useCallback(
-    (r: PolityRow) => (r.civ ? (civName.get(r.civ) ?? r.name) : (atlas?.polities.get(r.name)?.label ?? r.name)),
-    [civName, atlas],
+    (r: PolityRow) =>
+      (r.civ && civLabel.get(r.civ)) || (atlas?.polities.get(r.name)?.label ?? r.name),
+    [civLabel, atlas],
   );
   const spanFor = useCallback(
     (name: string) => {

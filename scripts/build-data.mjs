@@ -80,15 +80,22 @@ function report(topo) {
   const civs = JSON.parse(readFileSync('src/data/civilizations.json', 'utf8'));
   console.log('\nZuordnung der kuratierten Zivilisationen (src/data/civilizations.json):');
   for (const c of civs) {
-    const inc = c.match.map((m) => new RegExp(m, 'i'));
+    // Genau benannte Staaten (states) und Muster (match), wie in src/lib/data.ts
+    const exact = (c.states ?? []).map((s) => (typeof s === 'string' ? s : s.name));
+    const missing = exact.filter((n) => !spans.has(n));
+    const inc = (c.match ?? []).map((m) => new RegExp(m, 'i'));
     const exc = (c.exclude ?? []).map((m) => new RegExp(m, 'i'));
     const hits = [...spans.entries()].filter(
       ([name, [a, b]]) =>
-        inc.some((r) => r.test(name)) && !exc.some((r) => r.test(name)) && a <= c.to && b >= c.from,
+        (exact.includes(name) || (inc.some((r) => r.test(name)) && !exc.some((r) => r.test(name)))) &&
+        a <= c.to &&
+        b >= c.from,
     );
     const names = hits.map(([n]) => n);
     const shown = names.slice(0, 6).join(', ') + (names.length > 6 ? ', …' : '');
-    console.log(`  ${c.name.padEnd(20)} ${String(names.length).padStart(3)} Namen  ${shown}`);
+    const label = (c.name.de ?? c.name).padEnd(26);
+    console.log(`  ${label} ${String(names.length).padStart(3)} Namen  ${shown || '(nur als Punkt)'}`);
+    if (missing.length) console.log(`    nicht in Cliopatria: ${missing.join(', ')}`);
   }
 }
 

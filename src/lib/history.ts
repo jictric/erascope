@@ -1,0 +1,273 @@
+// Zivilisationen und Bezugspunkte: die Einheiten, mit denen Erascope Zeiten ins Verhältnis setzt.
+// Die Daten liegen in src/data, die Bekanntheit kommt aus src/data/wikidata.json (npm run wikidata).
+
+import civsJson from '../data/civilizations.json';
+import refsJson from '../data/references.json';
+import wikidataJson from '../data/wikidata.json';
+import { yearsBetween } from './year';
+
+/** Text in mehreren Sprachen. Deutsch ist vorerst Pflicht, Englisch folgt. */
+export interface Text {
+  de: string;
+  en?: string;
+}
+
+export type Lang = 'de' | 'en';
+export const LANG: Lang = 'de';
+
+export function t(text: Text | undefined, lang: Lang = LANG): string {
+  if (!text) return '';
+  return text[lang] ?? text.de;
+}
+
+/** [Länge, Breite] in Grad. */
+export type LonLat = [number, number];
+
+export type RegionId =
+  | 'north-america'
+  | 'mesoamerica'
+  | 'andes'
+  | 'europe'
+  | 'africa'
+  | 'near-east'
+  | 'steppe'
+  | 'south-asia'
+  | 'east-asia'
+  | 'southeast-asia'
+  | 'oceania';
+
+/** Regionen in der Reihenfolge der Ströme, grob von West nach Ost. */
+export const REGIONS: { id: RegionId; name: Text }[] = [
+  { id: 'north-america', name: { de: 'Nordamerika', en: 'North America' } },
+  { id: 'mesoamerica', name: { de: 'Mesoamerika', en: 'Mesoamerica' } },
+  { id: 'andes', name: { de: 'Anden', en: 'Andes' } },
+  { id: 'europe', name: { de: 'Europa', en: 'Europe' } },
+  { id: 'africa', name: { de: 'Afrika', en: 'Africa' } },
+  { id: 'near-east', name: { de: 'Naher Osten', en: 'Near East' } },
+  { id: 'steppe', name: { de: 'Steppe', en: 'Steppe' } },
+  { id: 'south-asia', name: { de: 'Südasien', en: 'South Asia' } },
+  { id: 'east-asia', name: { de: 'Ostasien', en: 'East Asia' } },
+  { id: 'southeast-asia', name: { de: 'Südostasien', en: 'Southeast Asia' } },
+  { id: 'oceania', name: { de: 'Ozeanien', en: 'Oceania' } },
+];
+
+export function regionName(id: RegionId): string {
+  return t(REGIONS.find((r) => r.id === id)?.name);
+}
+
+export interface Phase {
+  name: Text;
+  from: number;
+  to: number;
+  /** Jahre sind ungefähr. */
+  approx?: boolean;
+  /** Was die Phase ausmacht und wie weit die Zivilisation war. */
+  text: Text;
+  /** Mittelpunkt in dieser Phase, falls er sich verschiebt (neue Hauptstadt). */
+  at?: LonLat;
+}
+
+/** Ein Cliopatria-Staat, der zur Zivilisation gehört, wahlweise nur in einem Zeitfenster. */
+export type StateRef = string | { name: string; from?: number; to?: number };
+
+export interface CivData {
+  id: string;
+  name: Text;
+  /** Kurzname für die Karte. */
+  short?: Text;
+  region: RegionId;
+  from: number;
+  to: number;
+  /** Der Beginn ist ungefähr. */
+  approx?: boolean;
+  /** Höhepunkt als Zeitspanne. */
+  peak?: [number, number];
+  /** Mittelpunkt für Karten und Punkte, wenn es keine Grenzen gibt. */
+  at: LonLat;
+  capital?: Text;
+  summary: Text;
+  phases: Phase[];
+  wiki: { en: string; de?: string };
+  /** Weitere Namen für die Suche. */
+  aka?: string[];
+  /** Cliopatria-Staaten mit genauem Namen. */
+  states?: StateRef[];
+  /** Cliopatria-Staaten per Muster (für viele kleine Stadtstaaten). */
+  match?: string[];
+  exclude?: string[];
+  /**
+   * 'civ': Auf der Karte heißen alle Staaten wie die Zivilisation und teilen eine Farbe
+   * (z. B. die Maya-Stadtstaaten). Sonst behält jeder Staat Namen und Farbe.
+   */
+  map?: 'civ' | 'states';
+}
+
+export type RefKind = 'building' | 'person' | 'invention' | 'event';
+
+export const KIND_NAMES: Record<RefKind, Text> = {
+  building: { de: 'Bauwerk', en: 'Building' },
+  person: { de: 'Person', en: 'Person' },
+  invention: { de: 'Erfindung', en: 'Invention' },
+  event: { de: 'Ereignis', en: 'Event' },
+};
+
+export interface Ref {
+  id: string;
+  kind: RefKind;
+  name: Text;
+  aka?: string[];
+  /** Personen: Lebenszeit. Bauwerke: Bauzeit. Ereignisse: Dauer. Gleiche Jahre: ein Zeitpunkt. */
+  when: [number, number];
+  approx?: boolean;
+  at: LonLat;
+  place: Text;
+  text: Text;
+  civ?: string;
+  wiki: { en: string; de?: string };
+}
+
+export interface WikidataEntry {
+  qid: string;
+  /** Anzahl der Wikipedia-Sprachausgaben mit einem Artikel. */
+  sitelinks: number;
+  de?: string;
+}
+
+const wikidata = wikidataJson as Record<string, WikidataEntry>;
+
+export const civs = civsJson as CivData[];
+export const refs = refsJson as Ref[];
+
+const civById = new Map(civs.map((c) => [c.id, c]));
+const refById = new Map(refs.map((r) => [r.id, r]));
+
+export const civ = (id: string) => civById.get(id);
+export const ref = (id: string) => refById.get(id);
+
+export function wikidataFor(kind: 'civ' | 'ref', id: string): WikidataEntry | undefined {
+  return wikidata[`${kind}:${id}`];
+}
+
+/** Bekanntheit: Zahl der Wikipedia-Sprachen. Fehlt der Wert, zählt der Eintrag als wenig bekannt. */
+export function fame(kind: 'civ' | 'ref', id: string): number {
+  return wikidataFor(kind, id)?.sitelinks ?? 0;
+}
+
+/** Deutscher Wikipedia-Titel: von Hand gesetzt oder aus Wikidata. */
+export function deTitle(kind: 'civ' | 'ref', item: { id: string; wiki: { de?: string } }): string | undefined {
+  return item.wiki.de ?? wikidataFor(kind, item.id)?.de;
+}
+
+export function spans(a: readonly [number, number], year: number): boolean {
+  return a[0] <= year && year <= a[1];
+}
+
+export function civsAt(year: number): CivData[] {
+  return civs.filter((c) => c.from <= year && year <= c.to);
+}
+
+/** Die Phase, in der sich die Zivilisation im Jahr befindet; bei Überschneidung die jüngere. */
+export function phaseAt(c: CivData, year: number): Phase | undefined {
+  let found: Phase | undefined;
+  for (const p of c.phases) if (p.from <= year && year <= p.to) found = p;
+  return found;
+}
+
+export function inPeak(c: CivData, year: number): boolean {
+  return c.peak !== undefined && spans(c.peak, year);
+}
+
+/** Mittelpunkt im Jahr: der der Phase, sonst der der Zivilisation. */
+export function civAt(c: CivData, year: number): LonLat {
+  return phaseAt(c, year)?.at ?? c.at;
+}
+
+/** Bezugspunkte, deren Zeit sich mit [from, to] überschneidet. */
+export function refsBetween(from: number, to: number): Ref[] {
+  return refs.filter((r) => r.when[0] <= to && r.when[1] >= from);
+}
+
+/** Mitte einer Zeitspanne, ohne Jahr 0. */
+export function midYear([a, b]: readonly [number, number]): number {
+  const astro = (y: number) => (y < 0 ? y + 1 : y);
+  const m = Math.round((astro(a) + astro(b)) / 2);
+  return m <= 0 ? m - 1 : m;
+}
+
+/** Abstand zweier Jahre in Jahren, immer positiv. */
+export function yearsApart(a: number, b: number): number {
+  return Math.abs(a <= b ? yearsBetween(a, b) : yearsBetween(b, a));
+}
+
+/** Dauer einer Zivilisation in Jahren. */
+export function duration(c: CivData): number {
+  return yearsBetween(c.from, c.to);
+}
+
+// --- Suche ----------------------------------------------------------------------------------
+
+export type HitTarget =
+  | { type: 'civ'; civ: CivData }
+  | { type: 'phase'; civ: CivData; phase: Phase }
+  | { type: 'ref'; ref: Ref };
+
+export type Hit = HitTarget & { score: number };
+
+/** Kleinbuchstaben, ohne Akzente und Satzzeichen: „Chichén Itzá“ → „chichen itza“. */
+export function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’'`´]/g, '')
+    .replace(/[^a-z0-9ß]+/g, ' ')
+    .trim();
+}
+
+/** Wie gut passt ein Name zur Anfrage: ganz, am Anfang, am Wortanfang oder irgendwo. */
+function matchScore(name: string, q: string): number {
+  if (!name) return 0;
+  if (name === q) return 100;
+  if (name.startsWith(q)) return 80;
+  if (name.split(' ').some((w) => w.startsWith(q))) return 60;
+  if (q.length >= 3 && name.includes(q)) return 40;
+  return 0;
+}
+
+interface Entry {
+  hit: HitTarget;
+  names: [string, number][];
+  fame: number;
+}
+
+let index: Entry[] | null = null;
+
+function buildIndex(): Entry[] {
+  const names = (main: Text, aka: string[] = []): [string, number][] => [
+    [normalize(main.de), 1],
+    ...(main.en ? ([[normalize(main.en), 1]] as [string, number][]) : []),
+    ...aka.map((a): [string, number] => [normalize(a), 0.9]),
+  ];
+  const list: Entry[] = [];
+  for (const c of civs) {
+    list.push({ hit: { type: 'civ', civ: c }, names: names(c.name, c.aka), fame: fame('civ', c.id) });
+    for (const p of c.phases)
+      list.push({ hit: { type: 'phase', civ: c, phase: p }, names: [[normalize(p.name.de), 0.85]], fame: fame('civ', c.id) });
+  }
+  for (const r of refs) list.push({ hit: { type: 'ref', ref: r }, names: names(r.name, r.aka), fame: fame('ref', r.id) });
+  return list;
+}
+
+/** Findet Zivilisationen, Phasen und Bezugspunkte. Bei gleicher Passung gewinnt das Bekanntere. */
+export function search(query: string, limit = 8): Hit[] {
+  const q = normalize(query);
+  if (!q) return [];
+  index ??= buildIndex();
+  const hits: Hit[] = [];
+  for (const e of index) {
+    let best = 0;
+    for (const [n, w] of e.names) best = Math.max(best, matchScore(n, q) * w);
+    if (best > 0) hits.push({ ...e.hit, score: best + (Math.min(e.fame, 350) / 350) * 10 });
+  }
+  return hits.sort((a, b) => b.score - a.score).slice(0, limit);
+}
