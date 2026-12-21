@@ -1,0 +1,1644 @@
+ -3400 … -1761  Sumerian City-States
+ -3200 …  -601  Elam
+ -3000 … -2501  Early Dynastic Period of Egypt
+ -3000 … -1701  Indus Valley Civilization
+ -2500 … -2201  Old Kingdom of Egypt
+ -2300 … -2101  Akkadian Empire
+ -2200 … -2001  Lower Egypt
+ -2200 … -2001  Upper Egypt
+ -2100 … -2001  Gutian Dynasty
+ -2100 … -1501  Xia Dynasty
+ -2000 … -1601  Middle Kingdom of Egypt
+ -1800 …  -901  Assyria
+ -1800 … -1501  Hyksos
+ -1800 …  -601  Babylonia
+ -1700 … -1401  First Sealand Dynasty
+ -1600 … -1501  Fifteenth Dynasty of Egypt
+ -1600 … -1501  Seventeenth Dynasty of Egypt
+ -1600 … -1501  Sixteenth Dynasty of Egypt
+ -1600 … -1401  Minoan civilization
+ -1600 … -1151  Hittites
+ -1600 … -1001  Shang Dynasty
+ -1500 … -1241  Mitanni
+ -1500 … -1101  Mycenaean Greece
+ -1500 … -1001  New Kingdom of Egypt
+ -1300 … -1151  (Alliance between Elam and Babylonia)
+ -1150 …  -801  Neo-Hittite states
+ -1150 …  -501  Phoenicia
+ -1150 …  -501  (Phoenician Empire)
+ -1150 …  -701  Philistia
+ -1100 …  -801  Greek Dark Ages
+ -1000 …  -751  Zhou Dynasty
+ -1000 …  -701  Kingdom of Israel
+ -1000 …  -901  Twenty-first Dynasty of Egypt
+ -1000 …   346  Kingdom of Kush
+  -900 …  -701  Kingdom of Judah
+  -900 …  -701  Tabal Kingdom
+  -900 …  -601  Neo-Assyrian Empire
+  -900 …  -701  Twenty-second Dynasty of Egypt
+  -900 …  -676  Phrygia
+  -800 …  -551  Kingdom of Urartu
+  -800 …   282  Sabaeans
+  -800 …    83  Greek City-States
+  -800 …  -701  Twenty-third Dynasty of Egypt
+  -750 …  -405  Jin
+  -750 …  -224  Chu
+  -750 …  -219  Qin
+  -750 …  -257  Eastern Zhou
+  -750 …  -265  Etruscans
+  -750 …  -481  (Spring and Autumn States)
+  -750 …  -501  Roman Kingdom
+  -750 …  -219  Qi
+  -750 …  -285  Song
+  -750 …  -451  Teng
+  -750 …  -481  Chen
+  -750 …  -248  Wey
+  -750 …  -481  Cao
+  -750 …  -248  Lu
+  -750 …  -367  Zheng
+  -750 …  -451  Cai
+  -750 …  -405  Zhu
+  -750 …  -204  Yan
+  -750 …  -285  Xu
+  -750 …  -481  Wu
+  -700 …  -616  Phoenician Colonies
+  -700 …   305  Hadhramaut
+  -700 …  -541  Lydia
+  -675 …  -292  (Macedonian Empire)
+  -675 …  -292  Macedonian Empire
+  -650 …  -351  Olmec Civilization
+  -650 …  -224  Scythia
+  -650 …  -145  Carthage
+  -650 …  -616  Assyrian Egypt
+  -615 …  -531  Twenty-sixth Dynasty of Egypt
+  -615 …  -551  Median Kingdom
+  -600 …  -405  Janapada of Avanti
+  -600 …  -501  Janapada of Anga
+  -600 …  -351  (Mahajanapadas)
+  -600 …  -531  Neo-Babylonian Empire
+  -600 …  -501  Janapada of Magadha
+  -600 …  -451  Janapada of Malla
+  -600 …  -351  Janapada of Aśmaka
+  -600 …  -481  Janapada of Vajji
+  -600 …  -451  Janapada of Cedī
+  -600 …  -405  Janapada of Kuru
+  -600 …  -451  Janapada of Kosala
+  -600 …  -405  Janapada of Matsya
+  -600 …  -405  Janapada of Surasena
+  -600 …  -405  Janapada of Pañcāla
+  -600 …  -451  Janapada of Vatsa
+  -600 …  -501  Janapada of Gandhāra
+  -600 …  -451  Janapada of Kāśī
+  -600 …  -501  Janapada of Kamboja
+  -550 …  -338  Peloponnesian League
+  -550 …  -327  Achaemenid Empire
+  -500 …  -334  Yue
+  -500 …   -32  Roman Republic
+  -500 …   895  Zapotec Civilization
+  -500 …  -405  Magadha - Haryanka Dynasty
+  -480 …  -219  (Warring States China)
+  -480 …  -451  Mahajanapadas
+  -450 …  -338  Odrysian Kingdom
+  -404 …    29  Yuezhi
+  -404 …  -226  Zhao
+  -404 …  -334  Magadha - Shaishunaga Dynasty
+  -404 …   372  Cimmerian Bosporus
+  -404 …  -204  Wei
+  -404 …  -231  Han
+  -383 …  -338  Thirtieth Dynasty of Egypt
+  -383 …   -26  Minaeans
+  -366 …  -351  Theban Hegemony
+  -366 …  -338  Second Athenian League
+  -366 …  -292  Zhongshan
+  -350 …  -338  Boeotian League
+  -350 …   183  Qataban
+  -333 …  -111  Minyue
+  -333 …  -319  Nanda Empire
+  -333 …   -67  Kingdom of Bithynia
+  -331 …   -28  Ptolemaic Kingdom
+  -331 …   -92  Cyrenaica
+  -326 …   646  Kingdom of Armenia
+  -323 …  -319  Laomedon
+  -323 …  -257  Athenian Coalition
+  -323 …  -282  Kingdom of Lysimachus
+  -323 …  -319  Perdiccas
+  -318 …  -171  Maurya Empire
+  -318 …   -64  Seleucid Empire
+  -318 …  -189  Kalinga
+  -318 …  -316  Polyperchon
+  -307 …  -165  Atropatene
+  -301 …  -231  Colchis
+  -291 …   305  Early Cheras
+  -291 …   305  Early Pandyas
+  -291 …  1017  Anurādhapura
+  -291 …   305  Early Cholas
+  -291 …  -278  Antigonid Dynasty
+  -284 …  -189  Aetolian League
+  -281 …    67  Kingdom of Pontus
+  -279 …  -145  Achaean League
+  -279 …  -127  Paphlagonia
+  -279 …   -26  Galatia
+  -279 …  -127  Kingdom of Pergamon
+  -277 …  -165  Antigonid Macedonia
+  -271 …  -226  Greek Colonies
+  -271 …  -257  Mamertines
+  -256 …  -207  Âu Lạc
+  -256 …   -88  Kingdom of Sophene
+  -256 …  -226  Illyrian Kingdom
+  -247 …  -127  Greco-Bactrian Kingdom
+  -247 …   849  Mayan City-States
+  -239 …   237  Parthian Empire
+  -239 …    22  Kingdom of Cappadocia
+  -225 …   223  Satavahana Dynasty
+  -218 …  -204  Qin Dynasty
+  -212 …    42  Mauretania
+  -208 …  -203  Western Chu
+  -208 …   925  Qi Kingdom
+  -208 …  -207  Eighteen Kingdoms
+  -208 …  -203  (Eighteen Kingdoms)
+  -208 …   153  Xiongnu
+  -208 …  -204  Dai
+  -206 …  -204  Jiujiang
+  -206 …  -204  Hán
+  -206 …  -204  Jiaodong Kingdom
+  -206 …  -204  Linjiang
+  -206 …  -111  Nanyue
+  -206 …  -204  Sai
+  -206 …  -204  Liaodong
+  -206 …  -204  Kingdom of Henan
+  -206 …   237  Han Dynasty
+  -206 …  -204  Yong
+  -206 …  -204  Yin
+  -206 …  -204  Changshan
+  -203 …  -189  (Seleucid Empire nominally subject to Roman Republic)
+  -197 …   -92  Gojoseon
+  -197 …  -171  Ankhwennefer
+  -197 …   -92  Korean Jin
+  -197 …   -47  Kingdom of Numidia
+  -188 …  -165  Mahameghavahana Dynasty
+  -188 …  -165  Rhodes
+  -170 …  -165  Molossians
+  -170 …   450  Wusun
+  -170 …   -67  Shunga Empire
+  -164 …   105  Nabataeans
+  -144 …   282  Indo-Scythians
+  -144 …     5  Judea
+  -126 …    13  Indo-Greeks
+  -110 …   576  Himyarite Kingdom
+  -110 …    50  Dayuan
+   -91 …   346  Mahan confederacy
+   -91 …    42  Byeonhan confederacy
+   -91 …   391  Dongye
+   -91 …   -88  Italian City-States
+   -91 …   377  Jinhan
+   -87 …    50  Thracian Kingdom
+   -66 …   -28  Kanva Dynasty
+   -63 …   214  Kingdom of Osroene
+   -63 …   533  Caucasian Iberia
+   -63 …   509  Caucasian Albania
+   -63 …   259  Kingdom of Gordyene
+   -63 …    77  Kingdom of Commagene
+   -63 …   545  Lazica
+   -63 …   370  Kingdom of Adiabene
+   -50 …   105  (Alliance between Han Dynasty and Xiongnu)
+   -50 …   704  Teotihuacan
+   -50 …   946  Kingdom of Axum
+   -36 …   681  Goguryeo
+   -36 …   153  Dong-okjeo
+   -31 …   394  Roman Empire
+     1 …    90  Indo-Parthians
+     6 …    29  Xin Dynasty
+    30 …   206  Goths
+    30 …   237  Kushan Empire
+    43 …   566  Kaya confederacy
+    43 …   409  Western Satraps
+    43 …    50  Trưng sisters
+    51 …   627  Funan
+    51 …   105  Southern Xiongnu
+    60 …   237  Xianbei
+    84 …  1045  Pyu City-States
+   106 …   377  Huns
+   117 …   601  Protectorate of the Western Regions
+   161 …   499  Norse
+   207 …  1652  Chámpa
+   207 …   382  Gothia
+   207 …   282  Eastern Wu
+   215 …   643  Sasanian Empire
+   224 …   262  Shu Han
+   224 …   264  Cao Wei
+   238 …   346  Eastern Kushans
+   238 …   509  Ripuarian Franks
+   238 …   259  Western Kushans
+   260 …   554  Vakataka Kingdom
+   260 …   357  Indo-Sasanian Empire
+   261 …   282  Gallic Empire
+   261 …   269  Palmyrene Empire
+   263 …  1278  Tamna
+   265 …   425  Western Jin
+   270 …   633  Lakhmid Kingdom
+   283 …   805  Late Pallava Empire
+   287 …   665  Tuyuhun
+   306 …   377  Yaudheya Republic
+   306 …   346  Cheng Han
+   306 …   336  Former Zhao
+   324 …   377  Former Liang
+   324 …   554  (Alliance between Gupta Empire and Vakataka Kingdom)
+   324 …   554  Gupta Empire
+   337 …   438  Vandals
+   337 …   370  Former Yan
+   337 …   352  Later Zhao
+   347 …  1506  Alodia
+   347 …  1414  Makuria
+   347 …   655  Nobatia
+   347 …   660  Baekje
+   353 …   545  Kadamba Empire
+   353 …   601  Kalabhra Dynasty
+   353 …   393  Former Qin
+   353 …  1138  Kamarupa Kingdom
+   358 …   450  Kidarites
+   358 …   509  Salian Franks
+   367 …   673  Tarumanagara
+   378 …   475  Hunnic Empire
+   378 …   681  Silla
+   387 …   438  Western Qin
+   387 …   533  Northern Wei
+   387 …   393  Western Yan
+   387 …   406  Later Liang
+   387 …   409  Later Yan
+   387 …   416  Later Qin
+   387 …   401  Xionites
+   390 …   450  (Kidarites nominally subject to Sasanian Empire)
+   395 …   632  Eastern Roman Empire
+   395 …   475  Western Roman Empire
+   396 …   425  Visigoths
+   397 …   440  Northern Liang
+   397 …   413  Southern Liang
+   402 …   409  Southern Yan
+   402 …   554  Rouran Khaganate
+   402 …   533  (Alliance between Northern Wei and Rouran Khaganate)
+   407 …   409  Western Liang
+   410 …   438  Northern Yan
+   410 …   438  Xia
+   410 …   489  (Alliance between Hephthalites and Sasanian Empire)
+   410 …   560  Hephthalites
+   414 …   533  Burgundian Kingdom
+   414 …   586  Kingdom of the Suebi
+   414 …   438  Alans
+   426 …   475  (Alliance between Western Roman Empire and Visigothic Kingdom)
+   426 …   479  Liu Song Dynasty
+   426 …   723  Visigothic Kingdom
+   439 …  1284  (Brythonic Kingdoms)
+   439 …  1235  Brythons
+   439 …   533  Vandal Kingdom
+   441 …   533  Anglo-Saxon England
+   441 …   935  (Anglo-Saxon England)
+   455 …   489  Rugiland
+   455 …   499  Ostrogoths
+   462 …   849  (Kingdom of the Franks)
+   462 …   731  Kingdom of Alamannia
+   462 …   717  (Merovingian Empire)
+   462 …   849  Kingdom of the Franks
+   469 …   475  Thuringian states
+   476 …   731  Maitraka Dynasty
+   476 …   533  Kingdom of Thuringia
+   476 …   489  Kingdom of Soissons
+   480 …   586  Lombards
+   480 …   509  Southern Qi
+   490 …   762  Kingdom of Kent
+   490 …   771  Kingdom of Sussex
+   500 …   554  (Alliance between Ostrogothic Kingdom and Visigothic Kingdom)
+   500 …   554  (Ostrogothic Kingdom nominally subject to Eastern Roman Empire)
+   500 …   560  Ostrogothic Kingdom
+   500 …  1002  Scandinavian minor kingdoms
+   510 …   560  Liang Dynasty
+   510 …   633  Ghassanids
+   510 …   566  Kingdom of the Gepids
+   523 …   691  Wihtgar
+   534 …   554  Eastern Wei
+   534 …   560  Western Wei
+   534 …   869  Kingdom of East Anglia
+   534 …   633  Kingdom of Deira
+   534 …   935  Kingdom of Wessex
+   534 …   925  Kingdom of Mercia
+   534 …   665  Kingdom of Essex
+   534 …   625  Kingdom of Lindsey
+   540 …  1055  Kingdom of Gwent
+   540 …   709  Asuka Japan
+   540 …  1084  Kingdom of Brycheiniog
+   540 …  1284  Kingdom of Gwynedd
+   540 …  1168  Kingdom of Powys
+   540 …  1055  Kingdom of Morgannwg
+   540 …   899  Dál Riata
+   540 …   787  Bavarians
+   546 …   756  Chalukya Dynasty
+   546 …   601  Early Lý Dynasty
+   555 …  1235  Classic Veracruz Culture
+   555 …  1219  Yenisei Kyrgyz
+   555 …   576  Northern Qi
+   555 …   717  Chenla
+   555 …   611  Maukhari Dynasty
+   555 …   633  Kingdom of Bernicia
+   555 …   586  Göktürk Khaganate
+   555 …   717  (Chenla)
+   561 …   805  Avar Khaganate
+   561 …   874  Turk Shahis
+   561 …   591  Chen Dynasty
+   561 …   586  Northern Zhou
+   561 …   586  Later Western Liang
+   567 …  2024  Georgia
+   567 …   723  Duchy of Thuringia
+   577 …   586  Duchy of Tuscia
+   577 …  1084  Duchy of Benevento
+   577 …   898  Duchy of Spoleto
+   577 …   627  Hwicce
+   587 …   632  Eastern Göktürks
+   587 …   627  Sui Dynasty
+   587 …   824  Breton Kingdoms
+   587 …   774  Kingdom of the Lombards
+   587 …   660  Western Göktürks
+   592 …   859  Karkota Dynasty
+   592 …   625  Kingdom of Dunoting
+   592 …   921  Pandya Dynasty
+   592 …   646  Kingdom of Rheged
+   602 …   946  Kingdom of Dumnonia
+   602 …   611  Gauda Kingdom
+   602 …   771  Magna Frisia
+   612 …   935  Kingdom of Northumbria
+   612 …   655  Harsha's Empire
+   623 …   849  Tibetan Empire
+   623 …   910  Tang Dynasty
+   623 …   660  Samo's Empire
+   623 …   625  Gao Kaidao
+   626 …  1343  Kashmir
+   629 …   895  Aquitaine
+   630 …   979  Khazaria
+   633 …   665  Rashidun Caliphate
+   633 …  1452  Byzantine Empire
+   633 …   681  Old Great Bulgaria
+   633 …   643  (Alliance between Sasanian Empire and Byzantine Empire)
+   633 …   869  (Alliance between Byzantine Empire and Khazaria)
+   638 …   646  Balasagan
+   638 …   777  Kingdom of Lazica
+   638 …  1394  Lavo Kingdom
+   644 …   756  Dabuyid Dynasty
+   644 …  1033  Strathclyde
+   656 …   704  Khadga Dynasty
+   656 …   756  Umayyad Caliphate
+   661 …  1293  Haripuñjaya
+   661 …   749  Carantania
+   674 …  1578  Sunda Kingdom
+   674 …  1293  Srivijaya
+   674 …  1235  Volga Bulgaria
+   674 …  1481  Galuh Kingdom
+   682 …   935  Unified Silla
+   682 …   740  Principality of Iberia
+   682 …  1017  First Bulgarian Empire
+   692 …   749  Türgesh
+   692 …   959  Cyprus Condominium
+   705 …   925  Balhae
+   705 …  1796  Republic of Venice
+   710 …   792  Nara Japan
+   710 …   717  Merovingian Empire
+   718 …   805  Water Chenla
+   718 …   805  Land Chenla
+   718 …   723  Carolingian Empire
+   718 …   989  (Carolingian Empire)
+   724 …   925  Kingdom of Asturias
+   724 …   731  Kingdom of Neustria
+   732 …   771  Kannauj-Varman Dynasty
+   732 …  1039  Gurjara-Pratihara Dynasty
+   741 …  1009  Mataram Kingdom
+   741 …   910  Nanzhao
+   741 …   925  Duchy of Croatia
+   750 …  1055  Oghuz Turks
+   750 …  1168  Pala Empire
+   750 …   849  Uyghur Khaganate
+   750 …  1027  Emirate of Nekor
+   750 …  1259  Abbasid Caliphate
+   750 …  1235  Kimek-Kipchak confederation
+   750 …   756  Fihrids
+   751 …   762  Kharijites
+   755 …   989  Rashtrakuta Dynasty
+   755 …   869  (Papal States nominally subject to Byzantine Empire)
+   755 …  1870  Papal States
+   757 …   935  Emirate of Córdoba
+   763 …  1138  Duchy of Naples
+   768 …  1879  Principality of Serbia
+   768 …  1065  Duchy of Gascony
+   778 …   910  Rustamid Dynasty
+   793 …   946  Obotrites
+   793 …  1332  Viking settlements
+   793 …   799  Frisians
+   793 …   979  Idrisids
+   793 …  1201  Ghana Empire
+   793 …  1065  Barghawata Conference
+   793 …  1187  Heian Japan
+   800 …   910  Aghlabid Dynasty
+   800 …  1439  Khmer Empire
+   814 …  1009  Kingdom of the Iberians
+   814 …   910  Great Moravia
+   814 …   839  Principality of Nitra
+   825 …   865  Kingdom of Pamplona
+   825 …   921  Kingdom of Brittany
+   825 …  1539  Shirvan
+   825 …   829  Kingdom of Sobrarbe
+   830 …   960  Emirate of Crete
+   830 …   921  County of Aragon
+   840 …   895  Magyars
+   840 …  1084  Principality of Salerno
+   840 …  1065  Principality of Capua
+   850 …  1045  Kara-Khanids
+   850 …   921  (East Franks nominally subject to Carolingian Empire)
+   850 …  1293  Pagan Kingdom
+   850 …   989  West Franks
+   850 …  1259  Chola Empire
+   850 …  1151  Puebloans - Chaco Regional System
+   850 …   899  Lotharingia
+   850 …   910  East Franks
+   850 …  1546  Later Mayan City-States
+   850 …  1259  Tibetans
+   850 …  1093  Emirate of Sicily
+   860 …   925  Lower Burgundy
+   860 …  1039  Ganzhou Kingdom
+   860 …   899  Saffarid Dynasty
+   860 …  1138  Qocho Kingdom
+   860 …  1201  Sind-Habbari Dynasty
+   866 …  1187  Giudicato of Cagliari
+   866 …  1138  Ziyadid Dynasty
+   866 …  1209  Giudicato of Gallura
+   866 …   935  Zaydi Alid dynasties
+   866 …  1259  Giudicato of Logudoro
+   866 …  1401  Old Kingdom of Norway
+   866 …  1421  Giudicato of Arborea
+   866 …  1084  County of Ribagorza
+   866 …   946  (Ziyadid Dynasty nominally subject to Abbasid Caliphate)
+   870 …  1414  County of Urgell
+   875 …  1187  Toltec
+   875 …   910  Tulunids
+   875 …  1014  County of Pallars
+   878 …   959  Danelaw
+   878 …   921  Kingdom of Seisyllwg
+   882 …  1240  Kievan Rus'
+   886 …  1045  Bagratid Armenia
+   886 …   999  Samanid Empire
+   886 …   999  (Alliance between Samanid Empire and Ziyadid Dynasty)
+   887 …   969  Kingdoms of the Lombards
+   887 …   935  Upper Burgundy
+   888 …  1009  Kingdom of Khotan
+   892 …   935  Hubaekje
+   896 …   999  Principality of Hungary
+   896 …  1002  Duchy of Bohemia
+   896 …  1176  County of Rosellón
+   898 …   935  Sajid Dynasty
+   898 …   989  County of Besalú
+   898 …  1235  County of Berga
+   898 …   910  Nitra
+   898 …  1168  County of Barcelona
+   899 …  1071  Qarmatians
+   900 …  1293  Kingdom of Alba
+   900 …  1055  Chandra Dynasty
+   900 …   935  Kingdom of Lower Burgundy
+   911 …   921  Yan Kingdom
+   911 …   946  Min
+   911 …   946  Later Jin
+   911 …   979  Southern Han
+   911 …  1176  Fatimid Caliphate
+   911 …   979  (Five Dynasties and Ten Kingdoms)
+   911 …  1235  Kingdom of León
+   911 …  1125  Liao Dynasty
+   911 …  1125  Kingdom of Galicia
+   911 …   925  Former Shu
+   911 …   925  Later Liang Dynasty
+   911 …   961  Kingdom of Germany
+   911 …   921  Taebong
+   911 …   979  Wuyue
+   911 …  1027  Kingdom of Vaspurakan
+   911 …  1187  Chimor
+   911 …   959  Southern Chu
+   911 …   959  Southern Wu
+   922 …   959  Kingdom of Deheubarth
+   922 …  1343  Early Balinese Kingdoms
+   922 …  1071  Duchy of Normandy
+   922 …  1806  (Holy Roman Empire)
+   922 …   925  Former Jin
+   922 …  1394  Goryeo
+   926 …  1098  Kingdom of Croatia
+   926 …   969  Jingnan
+   926 …   935  Later Tang
+   936 …  1033  Caliphate of Córdoba
+   936 …  1708  (Kingdom of England)
+   936 …  1271  Icelandic Commonwealth
+   936 …  1708  Kingdom of England
+   936 …  1384  Kingdom of Arles
+   936 …  1009  Hamdanid Emirates
+   936 …  1406  Kingdom of Denmark
+   936 …   979  Ziyarid Dynasty
+   936 …   969  Later Shu
+   936 …  1055  Buyid Dynasty
+   947 …   969  Ngô Dynasty
+   947 …  1271  Zagwe Dynasty
+   947 …  1259  Kingdom of Dali
+   947 …  1187  Jaemtland
+   947 …   969  Abbasid Caliphate/Buyid Dynasty
+   947 …  1491  Duchy of Brittany
+   947 …   959  Later Han
+   947 …  1249  Chaulukya Dynasty
+   960 …   979  Southern Tang
+   960 …   979  Northern Han
+   960 …   960  Later Zhou
+   960 …  1033  Republic of Amalfi
+   960 …  1313  Chandela Kingdom
+   960 …  1002  Utpala Dynasty
+   961 …  1235  Kingdom of Castile
+   961 …  1138  Northern Song
+   962 …  1209  Ghaznavid Empire
+   962 …  1449  Kingdom of Poland
+   962 …  1621  Holy Roman Empire
+   962 …  1449  (Kingdom of Poland)
+   970 …  1833  Đại Việt
+   980 …  1187  Western Chalukya Empire
+   980 …  1235  Paramara Dynasty
+   980 …  1201  Chauhan Dynasty
+   980 …  2024  Kingdom of Sweden
+   990 …  1249  County of Toulouse
+   990 …  1401  County of Blôis
+   990 …  1084  County of Vexin
+   990 …  1384  County of Flanders
+   990 …  1138  (Duchy of Aquitaine nominally subject to Kingdom of France)
+   990 …  1226  Western Xia
+   990 …  1039  Seljuk Dynasty
+   990 …  1481  County of Maine
+   990 …  1215  County of Vermandois
+   990 …  1065  County of Rouergue
+   990 …  1791  (Kingdom of France)
+   990 …  1284  County of Champagne
+   990 …  1332  County of Anjou
+   990 …  1439  Duchy of Aquitaine
+   990 …  1110  County of Osona
+   990 …  1791  Kingdom of France
+  1000 …  1414  County of Ampuria
+  1000 …  1943  Kingdom of Hungary
+  1003 …  1481  Duchy of Burgundy
+  1003 …  1259  Lohara Dynasty
+  1010 …  1240  Taifa of Valencia
+  1010 …  1249  (Taifas of Iberia)
+  1010 …  1467  Kingdom of Georgia
+  1010 …  1110  Taifa of Alpuente
+  1010 …  1093  Taifa of Toledo
+  1010 …  1401  Republic of Pisa
+  1010 …  1249  Taifa of Dénia
+  1010 …  1151  Taifa of Badajoz
+  1010 …  1110  Taifa of Tortosa
+  1010 …  1520  County of Nevers
+  1010 …  1795  Republic of Genoa
+  1010 …  1071  Uqaylid Dynasty
+  1015 …  1071  Taifa of Arcos
+  1015 …  1110  Taifa of Albarracín
+  1015 …  1093  Taifa of Almería
+  1015 …  1110  Taifa of Zaragoza
+  1015 …  1065  Taifa of Morón
+  1015 …  1055  Taifa of Saltés and Huelva
+  1015 …  1249  Taifa of Niebla
+  1015 …  1249  Taifa of Murcia
+  1015 …  1168  Kingdom of Aragon
+  1015 …  1151  Taifa of Carmona
+  1015 …  1093  Taifa of Granada
+  1018 …  1055  Taifa of Santa Maria do Algarve
+  1018 …  1039  North Sea Empire
+  1018 …  1151  Hammadid Dynasty
+  1028 …  1065  Taifa of Algeciras
+  1028 …  1093  Taifa of Seville
+  1028 …  1045  Kahuripan
+  1034 …  1138  Norman Italy
+  1034 …  1151  Taifa of Córdoba
+  1040 …  1151  Taifa of Silves
+  1040 …  1191  County of Pallars Jussà
+  1040 …  1201  County of Pallars Sobirà
+  1040 …  1045  Denmark-England
+  1040 …  1201  Great Seljuk Empire
+  1040 …  1235  Takrur
+  1040 …  1065  Taifa of Ronda
+  1046 …  1138  Kingdom of Janggala
+  1046 …  1138  Eastern Kara-Khanids
+  1046 …  1084  Western Karakhanid Khanate
+  1046 …  1226  Kediri Kingdom
+  1056 …  1151  Zirid Dynasty
+  1056 …  1065  Sulayhid Dynasty
+  1056 …  1201  Principality of Volhynia
+  1056 …  1240  Principality of Kiev
+  1056 …  1071  Great Principality of Duklja
+  1056 …  1205  Almoravid Dynasty
+  1056 …  1240  Principality of Rostov-Suzdal
+  1056 …  1240  Principality of Chernigov
+  1056 …  1146  Principality of Peremyshl
+  1056 …  1240  Principality of Pereyaslavl
+  1056 …  1439  Eastern Ganga Kingdom
+  1056 …  1406  Principality of Smolensk
+  1056 …  1065  Cuman-Kipchak Confederation
+  1056 …  1249  Principality of Polotsky
+  1066 …  1168  Najahid Dynasty
+  1066 …  1084  Taifa of Ceuta
+  1072 …  1235  Sena Dynasty
+  1072 …  1235  Uyunid Emirate
+  1072 …  1168  Norman England
+  1072 …  1259  Kingdom of Polonnaruwa
+  1072 …  1384  Empire of Kanem
+  1072 …  1138  Kingdom of Duklja
+  1072 …  1384  Norse Greenland
+  1085 …  1201  Gahadavala Dynasty
+  1085 …  1176  Zurayid Dynasty
+  1085 …  1176  Kingdom of the Isles
+  1085 …  1146  Principality of Terebovlia
+  1094 …  1313  Sultanate of Rum
+  1094 …  1187  Danishmendids
+  1094 …  1201  Khwarezmid Dynasty
+  1094 …  1191  Northern Fujiwara
+  1094 …  1219  Grand Principality of Serbia
+  1094 …  1240  Principality of Ryazan
+  1099 …  1151  County of Edessa
+  1099 …  1374  Armenian Kingdom of Cilicia
+  1099 …  1293  Kingdom of Jerusalem
+  1099 …  1271  Principality of Antioch
+  1111 …  1209  Principality of Koknese
+  1111 …  1249  Principality of Drutsk
+  1111 …  1351  Hoysala Kingdom
+  1111 …  1293  County of Tripoli
+  1111 …  1313  Principality of Minsk
+  1111 …  1215  Principality of Jersika
+  1111 …  1187  Principality of Vitebsk
+  1126 …  1226  (Western Xia subject to Great Jin)
+  1126 …  1219  Kara-Khitans
+  1126 …  1235  Great Jin
+  1126 …  1235  (Goryeo nominally subject to Great Jin)
+  1126 …  1146  Angevins
+  1139 …  1304  (Duchies of Poland)
+  1139 …  1481  Novgorod Republic
+  1139 …  1304  Duchy of Silesia
+  1139 …  1278  Southern Song
+  1139 …  1146  County of Portugal
+  1139 …  1259  Zengid Dynasty
+  1139 …  1428  Kingdom of Navarre
+  1139 …  1235  (Southern Song nominally subject to Great Jin)
+  1139 …  1384  Kingdom of Sicily
+  1139 …  1187  Duchy of Pomerania
+  1139 …  1304  Duchy of Greater Poland
+  1139 …  1304  Duchy of Sandomierz
+  1139 …  1351  Duchy of Masovia
+  1139 …  1910  Sultanate of Kedah
+  1139 …  1259  Almohad Caliphate
+  1147 …  1209  Angevin Empire
+  1147 …  1911  Kingdom of Portugal
+  1147 …  1151  Taifa of Tejada
+  1147 …  1201  Principality of Halych
+  1152 …  1168  Kingdom of Africa
+  1152 …  1209  Ghurid Dynasty
+  1152 …  1304  Puebloans - Aztec Regional System
+  1169 …  1506  Nabhani Dynasty
+  1169 …  1201  Duchy of Wrocław
+  1169 …  1176  Mahdids
+  1169 …  1209  Kingdom of Powys Wenwynwyn
+  1169 …  1215  Kingdom of Powys Fadog
+  1169 …  1515  Crown of Aragon
+  1177 …  1304  Duchy of Opole
+  1177 …  1271  Kingdom of Mann
+  1177 …  1249  Ayyubid Sultanate
+  1177 …  1325  Kakatiya Dynasty
+  1188 …  1394  Second Bulgarian Empire
+  1188 …  1313  Shunten Dynasty
+  1188 …  1384  Banate of Bosnia
+  1188 …  1240  Principality of Turov and Pinsk
+  1188 …  1332  Kamakura Shogunate
+  1188 …  1325  Yadava Dynasty
+  1188 …  1205  Duchy of Kuyavia
+  1188 …  1481  Chimu Empire
+  1188 …  1259  County of Boulogne
+  1192 …  1491  Kingdom of Cyprus
+  1192 …  1240  Halych-Volhynia occupation
+  1202 …  1761  Kathmandu
+  1202 …  1452  (Kingdom of Bohemia subject to Holy Roman Empire)
+  1202 …  1428  Texcoco
+  1202 …  1528  (Kingdom of Bohemia)
+  1202 …  1240  Principality of Galicia-Volhynia
+  1202 …  1240  Livonian Brothers of the Sword
+  1202 …  1235  Sosso Empire
+  1202 …  1249  (Ayyubid Sultanate nominally subject to Abbasid Caliphate)
+  1202 …  1528  Kingdom of Bohemia
+  1202 …  1235  Khwarezmid Empire
+  1202 …  1249  (Sultanate of Rum nominally subject to Abbasid Caliphate)
+  1202 …  1571  Namayan
+  1206 …  1481  Despotate of Epirus
+  1206 …  1278  Latin Empire
+  1206 …  1209  Negroponte
+  1206 …  1293  Mongol Empire
+  1206 …  1496  County of Armagnac
+  1206 …  1481  County of Périgord
+  1206 …  1249  County of Poitou
+  1206 …  1439  Principality of Achaea
+  1206 …  1501  County of Auvergne
+  1206 …  1313  Duchy of Athens
+  1206 …  1462  Empire of Trebizond
+  1206 …  1278  Nicaean Empire
+  1206 …  1226  Kingdom of Thessalonica
+  1206 …  1249  Domain of Rhodes
+  1206 …  1491  County of Touraine
+  1210 …  1259  (Delhi Sultanate nominally subject to Abbasid Caliphate)
+  1210 …  1528  (Delhi Sultanate)
+  1210 …  1313  Duchy of the Archipelago
+  1210 …  1219  Duchy of Kalisz
+  1210 …  1293  Mamluk Dynasty
+  1216 …  1325  Pandya Empire
+  1216 …  1259  (Personal union of Holy Roman Empire with Kingdom of Sicily)
+  1220 …  1449  Grand Duchy of Lithuania
+  1220 …  1918  Kingdom of Serbia
+  1227 …  1293  Singhasari
+  1236 …  1525  Teutonic Order
+  1236 …  1458  Rasulid Dynasty
+  1236 …  1555  County of Foix
+  1236 …  1611  Mali Empire
+  1236 …  1249  Empire of Thessalonica
+  1236 …  1571  Hafsid Dynasty
+  1236 …  1555  Zayyanid Dynasty
+  1236 …  1293  Kingdom of Dambadeniya
+  1236 …  1351  Ceylon kingdoms
+  1236 …  1515  Crown of Castile
+  1236 …  1491  Emirate of Granada
+  1241 …  1518  Mamluk Sultanate
+  1241 …  1332  County of Artois
+  1241 …  1458  Sukhothai Kingdom
+  1250 …  1384  Capetian House of Anjou
+  1250 …  1313  Duchy of Głogów
+  1250 …  1467  Marinid Sultanate
+  1260 …  1362  County of Holland
+  1260 …  1571  Republic of Florence
+  1260 …  1414  House of Luxembourg
+  1260 …  1414  Margraviate of Brandenburg
+  1260 …  1501  Duchy of Styria
+  1260 …  1313  Usfurids
+  1260 …  1401  County of Savoy
+  1260 …  1271  House of Hohenstaufen
+  1260 …  1351  Dauphiné
+  1260 …  1332  House of Wittelsbach
+  1260 …  1430  County of Brabant
+  1260 …  1515  House of Habsburg
+  1260 …  1571  Principality of Orange
+  1260 …  1805  Duchy of Bavaria
+  1260 …  1486  House of Ascania
+  1260 …  1449  Patriarchate of Aquileia
+  1260 …  1806  Holy Roman Empire Minor States
+  1272 …  1332  Thessaly
+  1272 …  1384  House of Anjou-Sicily
+  1272 …  1520  Samudera Pasai Sultanate
+  1272 …  1935  Ethiopian Empire
+  1272 …  1790  Comtat Venaissin
+  1279 …  1343  Kingdom of Majorca
+  1279 …  1304  Duchies of Poland
+  1279 …  1313  Duchy of Jawor
+  1279 …  1313  Duchy of Legnica
+  1279 …  1293  Grand Duchy of Kraków
+  1285 …  1332  Kampili Kingdom
+  1285 …  1511  Pskov Republic
+  1285 …  1325  Kingdom of Syrmia
+  1285 …  1414  Ifat Sultanate
+  1285 …  1304  Duchy of Racibórz
+  1285 …  1805  Kingdom of Naples
+  1285 …  1304  Duchy of Bytom
+  1294 …  1439  Cuzco
+  1294 …  1351  Malaya
+  1294 …  1394  Nizhny Novgorod
+  1294 …  1351  Kingdom of Galicia-Volhynia
+  1294 …  1374  Yuan Dynasty
+  1294 …  1325  Khalji Dynasty
+  1294 …  1362  (Golden Horde nominally subject to Yuan Dynasty)
+  1294 …  1546  Grand Principality of Moscow
+  1294 …  1608  Kingdom of Scotland
+  1294 …  1325  Principality of Pinsk
+  1294 …  1518  Majapahit
+  1294 …  1394  Principality of Vladimir-Suzdal
+  1294 …  1563  Shan States
+  1294 …  1343  (Ilkhanate nominally subject to Yuan Dynasty)
+  1294 …  1343  Ilkhanate
+  1294 …  1546  Hanthawaddy Kingdom
+  1294 …  2024  Swiss Confederation
+  1294 …  1343  Phayao Kingdom
+  1294 …  1486  Principality of Tver
+  1294 …  1313  Myinsaing Kingdom
+  1294 …  1563  Lan Na Kingdom
+  1294 …  1343  Principality of Beloozero
+  1294 …  1462  Chagatai Khanate
+  1294 …  1501  Golden Horde
+  1294 …  1325  Principality of Turov
+  1294 …  1374  (Chagatai Khanate nominally subject to Yuan Dynasty)
+  1305 …  1313  (Personal union of Kingdom of Bohemia with Kingdom of Poland)
+  1305 …  1428  Beylik of Aydin
+  1305 …  1343  Beylik of Karasi
+  1305 …  1343  Beylik of Hamid
+  1305 …  1332  Beylik of Sinop
+  1305 …  1325  Eshrefids
+  1305 …  1439  Germiyanids
+  1305 …  1401  Kingdom of Singapura
+  1305 …  1533  Michoacán
+  1305 …  1343  Kastamonu
+  1305 …  1414  Beylik of Menteshe
+  1305 …  1462  Beylik of Isfendiyar
+  1305 …  1362  Ahi Republic
+  1305 …  1923  Ottoman Empire
+  1305 …  1401  (Teutonic Order nominally subject to Holy Roman Empire)
+  1305 …  1467  Beylik of Karaman
+  1314 …  1858  Principality of Wallachia
+  1314 …  1414  Beylik of Saruhan
+  1314 …  1401  Nanzan
+  1314 …  1428  Chüzan
+  1314 …  1421  Jarwanid Dynasty
+  1314 …  1421  Hokuzan
+  1314 …  1362  Catalan Company
+  1314 …  1594  Jaffna kingdom
+  1314 …  1374  Kingdom of Pinya
+  1326 …  1428  Tenochtitlan
+  1326 …  1374  Sagaing Kingdom
+  1326 …  1414  Tughlaq Dynasty
+  1326 …  1428  Beylik of Teke
+  1326 …  1458  (Swiss Confederation nominally subject to Holy Roman Empire)
+  1326 …  1332  Earldom of Ulster
+  1326 …  1362  (Personal union of Kingdom of Sweden with Old Kingdom of Norway)
+  1333 …  1458  Earldom of Desmond
+  1333 …  1343  Kenmu Restoration
+  1333 …  1474  Principality of Theodoro
+  1333 …  1384  Free County of Burgundy
+  1333 …  1594  House of Bourbon
+  1333 …  1618  Electorate of Trier
+  1333 …  1374  Principality of Valona
+  1344 …  1384  Kartids
+  1344 …  1394  Sarbadars
+  1344 …  1587  Kashmiri Sultanate
+  1344 …  1401  Isle of Man
+  1344 …  1362  Injuids
+  1344 …  1362  Chobanids
+  1344 …  1533  Sultanate of Bengal
+  1344 …  1525  Sind-Samma Dynasty
+  1344 …  1571  Ashikaga Shogunate
+  1344 …  1351  Commune of the Zealots
+  1344 …  1571  Vijayanagara Empire
+  1344 …  1439  Jalayirid Sultanate
+  1344 …  1515  Beylik of Dulkadir
+  1344 …  1394  Muzaffarids
+  1352 …  1374  Serbian Empire
+  1352 …  1768  Ayutthaya Kingdom
+  1352 …  1414  Kingdom of Gampola
+  1352 …  1491  Bahmani Sultanate
+  1363 …  1858  Principality of Moldavia
+  1363 …  2024  Sultanate of Brunei
+  1363 …  1805  Electorate of Saxony
+  1363 …  1414  House of Tocco
+  1363 …  1374  (Personal union of Old Kingdom of Norway with Kingdom of Sweden)
+  1363 …  1486  House of Valois-Anjou
+  1363 …  1952  Tibet
+  1363 …  1401  Despotate of Vidin
+  1363 …  1384  White Horde
+  1363 …  1449  Blue Horde
+  1363 …  1394  Despotate of Dobruja
+  1363 …  1708  Lan Xang
+  1375 …  1571  Tondo
+  1375 …  1528  Ava Kingdom
+  1375 …  1644  Ming Dynasty
+  1375 …  1635  Northern Yuan
+  1375 …  1528  Timurid Empire
+  1375 …  1467  Qara Qoyunlu
+  1375 …  1421  Despotate of Arta
+  1375 …  1421  Albanian Principalities
+  1375 …  1808  Republic of Ragusa
+  1375 …  1401  Moravian Serbia
+  1375 …  1384  (Personal union of Kingdom of Poland with Kingdom of Hungary)
+  1375 …  1394  (Jalayirid Sultanate nominally subject to Timurid Empire)
+  1385 …  1501  (Jaffna kingdom subject to Vijayanagara Empire)
+  1385 …  1452  County of Béarn
+  1385 …  1414  Margraviate of Moravia
+  1385 …  1481  Kingdom of Bosnia
+  1385 …  1894  Bornu Empire
+  1385 …  1401  (Personal union of Kingdom of Denmark with Old Kingdom of Norway)
+  1385 …  1515  Ramadanid Emirate
+  1385 …  1401  (Alliance between Golden Horde and Timurid Empire)
+  1395 …  1406  (Kingdom of Georgia subject to Timurid Empire)
+  1395 …  1571  (Joseon nominally subject to Ming Dynasty)
+  1395 …  1897  Joseon
+  1395 …  1481  Jaunpur Sultanate
+  1395 …  1401  (Personal union of Kingdom of Denmark with Kingdom of Sweden)
+  1395 …  1449  (Polish-Lithuania Kingdom)
+  1395 …  1421  Principality of Valona and Kanina
+  1402 …  1525  (Kalmar Union)
+  1402 …  1474  Four Oirats
+  1402 …  1539  Duchy of Milan
+  1402 …  1539  Duchy of Savoy
+  1402 …  1458  Serbian Despots
+  1402 …  1528  Sultanate of Malacca
+  1402 …  1525  Kalmar Union
+  1407 …  1511  Aq Qoyunlu
+  1407 …  1467  (Qara Qoyunlu subject to Timurid Empire)
+  1415 …  1452  Sayyid Dynasty
+  1415 …  1506  Kingdom of Kotte
+  1415 …  1578  Adal Sultanate
+  1415 …  1518  Makuria Kingdom
+  1415 …  2024  Principality of Andorra
+  1422 …  1528  (Personal union of Kingdom of Hungary with Kingdom of Bohemia)
+  1422 …  1618  Electorate of Brandenburg
+  1422 …  1563  Livonian Conference
+  1422 …  1520  Jabrids
+  1422 …  1458  (Electorate of Brandenburg subject to Holy Roman Empire)
+  1429 …  1571  Lê Dynasty
+  1429 …  1787  Kingdom of Mrauk U
+  1429 …  1599  Ryukyu Kingdom
+  1429 …  1587  Khanate of Sibir
+  1429 …  1449  Duchy of Luxembourg
+  1429 …  1520  Aztec Triple Alliance
+  1431 …  1768  Duchy of Lorraine
+  1440 …  1571  Inca Empire
+  1440 …  1669  Kingdom of Kongo
+  1440 …  1449  (Personal union of Polish-Lithuania Kingdom with Kingdom of Hungary)
+  1440 …  1551  Khanate of Kazan
+  1440 …  1865  Cambodia
+  1450 …  1782  Crimean Khanate
+  1450 …  1737  Nogai Horde
+  1450 …  1571  House of Jagiellon
+  1450 …  1452  Ambrosian Republic
+  1450 …  1458  House of Oldenburg
+  1450 …  1782  Haudenosaunee
+  1453 …  1520  Ryazan
+  1453 …  1551  Qasim Khanate
+  1453 …  1528  Lodi Dynasty
+  1453 …  1474  Duchy of Saint Sava
+  1459 …  1805  (Habsburg Monarchy)
+  1459 …  1879  Sultanate of Sulu
+  1459 …  1515  Tahirid Sultanate
+  1459 …  1821  Sultanate of Palembang
+  1463 …  1518  Moghulistan
+  1463 …  1608  Songhai Empire
+  1468 …  1810  Kingdom of Imereti
+  1468 …  1829  Principality of Abkhazia
+  1468 …  1506  Samtskhe-Saatabago
+  1468 …  1555  Astrakhan Khanate
+  1468 …  1761  Kingdom of Kartli
+  1468 …  1847  Kazakh Khanate
+  1468 …  1601  Warring States Japan
+  1468 …  1810  Principality of Mingrelia
+  1468 …  1761  Kingdom of Kakheti
+  1468 …  1555  Wattasid Dynasty
+  1468 …  1829  Principality of Guria
+  1475 …  1515  (Personal union of Crown of Aragon with Crown of Castile)
+  1475 …  1551  Demak Sultanate
+  1475 …  1506  Kapisa
+  1482 …  1546  Prome Kingdom
+  1482 …  1676  Sultanate of Cirebon
+  1487 …  1805  Habsburg Monarchy
+  1492 …  1652  Ahmadnagar Sultanate
+  1492 …  1578  Berar Sultanate
+  1492 …  1686  Bijapur Sultanate
+  1492 …  1518  (Personal union of Kingdom of Bohemia with Kingdom of Hungary)
+  1492 …  1618  Bidar Sultanate
+  1497 …  1511  Shaybanids
+  1497 …  1571  Rajahnate of Cebu
+  1502 …  1910  (Portuguese Empire)
+  1502 …  1823  Portuguese Empire
+  1502 …  1737  Safavid Dynasty
+  1502 …  1756  Toungoo Dynasty
+  1507 …  1658  Portuguese Ceylon
+  1507 …  1821  Funj Sultanate
+  1507 …  1581  Portuguese Africa
+  1512 …  1669  Sultanate of Gowa
+  1512 …  1919  Khanate of Khiva
+  1512 …  1858  Sultanate of Bone
+  1516 …  1879  Spanish Empire
+  1516 …  1913  Sultanate of Aceh
+  1516 …  2024  Kingdom of Spain
+  1516 …  1931  (Spanish Empire)
+  1516 …  1787  Khanate of Bukhara
+  1519 …  1743  Blambangan Kingdom
+  1519 …  1686  Golconda Sultanate
+  1519 …  1563  (Personal union of Spanish Empire with Habsburg Monarchy)
+  1519 …  1686  Eastern Moghulistan
+  1519 …  1907  Balinese Kingdom
+  1519 …  1635  Western Moghulistan
+  1521 …  1852  Sultanate of Maguindanao
+  1521 …  1571  Maynila
+  1526 …  1813  Denmark-Norway
+  1526 …  1859  Sultanate of Banjar
+  1526 …  1618  Duchy of Prussia
+  1529 …  1737  Nayaks of Madurai
+  1529 …  1808  Sultanate of Banten
+  1529 …  1858  Mughal Empire
+  1529 …  1676  Mạc Dynasty
+  1529 …  1876  Sultanate of Perak
+  1529 …  1884  Sultanate of Johor
+  1529 …  1571  Eastern Hungarian Kingdom
+  1534 …  1676  Nayaks of Thanjavur
+  1534 …  1539  Hussain Shahi Dynasty
+  1540 …  1555  Sur Empire
+  1547 …  1699  Tümed
+  1547 …  1699  Itza Mayans
+  1547 …  1720  Tsardom of Russia
+  1552 …  1641  Don Cossacks
+  1556 …  1571  France Antarctique
+  1556 …  1669  Saadi Sultanate
+  1564 …  1611  (Alliance between Papal States and Spanish Empire)
+  1564 …  1910  Portuguese Colonies
+  1564 …  1720  House of Savoy
+  1572 …  1799  Kingdom of Mysore
+  1572 …  1787  Trịnh lords
+  1572 …  1848  Grand Duchy of Tuscany
+  1572 …  1775  Nguyễn lords
+  1572 …  1587  Kingdom of Pajang
+  1572 …  1695  Principality of Transylvania
+  1572 …  1793  Polish-Lithuanian Commonwealth
+  1572 …  1690  Patani Kingdom
+  1579 …  1581  Union of Utrecht
+  1582 …  1635  Oirat Confederation
+  1582 …  1639  Iberian Union
+  1582 …  1795  (Dutch Republic)
+  1582 …  1795  Dutch Republic
+  1588 …  1743  Mataram Sultanate
+  1588 …  1787  Gorkha Kingdom
+  1595 …  1768  Jesuit Reducciones
+  1595 …  1599  Nalyvaiko Uprising
+  1600 …  1869  Tokugawa Shogunate
+  1600 …  1761  Lan Na
+  1600 …  1799  Dutch East India Company
+  1609 …  1762  New France
+  1609 …  1835  Oyo Empire
+  1609 …  1876  Sultanate of Darfur
+  1609 …  1779  English Colonial Empire
+  1609 …  1756  Dzungar Khanate
+  1612 …  1720  Swedish Empire
+  1619 …  1720  Brandenburg-Prussia
+  1619 …  1833  Sultanate of Sukadana
+  1619 …  1821  Sultanate of Sambas
+  1619 …  1827  Sultanate of Mempawah
+  1619 …  1644  Later Jin Dynasty
+  1622 …  1669  New Netherland
+  1622 …  1631  Huguenots
+  1626 …  1889  Sultanate of Bima
+  1626 …  1743  Yarubid Dynasty
+  1632 …  1644  Shun Dynasty
+  1632 …  1771  Kalmyk Khanate
+  1636 …  2024  Kingdom of Bhutan
+  1636 …  1802  Qasimids
+  1636 …  1695  Khalkha Mongols
+  1636 …  1910  Wadai Empire
+  1636 …  1695  Khoshut Khanate
+  1640 …  1658  New Sweden
+  1640 …  1641  Catalonia
+  1640 …  1790  Bani Khalid Emirate
+  1642 …  2024  Principality of Monaco
+  1642 …  1652  Irish Catholic Confederation
+  1645 …  1682  Southern Ming
+  1645 …  1661  Commonwealth of England
+  1645 …  1911  Qing Dynasty
+  1648 …  1733  Kutai Kingdom
+  1653 …  1795  Dutch Cape Colony
+  1653 …  1872  Dutch Gold Coast
+  1659 …  1852  Danish Gold Coast
+  1659 …  1795  Dutch Ceylon
+  1662 …  1774  Zaporozhian Cossacks
+  1670 …  1768  Sloboda Ukraine
+  1670 …  1911  Sharifian Empire
+  1670 …  1904  Sultanate of Jambi
+  1673 …  1847  French India
+  1677 …  1819  Maratha Empire
+  1677 …  1799  Thanjavur Maratha Kingdom
+  1683 …  1686  Principality of Upper Hungary
+  1702 …  1863  Kingdom of Prussia
+  1702 …  1708  Pro-Habsburg Spain
+  1702 …  1897  Ashanti Empire
+  1706 …  1999  (British Empire)
+  1706 …  1999  British Colonial Empire
+  1706 …  1845  Regency of Algiers
+  1706 …  1712  Pro-Swedish Poland
+  1706 …  1884  Beylik of Tunis
+  1709 …  1802  Kingdom of Great Britain
+  1709 …  1737  Hotaki Dynasty
+  1709 …  1717  Sikhs
+  1709 …  1894  Kingdom of Champasak
+  1709 …  1894  Kingdom of Luang Phrabang
+  1709 …  1827  Kingdom of Vientiane
+  1709 …  1802  Electorate of Hanover
+  1709 …  1876  Khanate of Kokand
+  1709 …  1889  Kingdom of Lunda
+  1713 …  1839  Karamanli Dynasty
+  1713 …  1802  Carnatic Sultanate
+  1713 …  1821  Bamana Empire
+  1718 …  1761  Nawabs of Bengal
+  1721 …  1860  Kingdom of Sardinia
+  1721 …  1833  Principality of Svaneti
+  1721 …  1916  Russian Empire
+  1721 …  1814  Principality of Liechtenstein
+  1727 …  1802  Nawab of Awadh
+  1727 …  1904  Sultanate of Terengganu
+  1727 …  1947  Hyderabad State
+  1734 …  1940  Greenland
+  1734 …  1793  Duchy of Courland
+  1734 …  1845  Sultanate of Kutai Kartanegara
+  1734 …  1747  Kingdom of Bulungan
+  1734 …  1756  Afsharid Iran
+  1741 …  1819  Konbaung Dynasty
+  1744 …  2024  Sultanate of Oman
+  1744 …  1876  Sultanate of Selangor
+  1744 …  1819  Emirate of Diriyah
+  1744 …  1829  Sultan of Yogyakarta
+  1744 …  1829  Surakarta Sunanate
+  1748 …  1796  Khanates of the Caucasus
+  1748 …  1827  Durrani Empire
+  1748 …  1793  Zand Dynasty
+  1757 …  1768  Corsican Republic
+  1757 …  1960  Emirate of Kuwait
+  1757 …  1845  Danish India
+  1757 …  1858  British East India Company
+  1762 …  1904  Kelantan
+  1762 …  1802  Kingdom of Kartli-Kakheti
+  1762 …  1806  Sikh Confederacy
+  1763 …  1814  First French colonial empire
+  1769 …  1782  Thonburi Kingdom
+  1772 …  1827  Pontianak Kadriyah Sultanate
+  1775 …  1802  Tây Sơn Dynasty
+  1775 …  2013  Kingdom of Nepal
+  1775 …  1884  Nakhon Chiang Mai
+  1775 …  1894  Negeri Sembilan
+  1776 …  2024  United States of America
+  1783 …  1790  Vermont Republic
+  1783 …  1894  House of Khalifa
+  1783 …  1931  Rattanakosin Kingdom
+  1783 …  1972  (Bahrain)
+  1788 …  1919  Emirate of Bukhara
+  1788 …  1923  Qajar Dynasty
+  1788 …  1821  North West Company
+  1788 …  1796  Freetown Colony
+  1791 …  1791  French Colony of Guiana
+  1791 …  1894  Kingdom of Hawaï'i
+  1791 …  1795  (French First Republic)
+  1791 …  1884  Nguyễn Dynasty
+  1792 …  1802  Saint-Domingue
+  1792 …  1795  French First Republic
+  1792 …  1897  Merina Kingdom
+  1796 …  1884  British Cape Colony
+  1796 …  1810  Batavian Republic
+  1796 …  1810  (Batavian Republic)
+  1796 …  1799  (French Directory)
+  1796 …  1814  British Ceylon
+  1796 …  1799  French Directory
+  1797 …  1814  Ligurian Republic
+  1797 …  1799  Cisalpine Republic
+  1797 …  1799  Republic of San Marino
+  1799 …  1814  Helvetic Republic
+  1799 …  1799  Revolutionary Roman Republic
+  1799 …  1848  Sikh Empire
+  1800 …  1802  Cispadane Republic
+  1800 …  1804  (French Consulate)
+  1800 …  1819  Septinsular Republic
+  1800 …  1949  Dutch East Indies
+  1800 …  1804  French Louisiana
+  1800 …  1804  French Consulate
+  1803 …  1805  Napoleonic Batavia Republic
+  1803 …  1999  British Empire
+  1803 …  2024  United Kingdom
+  1803 …  1805  Electorate of Württemberg
+  1803 …  1804  Italian Republic (Napoleonic)
+  1803 …  1865  Kingdom of Hanover
+  1803 …  1867  Electorate of Hesse
+  1803 …  1805  Electorate of Salzburg
+  1803 …  1806  Kingdom of Etruria
+  1803 …  1805  Electorate of Baden
+  1805 …  1806  Empire of Haiti
+  1805 …  1813  Kingdom of Italy (Napoleonic)
+  1805 …  1865  Muhammad Ali Dynasty
+  1805 …  1904  Sokoto Caliphate
+  1805 …  1814  (First French Empire)
+  1805 …  1814  First French Empire
+  1806 …  1865  Duchy of Nassau
+  1806 …  1870  Saxe-Altenburg
+  1806 …  1870  Grand Duchy of Baden
+  1806 …  1867  Austrian Empire
+  1806 …  1870  Free City of Bremen
+  1806 …  1870  Duchy of Oldenburg
+  1806 …  1870  Free City of Lübeck
+  1806 …  1813  Principality of Regensberg
+  1806 …  1870  Principality of Waldeck and Pyrmont
+  1806 …  1870  Kingdom of Württemberg
+  1806 …  1814  Kingdom of Naples (Napoleonic)
+  1806 …  1870  Principality of Lippe
+  1806 …  1870  Kingdom of Bavaria
+  1806 …  1814  Grand Duchy of Würzburg
+  1806 …  1870  Principality of Reuss-Gera
+  1806 …  1870  Duchy of Mecklenburg
+  1806 …  1870  Grand Duchy of Hesse
+  1806 …  1870  Grand Duchy of Saxe-Weimar-Eisenach
+  1806 …  1852  Principality of Hohenzollern-Sigmaringen
+  1806 …  1870  Duchy of Anhalt
+  1806 …  1870  Kingdom of Saxony
+  1806 …  1827  Grand Duchy of Berg
+  1807 …  2024  Republic of Haiti
+  1809 …  1813  Duchy of Warsaw
+  1809 …  1939  Free City of Danzig
+  1809 …  1813  Kingdom of Westphalia
+  1809 …  1814  Confederation of the Rhine
+  1811 …  1821  New Granada
+  1811 …  1819  (Kingdom of Hawaï'i nominally subject to British Empire)
+  1811 …  1814  Republic of Venezuela
+  1811 …  1819  Mexicans
+  1811 …  2024  (Netherlands)
+  1811 …  2024  Paraguay
+  1811 …  1833  Río de la Plata
+  1812 …  1813  Bessarabia
+  1812 …  1813  Guayaquil Junta
+  1812 …  2024  Republic of Chile
+  1814 …  1855  Omani Slave Coast
+  1814 …  1814  Cundinamarca
+  1814 …  1872  Imamate of Yemen
+  1814 …  2024  Denmark
+  1814 …  1819  Federal League
+  1814 …  1870  Free City of Hamburg
+  1814 …  1814  Sovereign Principality of the United Netherlands
+  1814 …  1870  Duchy of Brunswick
+  1814 …  2024  Kingdom of Norway
+  1815 …  2024  Netherlands
+  1815 …  1939  Kingdom of Monaco
+  1815 …  1847  Bourbon Kingdom of France
+  1815 …  1845  Free City of Krakow
+  1815 …  1859  Duchy of Parma and Piacenza
+  1815 …  1860  Kingdom of the Two Sicilies
+  1815 …  1848  (Bourbon Kingdom of France)
+  1815 …  1904  United Kingdoms of Sweden and Norway
+  1815 …  1859  Duchy of Modena and Reggio
+  1815 …  1867  German Confederation
+  1815 …  2013  Netherlands Antilles
+  1820 …  1894  Talpur Dynasty
+  1820 …  1861  Massina Empire
+  1820 …  1870  Saxe-Coburg and Gotha
+  1820 …  1897  Zululand
+  1820 …  1989  Burma
+  1820 …  1827  Principality of Lichtenberg
+  1820 …  1972  Trucial States
+  1820 …  1870  Schwarzburg-Rudolstadt
+  1820 …  1904  Qatar Dynasty
+  1820 …  1865  Free City of Frankfurt
+  1820 …  1856  Riau-Lingga Sultanate
+  1820 …  1972  Bahrain
+  1822 …  1889  Empire of Brazil
+  1822 …  1833  Gran Colombia
+  1822 …  1823  First Mexican Empire
+  1822 …  1833  First Hellenic Republic
+  1822 …  2024  Republic of Peru
+  1824 …  1839  United Provinces of Central America
+  1824 …  1904  Emirate of Nejd
+  1824 …  1835  Federated Republic of Mexico
+  1825 …  2024  Bolivia
+  1825 …  1921  Emirate of Jabal Shammar
+  1828 …  1925  Emirate of Afghanistan
+  1828 …  1858  Caucasian Imamate
+  1828 …  2024  Oriental Republic of Uruguay
+  1830 …  1833  Poles
+  1830 …  1848  Sultanate of Sambaliung
+  1830 …  2024  Kingdom of Belgium
+  1830 …  1847  French Algeria
+  1834 …  2024  Venezuela
+  1834 …  1966  Kingdom of Greece
+  1834 …  1858  Republic of New Granada
+  1834 …  2024  Republic of Ecuador
+  1834 …  1860  Argentine Confederation
+  1836 …  1839  Peru-Bolivian Confederation
+  1836 …  1845  Riograndense Republic
+  1836 …  1845  Centralist Republic of Mexico
+  1836 …  1845  Republic of Texas
+  1840 …  1845  Durrani Dynasty
+  1840 …  2024  Honduras
+  1840 …  1841  Republic of the Rio Grande
+  1840 …  2024  Republic of Costa Rica
+  1840 …  2024  Guatemala
+  1840 …  1845  Natalia Republic
+  1840 …  1911  Ottoman Tripolitania
+  1840 …  2024  Republic of Nicaragua
+  1840 …  2024  Republic of El Salvador
+  1840 …  1841  Los Altos
+  1842 …  1946  Kingdom of Sarawak
+  1842 …  1910  Kedah-Perlis District
+  1846 …  1910  Colony of Natal
+  1846 …  1947  Kashmir and Jammu
+  1846 …  2024  Dominican Republic
+  1846 …  1847  California Republic
+  1846 …  1957  French Africa
+  1846 …  1864  Second Federal Republic of Mexico
+  1848 …  2024  Republic of Liberia
+  1848 …  1852  (French Second Republic)
+  1848 …  1848  Italian Nationalists
+  1848 …  1852  French Second Republic
+  1848 …  1852  Duchy of Holstein
+  1849 …  1858  Second Empire of Haiti
+  1849 …  1957  Hungarian Nationalists
+  1853 …  1870  (Second French Empire)
+  1853 …  1889  Pahang Kingdom
+  1853 …  1855  Republic of Baja California
+  1853 …  1864  Taiping Heavenly Kingdom
+  1853 …  1910  Principality of Montenegro
+  1853 …  1859  Mosquito Kingdom
+  1853 …  1860  State of Buenos Aires
+  1853 …  1870  Second French Empire
+  1856 …  1889  Majeerteen Sultanate
+  1856 …  1889  Sultanate of Zanzibar
+  1856 …  1899  Free Orange State
+  1856 …  1899  South African Republic
+  1856 …  1859  New Caledonia
+  1856 …  1872  Panthay Rebellion
+  1859 …  1879  United Principalities of Moldavia and Wallachia
+  1859 …  1947  British Raj
+  1859 …  1862  Granadine Confederation
+  1860 …  1955  French Indochina
+  1861 …  1946  Kingdom of Italy
+  1861 …  1865  Confederate States of America
+  1861 …  2024  Argentine Republic
+  1863 …  1865  United States of Colombia
+  1865 …  1867  Second Mexican Empire
+  1866 …  1884  Khedivate of Egypt
+  1866 …  2024  Republic of Colombia
+  1868 …  1918  Austria-Hungary
+  1868 …  1870  Kamerun
+  1868 …  1945  Empire of Japan
+  1868 …  1870  North German Confederation
+  1868 …  2024  Mexico
+  1871 …  1918  German Africa
+  1871 …  1939  French Third Republic
+  1871 …  1939  (French Third Republic)
+  1871 …  1919  German Empire
+  1871 …  1876  Kingdom of Fiji
+  1873 …  1960  British Gold Coast
+  1873 …  1876  First Spanish Republic
+  1880 …  1894  Sultanate of Hobyo
+  1880 …  1907  Principality of Bulgaria
+  1880 …  1947  Kingdom of Romania
+  1885 …  1889  Nieuwe Republiek
+  1885 …  1907  Swaziland
+  1885 …  1960  British Africa
+  1890 …  1943  Italian Africa
+  1890 …  1982  New Hebrides
+  1890 …  2024  Luxembourg
+  1890 …  1966  Brazilian Republic
+  1890 …  1962  Belgian Congo
+  1890 …  1899  Mahdist State
+  1895 …  1899  Cuban Nationalists
+  1895 …  1897  Republic of Hawai'i
+  1898 …  1910  Korean Empire
+  1898 …  1907  Cretan State
+  1900 …  1972  Sultanate of Muscat and Oman
+  1905 …  2024  Commonwealth of Australia
+  1905 …  1959  Republic of Cuba
+  1905 …  2024  Republic of Panama
+  1905 …  1925  Third Saudi State
+  1908 …  1944  Kingdom of Bulgaria
+  1911 …  1925  Portuguese Republic
+  1911 …  1915  Kingdom of Montenegro
+  1912 …  1957  Tangier International Zone
+  1912 …  1913  Republic of Uryankhay
+  1912 …  2024  Republic of China
+  1912 …  1925  Great Mongol State
+  1912 …  1945  Albania
+  1913 …  1972  Qatar
+  1913 …  1919  Imamate of Oman
+  1916 …  1925  Kingdom of Hejaz
+  1916 …  1916  Empire of China
+  1917 …  1919  Russian Republic
+  1917 …  1929  Kuomintang
+  1917 …  1923  Emirate of Asir
+  1918 …  1919  Azerbaijan Democratic Republic
+  1918 …  1919  Armenia
+  1918 …  2024  Republic of Finland
+  1918 …  1918  Polish Armed Forces
+  1918 …  1919  Russian State
+  1918 …  1939  Kingdom of Iceland
+  1919 …  1968  Czechoslovakia
+  1919 …  1972  Kingdom of Yemen
+  1919 …  1919  Ukrainian People's Republic
+  1919 …  2024  Republic of Lithuania
+  1919 …  1939  Estonia
+  1919 …  1945  Kingdom of Yugoslavia
+  1919 …  1939  Second Polish Republic
+  1919 …  1937  Republic of Austria
+  1920 …  1935  Weimar Republic
+  1920 …  2024  Republic of Latvia
+  1920 …  1921  Republics of the Soviet Union
+  1920 …  1945  French Mandate for Syria and Lebanon
+  1922 …  1991  Union of Soviet Socialist Republics
+  1922 …  1952  Kingdom of Egypt
+  1922 …  1925  Republic of the Rif
+  1922 …  1937  Irish Free State
+  1922 …  1923  Provisional Priamurye Government
+  1924 …  2024  Republic of Turkey
+  1924 …  1978  Pahlavi Dynasty
+  1924 …  1935  Second Hellenic Republic
+  1926 …  1972  Kingdom of Afghanistan
+  1926 …  1991  Mongolian People's Republic
+  1926 …  1935  Kingdom of Hejaz and Nejd
+  1926 …  1975  Estado Novo
+  1928 …  1931  Chinese Communists
+  1930 …  1931  Anti-Kuomintang Coalition
+  1932 …  2024  South Africa
+  1932 …  2024  Canada
+  1932 …  2024  Kingdom of Thailand
+  1932 …  1957  Kingdom of Iraq
+  1932 …  1938  Second Spanish Republic
+  1932 …  1945  Unitary State of Brazil
+  1932 …  1949  Communist Party of China
+  1936 …  2024  Kingdom of Saudi Arabia
+  1936 …  1938  Spanish Nationalists
+  1936 …  1944  Nazi Germany
+  1938 …  2024  Éire
+  1939 …  1975  Francoist Spain
+  1940 …  1944  Free French
+  1940 …  1944  (Vichy France)
+  1940 …  1943  Vichy France
+  1941 …  1944  Independent State of Croatia
+  1942 …  2024  Ethiopia
+  1944 …  1944  Yugoslav Partisans
+  1944 …  2024  Lebanon
+  1945 …  1957  French Fourth Republic
+  1945 …  1957  (French Fourth Republic)
+  1945 …  1949  East Turkestan Republic
+  1946 …  1990  People's Socialist Republic of Albania
+  1946 …  1975  Territory of Papua and New Guinea
+  1946 …  1991  Socialist Federal Republic of Yugoslavia
+  1946 …  2024  Republic of Italy
+  1946 …  2024  Republic of Indonesia
+  1946 …  2024  Republic of Iceland
+  1946 …  2024  Second Republic of Austria
+  1946 …  1957  Second Syrian Republic
+  1947 …  2024  Republic of India
+  1947 …  2024  Republic of the Philippines
+  1947 …  2024  Islamic Republic of Pakistan
+  1947 …  2024  Kingdom of Jordan
+  1947 …  2024  Hungary
+  1947 …  1990  People's Republic of Bulgaria
+  1948 …  2024  New Zealand
+  1948 …  2024  Democratic People's Republic of Korea
+  1948 …  2024  Republic of Korea
+  1948 …  2024  Sri Lanka
+  1948 …  1989  Socialist Republic of Romania
+  1948 …  1948  Palestinians
+  1948 …  2024  State of Israel
+  1949 …  1990  German Democratic Republic
+  1950 …  2024  People's Republic of China
+  1950 …  1990  Federal Republic of Germany
+  1950 …  1989  Hungarian People's Republic
+  1953 …  2024  Republic of Poland
+  1953 …  2024  Japan
+  1953 …  1957  Republic of Egypt
+  1953 …  1968  Kingdom of Libya
+  1956 …  1975  Republic of Vietnam
+  1956 …  1975  Kingdom of Laos
+  1956 …  2024  Republic of Tunisia
+  1956 …  2024  Kingdom of Cambodia
+  1956 …  2024  Morocco
+  1956 …  1975  Democratic Republic of Vietnam
+  1956 …  2024  Republic of Sudan
+  1958 …  2024  Ghana
+  1958 …  1972  United Arab Republic
+  1958 …  1959  Arab Federation
+  1958 …  2024  French Fifth Republic
+  1958 …  1962  Federation of Malaya
+  1960 …  2024  Madagascar
+  1960 …  1960  Mali Federation
+  1960 …  2024  Guinea
+  1960 …  2024  Togo
+  1960 …  2024  Federal Republic of Somalia
+  1960 …  2024  Democratic Republic of the Congo
+  1960 …  2005  Iraqi Republic
+  1960 …  2024  Communist Cuba
+  1960 …  2024  Republic of Cameroon
+  1961 …  2024  Republic of the Congo
+  1961 …  2024  Gabon
+  1961 …  1962  Republic of Syria
+  1961 …  2024  Republic of Mali
+  1961 …  2024  Tanzania
+  1961 …  2024  State of Kuwait
+  1961 …  2024  Sierra Leone
+  1961 …  1972  East Africa Protectorate
+  1961 …  2024  Central African Republic
+  1961 …  2024  Republic of Côte d'Ivoire
+  1961 …  2024  Republic of Senegal
+  1961 …  2024  Republic of Chad
+  1961 …  2024  Republic of Cyprus
+  1961 …  2024  Republic of Benin
+  1961 …  2024  Federal Republic of Nigeria
+  1961 …  2024  Mauritania
+  1961 …  2024  Burkina Faso
+  1961 …  2024  Republic of the Niger
+  1963 …  2024  Republic of Kenya
+  1963 …  2024  Republic of Rwanda
+  1963 …  2024  Jamaica
+  1963 …  1966  People's Republic of Zanzibar
+  1963 …  2024  Republic of Trinidad and Tobago
+  1963 …  2024  People's Democratic Republic of Algeria
+  1963 …  2024  Syrian Arab Republic
+  1963 …  2024  Malaysia
+  1963 …  2024  Republic of Uganda
+  1963 …  2024  Republic of Burundi
+  1967 …  2024  Malawi
+  1967 …  1986  Federated Republic of Brazil
+  1967 …  2024  Lesotho
+  1967 …  2024  Guyana
+  1967 …  2024  Zambia
+  1967 …  2024  Republic of The Gambia
+  1967 …  2024  Barbados
+  1967 …  1978  Rhodesia
+  1967 …  2024  Malta
+  1967 …  1975  Greek junta
+  1967 …  2024  Republic of Singapore
+  1967 …  2024  Saint Kitts
+  1967 …  2024  Antigua and Barbuda
+  1967 …  2024  Republic of Botswana
+  1969 …  1975  Libyan Arab Republic
+  1969 …  2024  Mauritius
+  1969 …  1989  People's Democratic Republic of Yemen
+  1969 …  2024  Saint Vincent
+  1969 …  2024  Eswatini
+  1969 …  2024  Equatorial Guinea
+  1973 …  2024  Commonwealth of The Bahamas
+  1973 …  2024  Republic of Guinea-Bissau
+  1973 …  2024  Arab Republic of Egypt
+  1973 …  2024  Kingdom of Bahrain
+  1973 …  2024  Republic of Fiji
+  1973 …  1978  Republic of Afghanistan
+  1973 …  2024  People's Republic of Bangladesh
+  1973 …  1989  Yemen Arab Republic
+  1973 …  2024  State of Qatar
+  1973 …  2024  United Arab Emirates
+  1973 …  1995  Zaire
+  1976 …  2024  Seychelles
+  1976 …  2024  Turkish Republic of Northern Cyprus
+  1976 …  2024  Socialist Republic of Vietnam
+  1976 …  2024  Third Hellenic Republic
+  1976 …  2024  People's Republic of Angola
+  1976 …  2013  Great Socialist People's Libyan Arab Jamahiriya
+  1976 …  2024  Mozambique
+  1976 …  2024  Republic of Cabo Verde
+  1976 …  2024  Papua New Guinea
+  1976 …  1978  Khmer Rouge
+  1976 …  2024  Grenada
+  1976 …  2024  Republic of Suriname
+  1976 …  2024  São Tomé and Príncipe
+  1976 …  2024  Communist Laos
+  1976 …  2024  Portugal
+  1979 …  1995  People's Republic of Kampuchea
+  1979 …  2024  Commonwealth of Dominica
+  1979 …  1982  Zimbabwe Rhodesia
+  1979 …  2024  Saint Lucia
+  1979 …  2024  Islamic Republic of Iran
+  1979 …  2024  Solomon Islands
+  1979 …  2024  Afghanistan
+  1979 …  2024  Republic of Djibouti
+  1983 …  2024  Republic of Zimbabwe
+  1983 …  2024  Vanuatu
+  1983 …  2024  Belize
+  1987 …  2024  Micronesia
+  1987 …  2024  Republic of Brazil
+  1987 …  1995  Afghanistan Mujahideen
+  1990 …  2024  Romania
+  1990 …  2024  Republic of Yemen
+  1990 …  2024  Namibia
+  1990 …  2024  Union of Myanmar
+  1991 …  2024  Federated Republic of Germany
+  1991 …  2024  Republic of Albania
+  1991 …  2024  Republic of Bulgaria
+  1992 …  2024  Republic of Tajikistan
+  1992 …  2024  Kazakhstan
+  1992 …  2024  Republic of Croatia
+  1992 …  2005  Chechen Republic
+  1992 …  2024  Republic of Armenia
+  1992 …  2005  Serbia-Montenegro
+  1992 …  2024  Republic of Slovenia
+  1992 …  2024  Russian-occupied territories
+  1992 …  2024  Mongolia
+  1992 …  2024  Republic of Belarus
+  1992 …  2024  Kyrgyzstan
+  1992 …  2024  Slovakia
+  1992 …  2024  Republic of Azerbaijan
+  1992 …  2024  Bosnia and Herzegovina
+  1992 …  2024  Czech Republic
+  1992 …  2024  Former Yugoslav Republic of Macedonia
+  1992 …  2024  State of Eritrea
+  1992 …  2024  Republic of Uzbekistan
+  1992 …  2024  (Russian Federation)
+  1992 …  2024  Republic of Estonia
+  1992 …  2024  Republic of Moldova
+  1992 …  2024  Ukraine
+  1992 …  2024  Russian Federation
+  1992 …  2024  Turkmenistan
+  1996 …  2005  Taliban
+  1996 …  2024  Palau
+  2000 …  2024  Kosovo
+  2000 …  2024  (Commonwealth of Nations)
+  2000 …  2024  British Overseas Territories
+  2006 …  2024  Republic of Serbia
+  2006 …  2024  East Timor
+  2006 …  2024  Montenegro
+  2014 …  2024  State of Libya
+  2014 …  2024  Nepal
+  2014 …  2024  South Sudan
+  2014 …  2024  Syrian Mujahideen
+  2014 …  2024  Sint Maarten
+  2014 …  2024  Curaçao
+  2014 …  2024  Gaza/Hamas
+  2014 …  2024  Aruba
+  2014 …  2024  Republic of Iraq

@@ -1,0 +1,40 @@
+{
+  "name": "erascope",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Atlas der Reiche und Zeiten: Weltkarte mit Zeitregler, um Reiche zeitlich einzuordnen",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "data": "node --max-old-space-size=8192 scripts/build-data.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/im-fell-english": "^5.2.0",
+    "@fontsource/im-fell-english-sc": "^5.2.0",
+    "d3-geo": "^3.1.1",
+    "d3-scale": "^4.0.2",
+    "d3-selection": "^3.0.0",
+    "d3-zoom": "^3.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.0",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-selection": "^3.0.11",
+    "@types/d3-zoom": "^3.0.8",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "fflate": "^0.8.2",
+    "mapshaper": "^0.6.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.0"
+  }
+}
