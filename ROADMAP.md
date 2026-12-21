@@ -27,8 +27,9 @@ Where Erascope is headed and in what order. Vision and phases come from the inte
   strings. More languages (German) can follow.
 - **Money:** Erascope should earn money at some point; the model is open. Until then, block nothing: only use
   data and texts that may be used commercially, and keep ownership of the content (see [Licenses](#licenses)).
-- **Style:** the first version keeps the old-atlas style. Bundle colors, fonts and hatching so that more map
-  styles can be added later to switch between, possibly as a paid extra.
+- **Style:** "Clear" is the default look (see [Design](#design)). The old-atlas style is dropped as default.
+  Bundle colors and fonts so that more map styles, the atlas look among them, can be added later to switch
+  between, possibly as a paid extra.
 - **Not a research tool:** no claim to scholarly precision or sources per border line. Borders may be
   simplified. (Accounts, game elements or longer texts are not ruled out, but they are not a goal.)
 
@@ -45,6 +46,50 @@ Where Erascope is headed and in what order. Vision and phases come from the inte
 - **Events:** wars and battles, earthquakes and volcanic eruptions, inventions and more. They appear as symbols
   where they happened, visible in a time window around the selected year, filterable by category.
 - **Texts:** an AI writes drafts in a consistent tone, every text is checked by hand before it is published.
+
+## Design
+
+Decided on 21 December 2026 after comparing three looks (Clear, Night, Focus) on the design canvas.
+
+### Look: Clear
+
+- Light and flat: a quiet pale sea, neutral land, states in soft pastel colors, sans-serif labels.
+- Controls float as white cards over the full-screen map: year and search at the top, details panel on the
+  right, time slider with era sections and an activity curve at the bottom.
+- **Blue is reserved for water** and never used for a state; otherwise pale states read as sea.
+
+### Big and small
+
+In 1250 the Mongol Empire alone covers 54 % of all land under a state; 30 of 124 states are under 10,000 km²
+and invisible at world zoom.
+
+- **Balance the visual weight:** large states get a pale fill and a clear colored outline, small states a
+  stronger color.
+- **Never smaller than a dot:** a state below about 6 px becomes a dot of fixed size that can be hovered and
+  clicked.
+- Events and people follow the same rules later: size by impact on a square-root scale, clamped between 8 and
+  28 px; kind by shape and color, never by size; overlapping symbols become a count.
+
+### Less empty water
+
+Showing the whole globe, 78 % of the picture is sea or empty corners and 6 % shows a state (1250).
+
+- **Crop the poles and center on about 11° E**, so the Pacific moves to the edges and the map's seam runs
+  through the Bering Strait instead of cutting Alaska or Siberia.
+- **Frame the active world:** fit the view to where states exist in the chosen year, minus the space the
+  overlays cover. In 1250 this brings states to 30 % of the picture. The camera moves on big jumps or on
+  request, never while scrubbing.
+- Overlays sit over the sea. Land without a state is shown as plain neutral land, never as a void: people
+  lived there.
+
+### Motion
+
+- **Crossfade borders** while scrubbing or playing instead of hard jumps.
+- **Camera glide** to a picked state or search result, with the panel sliding in.
+- **Pulses** where a border really changed in the current year, not where Cliopatria merely starts a new
+  snapshot.
+- Only change moves, nothing decorative. UI 150–250 ms, camera 600–900 ms. With Reduce Motion, borders switch,
+  the camera jumps and pulses become still dots.
 
 ## Phases
 
@@ -101,11 +146,17 @@ What has to change along with it:
 Which empires appear prominently at which zoom level, for example by area (Cliopatria provides `Area`) or by
 belonging to a curated civilization. Small empires in the world view appear faded or without labels.
 
+#### Clear look and map rules
+
+- Replace the atlas style with the Clear look; colors and fonts as style tokens in one place.
+- Visual weight balancing and dots for tiny states (see [Design](#design)).
+- New framing: poles cropped, seam in the Bering Strait, fit to the active world.
+- Motion: crossfading borders, camera glide, pulses for real border changes.
+
 #### Other
 
 - Start view in the present instead of the year 117.
 - Phone: good, but reduced (see above).
-- Prepare for styles: bundle colors, fonts and hatching in one place.
 
 ### Phase 2: Empire in detail
 
@@ -182,6 +233,11 @@ Important because Erascope should earn money at some point:
   civilizations have German names.
 - Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
 - Wikipedia extracts are fetched live on click.
+- Cliopatria stores borders as snapshots, often per decade. A new snapshot does not always mean a real border
+  change: 41 % of all follow-up snapshots change the area by 1 % or less. Pulses need to tell the two apart,
+  for example by comparing area or geometry with the previous snapshot of the same state.
+- Modern states carry formal names ("People's Republic of China", "Commonwealth of Australia"). The map needs
+  short display names.
 
 ## Open questions
 
