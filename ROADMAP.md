@@ -1,0 +1,192 @@
+# Roadmap
+
+Where Erascope is headed and in what order. Vision and phases come from the interview on 21 December 2026.
+
+## Vision
+
+### Who it is for and why
+
+- **Audience:** curious people without prior knowledge who like to browse. When in doubt, every decision
+  follows them: instantly understandable, no jargon, it has to be fun.
+- **Core question:** *What existed at the same time?* Erascope can answer this better than Wikipedia or a web
+  search: who existed alongside Rome, what was happening in the Americas when the Middle Ages began in Europe?
+- **Value:** history becomes visible as simultaneity on one map instead of separate articles. The aha moments
+  ("Cleopatra lived closer to the Moon landing than to the building of the pyramids") are what people share.
+
+### How it feels
+
+- **Like a coffee-table book:** browse aimlessly, get caught on beautiful spots. Aesthetics matter a lot.
+- **The map is the stage:** full screen, everything else floats on top as an overlay.
+- **Start in the present:** on first visit you see today's world and travel back from there.
+- **Desktop first.** Good on phones, but reduced: map, slider and empire info work cleanly by touch, the finer
+  details are desktop only.
+
+### Guardrails
+
+- **Language:** English first. Build the interface and texts to be translatable from the start, no hard-coded
+  strings. More languages (German) can follow.
+- **Money:** Erascope should earn money at some point; the model is open. Until then, block nothing: only use
+  data and texts that may be used commercially, and keep ownership of the content (see [Licenses](#licenses)).
+- **Style:** the first version keeps the old-atlas style. Bundle colors, fonts and hatching so that more map
+  styles can be added later to switch between, possibly as a paid extra.
+- **Not a research tool:** no claim to scholarly precision or sources per border line. Borders may be
+  simplified. (Accounts, game elements or longer texts are not ruled out, but they are not a goal.)
+
+## Target picture: features
+
+- **Full-screen map** with year display, time slider and info panel as overlays.
+- **Level of detail by zoom:** in the world view large empires stand out, smaller ones appear as you zoom in,
+  like place names on an online map.
+- **Time slider in era sections** that get more room where more happens.
+- **Click an empire:** first comes its life story: area over time with rise, peak and decline, next to it the
+  contemporaries as bars. Below that a short, curated text.
+- **One search field for everything:** empires, people, events and years. A result jumps to the year and place.
+- **People:** rulers, thinkers, inventors with lifetime and place.
+- **Events:** wars and battles, earthquakes and volcanic eruptions, inventions and more. They appear as symbols
+  where they happened, visible in a time window around the selected year, filterable by category.
+- **Texts:** an AI writes drafts in a consistent tone, every text is checked by hand before it is published.
+
+## Phases
+
+First the display of empires, then new kinds of data. After phase 1 you show Erascope to a few people and watch
+how they browse. It goes public only once phase 4 is done.
+
+### Phase 1: Display (now)
+
+#### Full-screen map, controls as overlays
+
+The world map fills the whole screen. Year display, timeline and info panel float on top as overlays instead of
+taking space away from the map.
+
+To decide:
+
+- Which overlays are always visible and which can be collapsed.
+- Legibility over the map: translucent background, shadow, paper look matching the atlas style.
+- The map continues under the overlays. When it jumps to an empire, it has to account for the covered edges so
+  the empire does not end up under a panel.
+- Phone: info panel as a bottom sheet, more compact timeline.
+
+#### Time slider in era sections
+
+Today the slider runs linearly from 3400 BC to 2024. Counted in `public/data/polities.json` (start and end
+years of all 13,246 entries, i.e. every point where the map changes):
+
+| Period          | Slider width today | Share of changes | Changes per year | Proposed width |
+| --------------- | -----------------: | ---------------: | ---------------: | -------------: |
+| 3400 – 1000 BC  |               44 % |            0.8 % |             0.09 |           10 % |
+| 1000 BC – 0     |               18 % |            7.0 % |              1.9 |           15 % |
+| 0 – 500         |                9 % |            5.7 % |              3.0 |           10 % |
+| 500 – 1000      |                9 % |           15.6 % |              8.3 |           12 % |
+| 1000 – 1500     |                9 % |           25.8 % |             13.7 |           15 % |
+| 1500 – 1800     |              5.5 % |           21.4 % |             18.9 |           14 % |
+| 1800 – 1900     |              1.8 % |           12.2 % |             32.4 |           10 % |
+| 1900 – 2024     |              2.3 % |           11.4 % |             24.3 |           14 % |
+
+Decided: fixed sections with their own width, derived from data density but softened so that early history
+does not vanish. Linear within each section. Rejected alternatives: logarithmic towards the present (stretches
+the 20th century to a quarter of the width), pure data density (Egypt and Sumer on 1 % of the width), a linear
+slider with a magnifier (more to operate).
+
+What has to change along with it:
+
+- Timeline bars, axis labels and ruler use the same scale as the slider.
+- Play moves evenly along the slider instead of evenly in years, otherwise it races through modern times.
+- Arrow keys: step size possibly depending on the section.
+- Section names: terms like "Antiquity" or "Middle Ages" are European concepts. A world map may need neutral
+  names or simply centuries.
+- Build the scale so that sections can be added on the left later (see [Deep time](#later-deep-time)).
+
+#### Level of detail by zoom
+
+Which empires appear prominently at which zoom level, for example by area (Cliopatria provides `Area`) or by
+belonging to a curated civilization. Small empires in the world view appear faded or without labels.
+
+#### Other
+
+- Start view in the present instead of the year 117.
+- Phone: good, but reduced (see above).
+- Prepare for styles: bundle colors, fonts and hatching in one place.
+
+### Phase 2: Empire in detail
+
+- An empire's life story: area over time, peak marked.
+- Contemporaries as bars next to the life story.
+- Search field for empires and years (people and events are added later).
+
+### Phase 3: English and own texts
+
+- Make the interface translatable, English as default.
+- Curated short texts for the most important empires: AI draft, checked by hand.
+- Replace the live fetching of Wikipedia texts (license, see below).
+
+### Phase 4: People
+
+- Important people with lifetime and place, as symbols on the map.
+- Include them in the search.
+- Then: first public version.
+
+### After that
+
+- Events: wars and battles, inventions, earthquakes and volcanic eruptions, more kinds.
+- Map styles to switch between.
+- Settle the business model.
+- Deep time (see next section).
+
+## Later: deep time
+
+Going further back than written history, in two steps.
+
+### Early humans and how they spread
+
+Where modern humans first appeared and how they spread across the world. This fits the core question well:
+Homo sapiens, Neanderthals and Denisovans lived at the same time.
+
+- Origin in Africa about 300,000 years ago, spreading out of Africa, arrival in Australia and later in the
+  Americas. Many dates are disputed; the display needs to be able to show ranges and uncertainty.
+- Ice-age coastlines: around 20,000 years ago the sea level was up to about 120 m lower. Land bridges such as
+  Beringia or Doggerland belong on the map because people crossed them.
+- Bridging the gap to 3400 BC, where Cliopatria starts: first farming, first settlements and cities.
+
+### Continental drift
+
+Even further back: how the continents moved, from Pangaea to today, possibly with the history of life as well.
+
+- Today's coastlines no longer fit. The map needs reconstructed paleogeography per period, for example from
+  GPlates (EarthByte) or the PALEOMAP project; licenses still need checking.
+- Transitions between periods: let the continents move smoothly instead of jumping.
+
+### What this means for the rest
+
+- **Time scale:** from millions of years to single years no longer works with linear sections. The deep-time
+  sections need their own scaling, or a switch between "Earth history", "humanity" and "history".
+- **Year format:** "years ago" and "million years ago" instead of BC/AD. `src/lib/year.ts` currently only knows
+  BC/AD.
+- **Base map:** exchangeable per period instead of a fixed Natural Earth coastline.
+
+## Licenses
+
+Important because Erascope should earn money at some point:
+
+- **Cliopatria** (CC BY 4.0): commercial use allowed with attribution.
+- **Natural Earth:** public domain.
+- **Wikidata** (CC0): free to use, a good source for people and events.
+- **Wikipedia texts** (CC BY-SA): share-alike, anyone who adapts them has to release their version under the
+  same license. Better to use own texts for core content.
+- **Wikimedia images:** license varies per image, check each one.
+- **Paleogeography (GPlates, PALEOMAP):** still to be checked.
+
+## Open points: data
+
+- Cliopatria stores BC years as negative numbers. Whether `-1` means 1 BC there still has to be checked.
+- Empire names come from Cliopatria in English. That fits English as the default, but the eleven curated
+  civilizations have German names.
+- Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
+- Wikipedia extracts are fetched live on click.
+
+## Open questions
+
+- Business model: freemium, donations, education licenses or something else.
+- Which people and how many; by what criterion they are chosen.
+- How large the time window around the selected year is for events and people.
+- How many empires get curated texts.
+- How deep time connects to the rest: one continuous slider or separate modes.

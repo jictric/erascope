@@ -1,101 +1,100 @@
-# Erascope – Atlas der Reiche und Zeiten
+# Erascope – Atlas of Empires and Eras
 
-Eine Weltkarte im Stil eines alten Atlas, um Reiche zeitlich einzuordnen: Wann gab es das Römische Reich,
-wann die Maya, und wer existierte gleichzeitig?
+A world map in the style of an old atlas for placing empires in time: when did the Roman Empire exist, when the
+Maya, and who existed at the same time?
 
-## Starten
+## Getting started
 
 ```bash
 npm install
 npm run dev
 ```
 
-Ohne weitere Schritte zeigt die App elf grob gezeichnete Beispielreiche (ein Hinweis oben auf der Karte
-sagt das). Für die echten Grenzen siehe den nächsten Abschnitt.
+Without further steps the app shows eleven roughly drawn sample empires (a notice at the top of the map says
+so). For the real borders, see the next section.
 
-## Echte Grenzen laden (Cliopatria)
+## Loading real borders (Cliopatria)
 
 ```bash
 npm run data
 ```
 
-Das Skript `scripts/build-data.mjs`
+The script `scripts/build-data.mjs`
 
-1. lädt `cliopatria.geojson.zip` von GitHub nach `data/raw/` (ca. 50 MB),
-2. entpackt es,
-3. vereinfacht die Geometrie mit mapshaper und schreibt `public/data/polities.json` (TopoJSON),
-4. gibt eine Übersicht aus: Anzahl der Einträge, Jahresbereich und welche Cliopatria-Namen den kuratierten
-   Zivilisationen zugeordnet wurden. Alle Namen mit Zeitspanne landen in `data/names.txt`.
+1. downloads `cliopatria.geojson.zip` from GitHub into `data/raw/` (about 50 MB),
+2. unpacks it,
+3. simplifies the geometry with mapshaper and writes `public/data/polities.json` (TopoJSON),
+4. prints a summary: number of entries, year range and which Cliopatria names were matched to the curated
+   civilizations. All names with their time spans go to `data/names.txt`.
 
-Das dauert einige Minuten und braucht viel Arbeitsspeicher. Wenn der Download scheitert, die Datei von Hand
-laden ([GitHub](https://github.com/Seshat-Global-History-Databank/cliopatria) oder
-[Zenodo](https://zenodo.org/records/13363121)) und als `data/raw/cliopatria.geojson.zip` ablegen.
+This takes a few minutes and needs a lot of memory. If the download fails, fetch the file by hand
+([GitHub](https://github.com/Seshat-Global-History-Databank/cliopatria) or
+[Zenodo](https://zenodo.org/records/13363121)) and save it as `data/raw/cliopatria.geojson.zip`.
 
-Detailgrad einstellen (PowerShell):
+Setting the level of detail (PowerShell):
 
 ```powershell
-$env:SIMPLIFY="8%"; npm run data   # mehr Details, größere Datei
-$env:SIMPLIFY="2%"; npm run data   # kleiner, gröber
+$env:SIMPLIFY="8%"; npm run data   # more detail, larger file
+$env:SIMPLIFY="2%"; npm run data   # smaller, coarser
 ```
 
-`public/data/polities.json` gehört ins Repo, damit Cloudflare Pages sie ausliefert. Pages erlaubt höchstens
-25 MiB pro Datei; das Skript warnt, wenn es knapp wird.
+`public/data/polities.json` is committed so that Cloudflare Pages can serve it. Pages allows at most 25 MiB
+per file; the script warns when it gets close.
 
-## Bedienung
+## Usage
 
-- **Jahr wählen:** Regler, Feld „Gehe zu“ (z. B. `44 v. Chr.`, `-753`, `1066`), auf Achse oder Lineal der
-  Zeittafel klicken und ziehen, Pfeiltasten (mit Umschalt in Zehnerschritten) oder Abspielen.
-- **Reich anklicken:** Das Panel zeigt Zeitraum, Fläche im gewählten Jahr, einen Kurztext aus Wikipedia und
-  mit welchen Zivilisationen es gleichzeitig existierte.
-- **Zivilisation in der Zeittafel wählen:** hebt alle zugehörigen Gebiete auf der Karte hervor; „Zur
-  Blütezeit springen“ setzt das Jahr.
-- **Zoomen:** Mausrad, Ziehen oder die Knöpfe oben rechts.
-- **Teilen:** Jahr und Auswahl stehen in der Adresse (`?jahr=117&zivi=rom`).
+The interface is still in German; English is planned (see [ROADMAP.md](ROADMAP.md)).
 
-## Aufbau
+- **Pick a year:** the slider, the "Gehe zu" (go to) field (e.g. `44 v. Chr.`, `-753`, `1066`), clicking and
+  dragging on the axis or ruler of the timeline, the arrow keys (with Shift in steps of ten) or play.
+- **Click an empire:** the panel shows its time span, its area in the selected year, a short Wikipedia
+  extract and which civilizations existed at the same time.
+- **Pick a civilization in the timeline:** highlights all of its territories on the map; "Zur Blütezeit
+  springen" (jump to its peak) sets the year.
+- **Zoom:** mouse wheel, dragging or the buttons at the top right.
+- **Share:** year and selection are kept in the address (`?jahr=117&zivi=rom`).
+
+## Structure
 
 ```
 scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json
-public/data/                fertige Daten (Beispieldaten liegen bei)
-src/data/civilizations.json kuratierte Zivilisationen: Name, Zeitraum, Farbe, Text, Zuordnung
-src/lib/year.ts             Jahreslogik (kein Jahr 0), Formatierung, Eingaben lesen
-src/lib/topo.ts             kleiner TopoJSON-Decoder
-src/lib/data.ts             Laden, Zuordnung zu Zivilisationen, Farben
-src/lib/wiki.ts             Kurztexte aus Wikipedia (deutsch bevorzugt)
-src/lib/url.ts              Jahr und Auswahl in der Adresse
-src/map/                    Canvas-Karte (d3-geo, Natural Earth, Schraffur, Beschriftung)
-src/timeline/Zeittafel.tsx  Zeittafel mit Lineal und Jahresmarke
-src/panel/InfoPanel.tsx     Info-Panel rechts
+public/data/                built data (sample data included)
+src/data/civilizations.json curated civilizations: name, time span, color, text, matching
+src/lib/year.ts             year logic (no year 0), formatting, parsing input
+src/lib/topo.ts             small TopoJSON decoder
+src/lib/data.ts             loading, matching to civilizations, colors
+src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
+src/lib/url.ts              year and selection in the address
+src/map/                    canvas map (d3-geo, Natural Earth, hatching, labels)
+src/timeline/Zeittafel.tsx  timeline with ruler and year marker
+src/panel/InfoPanel.tsx     info panel on the right
 ```
 
-## Zivilisationen pflegen
+## Maintaining civilizations
 
-In Cliopatria sind die Maya kein einzelnes Reich, sondern viele Stadtstaaten, und Rom besteht aus mehreren
-Einträgen. `src/data/civilizations.json` bündelt solche Einträge: `match` enthält reguläre Ausdrücke für die
-Cliopatria-Namen, `exclude` schließt Treffer aus (z. B. „Holy Roman Empire“ bei Rom). Gezählt wird nur, was
-sich zeitlich mit `from`/`to` überschneidet. Nach `npm run data` zeigt die Übersicht, was zugeordnet wurde;
-mit `data/names.txt` lassen sich die Muster nachschärfen.
+In Cliopatria the Maya are not a single empire but many city states, and Rome consists of several entries.
+`src/data/civilizations.json` groups such entries: `match` holds regular expressions for the Cliopatria names,
+`exclude` removes matches (e.g. "Holy Roman Empire" for Rome). Only entries that overlap in time with
+`from`/`to` count. After `npm run data` the summary shows what was matched; use `data/names.txt` to refine the
+patterns.
 
-## Tests und Build
+## Tests and build
 
 ```bash
-npm test         # Jahreslogik und TopoJSON-Decoder
-npm run build    # Typprüfung und Produktionsbuild nach dist/
+npm test         # year logic and TopoJSON decoder
+npm run build    # type check and production build into dist/
 ```
 
-Cloudflare Pages: Build-Befehl `npm run build`, Ausgabeordner `dist`.
+Cloudflare Pages: build command `npm run build`, output directory `dist`.
 
-## Offene Punkte im MVP
+## Open points
 
-- Cliopatria speichert Jahre v. Chr. als negative Zahlen. Ob `-1` dort 1 v. Chr. bedeutet, ist noch zu prüfen.
-- Reichsnamen kommen englisch aus Cliopatria; nur die kuratierten Zivilisationen haben deutsche Namen.
-- Einträge vom Typ `RELATION` werden vorerst nur gestrichelt umrandet, ihre Bedeutung ist noch zu klären.
-- Wikipedia-Kurztexte werden beim Anklicken live geladen.
+See [ROADMAP.md](ROADMAP.md), together with the next steps and the vision.
 
-## Quellen und Lizenzen
+## Sources and licenses
 
-- Grenzen: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), Seshat Global History
-  Databank, CC BY 4.0 – die Quellenangabe steht in der App unten.
-- Küsten: Natural Earth (gemeinfrei) über das Paket `world-atlas`.
-- Schriften: IM Fell English und IM Fell English SC (SIL Open Font License) über Fontsource, selbst gehostet.
-- Kurztexte: Wikipedia, CC BY-SA.
+- Borders: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), Seshat Global History
+  Databank, CC BY 4.0 – the attribution is shown at the bottom of the app.
+- Coastlines: Natural Earth (public domain) via the `world-atlas` package.
+- Fonts: IM Fell English and IM Fell English SC (SIL Open Font License) via Fontsource, self-hosted.
+- Short texts: Wikipedia, CC BY-SA.
