@@ -1,12 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
+import { activityCurve, posToYear, yearToPos } from './lib/eras';
 import { readUrl, writeUrl, type Selection } from './lib/url';
-import { formatSpan, formatYear, MAX_YEAR, normalizeYear, stepYear } from './lib/year';
-import { AtlasMap } from './map/AtlasMap';
+import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
+import { AtlasMap, type CameraRequest, type Insets } from './map/AtlasMap';
+import type { Rect } from './map/draw';
 import { InfoPanel } from './panel/InfoPanel';
-import { Zeittafel } from './timeline/Zeittafel';
+import { TimeSlider } from './timeline/TimeSlider';
 
-const START_YEAR = 117;
+/** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
+const START_YEAR = MAX_YEAR;
+
+/** Freie Kartenfläche zwischen Jahresanzeige oben und Zeitregler unten. */
+const INSETS: Insets = { top: 104, right: 20, bottom: 176, left: 20 };
+/** Breite des Panels samt Abstand. */
+const PANEL_INSET = 400;
+
+const HINT_KEY = 'erascope:hint-seen';
+
+/** Abspielen: Reglerbreiten pro Sekunde, die ganze Geschichte dauert gut eine Minute. */
+const PLAY_SPEED = 0.016;
+/** Bei „Bewegung reduzieren“: Schrittweite (Reglerbreite) und Takt in Sekunden. */
+const REDUCED_STEP = 0.02;
+const REDUCED_STEP_S = 0.7;
+
+function useViewport() {
+  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
+  useEffect(() => {
+    const on = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return vp;
+}
 
 export default function App() {
   const initial = useMemo(() => readUrl(START_YEAR), []);
@@ -15,8 +42,30 @@ export default function App() {
   const [year, setYearRaw] = useState(initial.year);
   const [selection, setSelection] = useState<Selection>(initial.selection);
   const [playing, setPlaying] = useState(false);
+  const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
+  const [hint, setHint] = useState(() => {
+    try {
+      return !localStorage.getItem(HINT_KEY) && !initial.selection;
+    } catch {
+      return false;
+    }
+  });
+  const vp = useViewport();
+
+  const closeHint = useCallback(() => {
+    setHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      // Ohne Speicher erscheint der Hinweis beim nächsten Mal eben wieder
+    }
+  }, []);
 
   const setYear = useCallback((y: number) => setYearRaw(normalizeYear(y)), []);
+  const fly = useCallback(
+    (target: CameraRequest['target'], fit?: boolean) => setCamera((c) => ({ seq: c.seq + 1, target, fit })),
+    [],
+  );
 
   useEffect(() => {
     loadAtlas()
@@ -29,43 +78,73 @@ export default function App() {
     return () => clearTimeout(t);
   }, [year, selection]);
 
-  // Abspielen: 4 Jahre pro Bild, bei „Bewegung reduzieren“ in großen Sprüngen
+  // Wer das Jahr bewegt oder etwas auswählt, braucht den Hinweis nicht mehr
+  useEffect(() => {
+    if (hint && (year !== initial.year || selection)) closeHint();
+  }, [year, selection, hint, initial.year, closeHint]);
+
+  // Abspielen: gleichmäßig über den Regler, nicht gleichmäßig in Jahren, sonst rast es durch die Neuzeit.
+  // Im Takt der Bilder statt mit einem Timer, den der Browser nach Eingaben gern zurückstellt.
+  const yearRef = useRef(year);
+  yearRef.current = year;
   useEffect(() => {
     if (!playing) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const id = window.setInterval(
-      () =>
-        setYearRaw((y) => {
-          if (y >= MAX_YEAR) {
-            setPlaying(false);
-            return y;
-          }
-          return stepYear(y, reduce ? 50 : 4);
-        }),
-      reduce ? 700 : 60,
-    );
-    return () => window.clearInterval(id);
+    let pos = yearToPos(yearRef.current);
+    let last = yearRef.current;
+    let prev = performance.now();
+    let wait = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      const y = yearRef.current;
+      if (y >= MAX_YEAR) {
+        setPlaying(false);
+        return;
+      }
+      if (y !== last) pos = yearToPos(y); // jemand hat zwischendurch gezogen
+      const dt = Math.min(0.1, (now - prev) / 1000);
+      prev = now;
+      if (!reduce) pos += PLAY_SPEED * dt;
+      else if ((wait += dt) >= REDUCED_STEP_S) {
+        // Bei „Bewegung reduzieren“ in ruhigen, großen Schritten
+        wait = 0;
+        pos += REDUCED_STEP;
+      }
+      const next = posToYear(pos);
+      if (next > y) {
+        last = next;
+        setYearRaw(next);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [playing]);
 
-  // Pfeiltasten verschieben das Jahr (mit Umschalt in Zehnerschritten)
+  // Pfeiltasten verschieben das Jahr (mit Umschalt in Zehnerschritten), auch ohne Fokus auf dem Regler
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (el.closest('input, textarea, select, [role="button"], button')) return;
+      if (el.closest('input, textarea, select, button, a, [role="slider"]')) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         const d = (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1);
         setYearRaw((y) => stepYear(y, d));
       }
+      if (e.key === 'Escape') setSelection(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const active = useMemo(() => (atlas ? activeRows(atlas.rows, year) : []), [atlas, year]);
+  const activity = useMemo(() => (atlas ? activityCurve(atlas.changeYears) : []), [atlas]);
 
   const civName = useMemo(() => new Map(atlas?.civs.map((c) => [c.id, c.name]) ?? []), [atlas]);
-  const labelFor = useCallback((r: PolityRow) => (r.civ ? (civName.get(r.civ) ?? r.name) : r.name), [civName]);
+  const labelFor = useCallback(
+    (r: PolityRow) => (r.civ ? (civName.get(r.civ) ?? r.name) : (atlas?.polities.get(r.name)?.label ?? r.name)),
+    [civName, atlas],
+  );
   const spanFor = useCallback(
     (name: string) => {
       const p = atlas?.polities.get(name);
@@ -73,92 +152,121 @@ export default function App() {
     },
     [atlas],
   );
+  const changes = useCallback(
+    (y0: number, y1: number) => (atlas ? changesBetween(atlas.changes, y0, y1) : []),
+    [atlas],
+  );
+
+  const panelOpen = Boolean(
+    atlas &&
+      ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
+        (selection?.kind === 'polity' && atlas.polities.has(selection.name))),
+  );
+
+  // Unter diesen Flächen liegen Bedienelemente, dort keine Beschriftung
+  const obstacles = useMemo<Rect[]>(() => {
+    const { w, h } = vp;
+    const list: Rect[] = [
+      [0, 0, 340, INSETS.top],
+      [0, h - INSETS.bottom, w, h],
+      [w - (panelOpen ? PANEL_INSET : 0) - 84, h - INSETS.bottom - 160, w, h],
+    ];
+    if (panelOpen) list.push([w - PANEL_INSET, 0, w, h]);
+    if (hint) list.push([w - 480, h - INSETS.bottom - 110, w - 200, h - INSETS.bottom]);
+    return list;
+  }, [vp, panelOpen, hint]);
 
   const areaCount = active.filter((r) => !r.relation).length;
+  const { num, era } = splitYear(year);
 
   return (
     <div className="app">
-      <header className="app-head">
-        <div className="brand">
-          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <line x1="12" y1="1" x2="12" y2="23" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
-          </svg>
-          <div>
-            <h1>Erascope</h1>
-            <p>Atlas der Reiche und Zeiten</p>
-          </div>
-        </div>
-        <div className="year-display" aria-live="polite">
-          <span className="year-anno">Anno</span>
-          <span className="year-num">{formatYear(year)}</span>
-          {atlas && (
-            <span className="year-count">
-              {areaCount} {areaCount === 1 ? 'Reich' : 'Reiche'} auf der Karte
-            </span>
-          )}
-        </div>
+      {atlas ? (
+        <AtlasMap
+          land={atlas.land}
+          rows={active}
+          year={year}
+          changesBetween={changes}
+          selectedName={selection?.kind === 'polity' ? selection.name : undefined}
+          selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+          labelFor={labelFor}
+          spanFor={spanFor}
+          onPick={(name) => {
+            setSelection(name ? { kind: 'polity', name } : null);
+            if (name) fly('selection', false);
+          }}
+          ariaLabel={`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`}
+          insets={INSETS}
+          panelInset={PANEL_INSET}
+          obstacles={obstacles}
+          camera={camera}
+          onInteract={hint ? closeHint : undefined}
+        />
+      ) : (
+        <p className="map-status">{error ? `Fehler: ${error}` : 'Lade Atlas …'}</p>
+      )}
+
+      <header className="year-card" aria-live="polite">
+        <h1 className="brand">Erascope</h1>
+        <p className="year-line">
+          <span className="year-num">{num}</span>
+          <span className="year-era">{era}</span>
+        </p>
+        {atlas && (
+          <p className="year-count">
+            {areaCount} {areaCount === 1 ? 'Staat' : 'Staaten'} auf der Karte
+          </p>
+        )}
       </header>
 
-      <main className="app-main">
-        <section className="map-frame" aria-label="Karte">
-          {atlas ? (
-            <>
-              {atlas.sample && (
-                <p className="banner">
-                  Beispieldaten: nur elf grob gezeichnete Reiche. Führe <code>npm run data</code> aus, um die echten
-                  Grenzen aus Cliopatria zu laden.
-                </p>
-              )}
-              <AtlasMap
-                land={atlas.land}
-                rows={active}
-                selectedName={selection?.kind === 'polity' ? selection.name : undefined}
-                selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
-                labelFor={labelFor}
-                spanFor={spanFor}
-                onPick={(name) => setSelection(name ? { kind: 'polity', name } : null)}
-                ariaLabel={`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Reichen`}
-              />
-            </>
-          ) : (
-            <p className="map-status">{error ? `Fehler: ${error}` : 'Lade Atlas …'}</p>
-          )}
-        </section>
-        {atlas && (
-          <InfoPanel
-            atlas={atlas}
-            year={year}
-            active={active}
-            selection={selection}
-            onSelect={setSelection}
-            onYear={setYear}
-            labelFor={labelFor}
-          />
-        )}
-      </main>
+      {atlas?.sample && (
+        <p className="banner card">
+          Beispieldaten: nur elf grob gezeichnete Reiche. Führe <code>npm run data</code> aus, um die echten Grenzen aus
+          Cliopatria zu laden.
+        </p>
+      )}
 
-      {atlas && (
-        <Zeittafel
-          civs={atlas.civs}
+      {atlas && panelOpen && (
+        <InfoPanel
+          atlas={atlas}
           year={year}
-          onYear={setYear}
-          selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
-          onSelectCiv={(id) => setSelection({ kind: 'civ', id })}
-          playing={playing}
-          onTogglePlay={() => {
-            if (!playing && year >= MAX_YEAR) setYear(-3000);
-            setPlaying((p) => !p);
+          selection={selection}
+          onSelect={(s) => {
+            setSelection(s);
+            if (s) fly('selection', true);
           }}
+          onYear={setYear}
         />
       )}
 
-      <footer className="app-foot">
-        Grenzen: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, Seshat Global
-        History Databank (CC BY 4.0) · Küsten: Natural Earth über world-atlas · Texte: Wikipedia (CC BY-SA). Historische
-        Grenzen sind Näherungen.
-      </footer>
+      {atlas && hint && !panelOpen && (
+        <div className="hint" role="note">
+          <p className="hint-title">Du startest in der Gegenwart</p>
+          <p className="hint-text">Zieh das Jahr zurück oder klick einen Staat an, um seine Geschichte zu sehen.</p>
+          <button type="button" className="hint-close" aria-label="Hinweis schließen" onClick={closeHint}>
+            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {atlas && (
+        <TimeSlider
+          year={year}
+          onYear={setYear}
+          onJump={(y) => {
+            setYear(y);
+            fly('world');
+          }}
+          playing={playing}
+          onTogglePlay={() => {
+            if (!playing && year >= MAX_YEAR) setYear(-3400);
+            setPlaying((p) => !p);
+          }}
+          activity={activity}
+        />
+      )}
     </div>
   );
 }

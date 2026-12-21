@@ -98,18 +98,29 @@ how they browse. It goes public only once phase 4 is done.
 
 ### Phase 1: Display (now)
 
+Status on 21 December 2026: built for desktop as designed (Clear look, full-screen map, era slider, framing,
+motion). The phone view follows later.
+
+Still open from phase 1:
+
+- Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas).
+- The civilization timeline (one bar per curated civilization) is gone with the new slider. Civilizations are
+  reachable through the panel for now; phase 2 brings them back as contemporaries next to an empire's life
+  story.
+- Pulses can get dense: between 1240 and 1252 about 50 rings appear. Watch whether this reads as noise and
+  thin them out if needed, for example only for changes above a size or only for states on screen.
+- Search field and layer switch (empires, people, events) from the mockups are not built yet; they arrive with
+  phase 2 and phase 4.
+
 #### Full-screen map, controls as overlays
 
-The world map fills the whole screen. Year display, timeline and info panel float on top as overlays instead of
-taking space away from the map.
+Done. The world map fills the whole screen. Year, time slider, zoom buttons and the details panel float on top
+as white cards.
 
-To decide:
-
-- Which overlays are always visible and which can be collapsed.
-- Legibility over the map: translucent background, shadow, paper look matching the atlas style.
-- The map continues under the overlays. When it jumps to an empire, it has to account for the covered edges so
-  the empire does not end up under a panel.
-- Phone: info panel as a bottom sheet, more compact timeline.
+- Always visible: year with the number of states, time slider, zoom buttons. The details panel only appears
+  with a selection; on the first visit a hint points to the slider and disappears after the first interaction.
+- The map continues under the overlays. Framing and camera glides account for the covered edges, including the
+  panel, so a state never ends up under a card. Labels avoid the cards as well.
 
 #### Time slider in era sections
 
@@ -132,31 +143,37 @@ does not vanish. Linear within each section. Rejected alternatives: logarithmic 
 the 20th century to a quarter of the width), pure data density (Egypt and Sumer on 1 % of the width), a linear
 slider with a magnifier (more to operate).
 
-What has to change along with it:
+Done, with the widths from the table (`src/lib/eras.ts`):
 
-- Timeline bars, axis labels and ruler use the same scale as the slider.
-- Play moves evenly along the slider instead of evenly in years, otherwise it races through modern times.
-- Arrow keys: step size possibly depending on the section.
-- Section names: terms like "Antiquity" or "Middle Ages" are European concepts. A world map may need neutral
-  names or simply centuries.
-- Build the scale so that sections can be added on the left later (see [Deep time](#later-deep-time)).
+- Above the sections an activity curve shows how many borders change per piece of slider width.
+- Play moves evenly along the slider instead of evenly in years (the whole history takes about a minute).
+- Arrow keys step one year, with Shift ten, Page Up/Down a hundred, in every section.
+- Sections are named by years ("1000–1500", "1900–heute") instead of European epoch names.
+- The scale is a list of sections, so more can be added on the left later (see [Deep time](#later-deep-time)).
 
 #### Level of detail by zoom
 
-Which empires appear prominently at which zoom level, for example by area (Cliopatria provides `Area`) or by
-belonging to a curated civilization. Small empires in the world view appear faded or without labels.
+Done in a first version: a state gets a label once it covers enough of the screen, the largest states of the
+year in capitals. States below about 6 px become dots; zooming in turns them into areas with labels.
 
 #### Clear look and map rules
 
-- Replace the atlas style with the Clear look; colors and fonts as style tokens in one place.
-- Visual weight balancing and dots for tiny states (see [Design](#design)).
-- New framing: poles cropped, seam in the Bering Strait, fit to the active world.
-- Motion: crossfading borders, camera glide, pulses for real border changes.
+Done:
+
+- Clear look; map colors and fonts as style tokens in `src/theme.ts`, interface colors in `styles.css`.
+- Visual weight balancing by area (from 1 million km² pale with a colored outline, below 150,000 km² a
+  stronger tone) and dots for tiny states.
+- Each state keeps its color across all years; neighbors at the same time get different tones.
+- Short display names for modern states ("China" instead of "People's Republic of China").
+- Framing: poles cropped, seam in the Bering Strait, fit to the active world on start, on "Gehe zu Jahr" and on
+  request, never while scrubbing.
+- Motion: crossfading borders (220 ms), camera glide (600–900 ms), pulses for real border changes; with Reduce
+  Motion everything switches without movement.
 
 #### Other
 
-- Start view in the present instead of the year 117.
-- Phone: good, but reduced (see above).
+- Done: start view in the present instead of the year 117.
+- Open: phone view (see above).
 
 ### Phase 2: Empire in detail
 
@@ -234,10 +251,14 @@ Important because Erascope should earn money at some point:
 - Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
 - Wikipedia extracts are fetched live on click.
 - Cliopatria stores borders as snapshots, often per decade. A new snapshot does not always mean a real border
-  change: 41 % of all follow-up snapshots change the area by 1 % or less. Pulses need to tell the two apart,
-  for example by comparing area or geometry with the previous snapshot of the same state.
-- Modern states carry formal names ("People's Republic of China", "Commonwealth of Australia"). The map needs
-  short display names.
+  change: 41 % of all follow-up snapshots change the area by 1 % or less. Pulses now only appear when the area
+  changes by more than 1 % or a state appears or disappears (`src/lib/changes.ts`). A border that moves while
+  the area stays the same is missed; comparing geometry would catch it.
+- Modern states carry formal names ("People's Republic of China", "Commonwealth of Australia"). Short display
+  names are in `src/lib/names.ts`. Names that stood for different territories keep their full name, for example
+  "Republic of China" (mainland until 1949, then Taiwan).
+- Russia is in the data twice in 2024, once as "Russian Federation" and once as "(Russian Federation)". What the
+  parentheses mean in Cliopatria is still open; the map shows the name only once.
 
 ## Open questions
 

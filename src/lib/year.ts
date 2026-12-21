@@ -69,3 +69,15 @@ export function overlap(
 export function formatNumber(n: number): string {
   return Math.round(n).toLocaleString('de-DE');
 }
+
+/** Fläche gerundet, wie man sie liest: „1.400 km²“, „55.000 km²“, „24,0 Mio. km²“. */
+export function formatArea(km2: number): string {
+  if (km2 >= 1_000_000) return `${(km2 / 1_000_000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. km²`;
+  const step = km2 >= 10_000 ? 1000 : 100;
+  return `${formatNumber(Math.max(step, Math.round(km2 / step) * step))} km²`;
+}
+
+/** Jahreszahl ohne Zusatz für die große Anzeige, der Zusatz kommt getrennt. */
+export function splitYear(year: number): { num: string; era: string } {
+  return year < 0 ? { num: String(-year), era: 'v. Chr.' } : { num: String(year), era: 'n. Chr.' };
+}

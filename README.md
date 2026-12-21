@@ -1,7 +1,7 @@
 # Erascope – Atlas of Empires and Eras
 
-A world map in the style of an old atlas for placing empires in time: when did the Roman Empire exist, when the
-Maya, and who existed at the same time?
+A full-screen world map for placing empires in time: when did the Roman Empire exist, when the Maya, and who
+existed at the same time? Year, time slider and details float as cards over the map.
 
 ## Getting started
 
@@ -45,13 +45,21 @@ per file; the script warns when it gets close.
 
 The interface is still in German; English is planned (see [ROADMAP.md](ROADMAP.md)).
 
-- **Pick a year:** the slider, the "Gehe zu" (go to) field (e.g. `44 v. Chr.`, `-753`, `1066`), clicking and
-  dragging on the axis or ruler of the timeline, the arrow keys (with Shift in steps of ten) or play.
-- **Click an empire:** the panel shows its time span, its area in the selected year, a short Wikipedia
-  extract and which civilizations existed at the same time.
-- **Pick a civilization in the timeline:** highlights all of its territories on the map; "Zur Blütezeit
-  springen" (jump to its peak) sets the year.
-- **Zoom:** mouse wheel, dragging or the buttons at the top right.
+Erascope opens in the present (2024) and frames the states of that year.
+
+- **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
+  Up/Down for a hundred) or play. The slider is split into eras that get more room where more happens; the
+  curve above it shows how many borders change. Typing a year into "Gehe zu Jahr" (e.g. `44 v. Chr.`, `-753`,
+  `1066`) jumps there and frames the states of that year.
+- **Hover a state:** a card shows its name, time span and area. States too small for the current zoom appear
+  as dots and can still be hovered and clicked.
+- **Click a state:** the panel on the right shows its time span, its area in the selected year, a short
+  Wikipedia extract and which civilizations existed at the same time. Picking a civilization there flies the
+  map to it; "Zur Blütezeit springen" (jump to its peak) sets the year.
+- **Watch the changes:** borders crossfade while you scrub or play; rings pulse where a border really changed.
+  With "reduce motion" switched on in the system, borders switch, the camera jumps and the rings stand still.
+- **Zoom:** mouse wheel, dragging or the buttons at the bottom right; the lowest button frames the states of
+  the year again.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=rom`).
 
 ## Structure
@@ -59,15 +67,20 @@ The interface is still in German; English is planned (see [ROADMAP.md](ROADMAP.m
 ```
 scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json
 public/data/                built data (sample data included)
-src/data/civilizations.json curated civilizations: name, time span, color, text, matching
+src/data/civilizations.json curated civilizations: name, time span, text, matching
+src/theme.ts                map style "Clear": colors, fonts, size classes (UI colors in styles.css)
 src/lib/year.ts             year logic (no year 0), formatting, parsing input
+src/lib/eras.ts             time slider in era sections, activity curve
+src/lib/changes.ts          real border changes vs. mere new snapshots (for the pulses)
+src/lib/tones.ts            colors that stay the same per state and differ between neighbors
+src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
 src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
-src/map/                    canvas map (d3-geo, Natural Earth, hatching, labels)
-src/timeline/Zeittafel.tsx  timeline with ruler and year marker
-src/panel/InfoPanel.tsx     info panel on the right
+src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses)
+src/timeline/TimeSlider.tsx time slider with era sections
+src/panel/InfoPanel.tsx     details panel on the right
 ```
 
 ## Maintaining civilizations
@@ -81,7 +94,7 @@ patterns.
 ## Tests and build
 
 ```bash
-npm test         # year logic and TopoJSON decoder
+npm test         # year logic, era scale, border changes, colors, names, TopoJSON decoder
 npm run build    # type check and production build into dist/
 ```
 
@@ -94,7 +107,7 @@ See [ROADMAP.md](ROADMAP.md), together with the next steps and the vision.
 ## Sources and licenses
 
 - Borders: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), Seshat Global History
-  Databank, CC BY 4.0 – the attribution is shown at the bottom of the app.
+  Databank, CC BY 4.0 – the attribution is shown in the time slider.
 - Coastlines: Natural Earth (public domain) via the `world-atlas` package.
-- Fonts: IM Fell English and IM Fell English SC (SIL Open Font License) via Fontsource, self-hosted.
+- Font: Inter (SIL Open Font License) via Fontsource, self-hosted.
 - Short texts: Wikipedia, CC BY-SA.

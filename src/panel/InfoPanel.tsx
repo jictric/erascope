@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import type { Atlas, Civ, Polity, PolityRow } from '../lib/data';
+import type { Atlas, Civ, Polity } from '../lib/data';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
-import { formatNumber, formatSpan, formatYear, overlap, yearsBetween } from '../lib/year';
+import { formatArea, formatNumber, formatSpan, formatYear, overlap, yearsBetween } from '../lib/year';
+import { swatchFor } from '../theme';
 
 interface Props {
   atlas: Atlas;
   year: number;
-  active: PolityRow[];
   selection: Selection;
+  /** Auswahl aus dem Panel heraus: die Karte fliegt hin. */
   onSelect: (s: Selection) => void;
   onYear: (y: number) => void;
-  labelFor: (row: PolityRow) => string;
 }
 
 function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: boolean } {
@@ -65,13 +65,13 @@ function Concurrent({
     .sort((a, b) => b.n - a.n);
   if (!list.length) return null;
   return (
-    <div>
+    <div className="panel-section">
       <h3 className="panel-h3">Gleichzeitig mit</h3>
       <ul className="panel-list">
         {list.map(({ c, o, n }) => (
           <li key={c.id}>
             <button type="button" onClick={() => onSelect({ kind: 'civ', id: c.id })}>
-              <span className="swatch" style={{ background: c.color }} />
+              <span className="swatch" style={{ background: swatchFor(c.tone) }} />
               <span className="grow">
                 {c.name}
                 <small>{formatSpan(o[0], o[1])}</small>
@@ -85,46 +85,49 @@ function Concurrent({
   );
 }
 
-function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Props, 'selection' | 'active' | 'labelFor'>) {
+function Facts({ items }: { items: [string, string][] }) {
+  return (
+    <dl className="panel-facts">
+      {items.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Props, 'selection'>) {
   const active = civ.from <= year && year <= civ.to;
   return (
     <>
       <header className="panel-head">
         <span className="panel-eyebrow">Zivilisation</span>
         <h2>
-          <span className="swatch lg" style={{ background: civ.color }} />
+          <span className="swatch lg" style={{ background: swatchFor(civ.tone) }} />
           {civ.name}
         </h2>
-        <p className="panel-span">{formatSpan(civ.from, civ.to, civ.fromApprox)}</p>
+        <p className="panel-span">
+          {formatSpan(civ.from, civ.to, civ.fromApprox)} · {civ.fromApprox ? 'ca. ' : ''}
+          {formatNumber(yearsBetween(civ.from, civ.to))} Jahre
+        </p>
       </header>
       <p className="panel-text">{civ.text}</p>
-      <dl className="panel-facts">
-        <div>
-          <dt>Hauptort</dt>
-          <dd>{civ.capital}</dd>
-        </div>
-        <div>
-          <dt>Region</dt>
-          <dd>{civ.region}</dd>
-        </div>
-        <div>
-          <dt>Dauer</dt>
-          <dd>
-            {civ.fromApprox ? 'ca. ' : ''}
-            {formatNumber(yearsBetween(civ.from, civ.to))} Jahre
-          </dd>
-        </div>
-        <div>
-          <dt>Im Jahr {formatYear(year)}</dt>
-          <dd>
-            {active
+      <Facts
+        items={[
+          ['Hauptort', civ.capital],
+          ['Region', civ.region],
+          [
+            `Im Jahr ${formatYear(year)}`,
+            active
               ? `besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren`
               : year < civ.from
                 ? 'noch nicht entstanden'
-                : 'bereits vergangen'}
-          </dd>
-        </div>
-      </dl>
+                : 'bereits vergangen',
+          ],
+        ]}
+      />
       {civ.peak !== undefined && civ.peak !== year && (
         <button type="button" className="panel-action" onClick={() => onYear(civ.peak!)}>
           Zur Blütezeit springen ({formatYear(civ.peak)})
@@ -136,43 +139,37 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   );
 }
 
-function PolityView({
-  polity,
-  atlas,
-  year,
-  onSelect,
-}: { polity: Polity } & Omit<Props, 'selection' | 'active' | 'labelFor' | 'onYear'>) {
+function PolityView({ polity, atlas, year, onSelect }: { polity: Polity } & Omit<Props, 'selection' | 'onYear'>) {
   const civ = atlas.civs.find((c) => c.id === polity.civ);
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
+  const exists = polity.from <= year && year <= polity.to;
   return (
     <>
       <header className="panel-head">
-        <span className="panel-eyebrow">Reich laut Cliopatria</span>
-        <h2>{polity.name}</h2>
-        <p className="panel-span">{formatSpan(polity.from, polity.to)}</p>
+        <span className="panel-eyebrow">Staat</span>
+        <h2>
+          <span className="swatch lg" style={{ background: swatchFor(polity.tone) }} />
+          {polity.label}
+        </h2>
+        <p className="panel-span">
+          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} Jahre
+        </p>
+        {polity.label !== polity.name.replace(/^\((.*)\)$/, '$1') && <p className="panel-formal">{polity.name}</p>}
       </header>
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
-          <span className="swatch" style={{ background: civ.color }} />
+          <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
           Gehört zu: {civ.name}
         </button>
       )}
-      <dl className="panel-facts">
-        <div>
-          <dt>Dauer</dt>
-          <dd>{formatNumber(yearsBetween(polity.from, polity.to))} Jahre</dd>
-        </div>
-        <div>
-          <dt>Im Jahr {formatYear(year)}</dt>
-          <dd>
-            {now?.area
-              ? `ca. ${formatNumber(now.area)} km²`
-              : polity.from <= year && year <= polity.to
-                ? 'besteht'
-                : 'nicht auf der Karte'}
-          </dd>
-        </div>
-      </dl>
+      <Facts
+        items={[
+          [
+            `Fläche ${formatYear(year)}`,
+            now ? `ca. ${formatArea(now.area)}` : exists ? 'besteht' : 'nicht auf der Karte',
+          ],
+        ]}
+      />
       <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
       <Concurrent span={[polity.from, polity.to]} exclude={polity.civ} civs={atlas.civs} onSelect={onSelect} />
     </>
@@ -180,50 +177,22 @@ function PolityView({
 }
 
 export function InfoPanel(props: Props) {
-  const { atlas, year, active, selection, onSelect, labelFor } = props;
+  const { atlas, selection, onSelect } = props;
   const civ = selection?.kind === 'civ' ? atlas.civs.find((c) => c.id === selection.id) : undefined;
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
-
-  let body;
-  if (civ) body = <CivView civ={civ} {...props} />;
-  else if (polity) body = <PolityView polity={polity} {...props} />;
-  else {
-    const big = active.filter((r) => !r.relation).slice(0, 10);
-    body = (
-      <>
-        <header className="panel-head">
-          <span className="panel-eyebrow">Übersicht</span>
-          <h2>Im Jahr {formatYear(year)}</h2>
-          <p className="panel-span">
-            {active.length} {active.length === 1 ? 'Gebiet' : 'Gebiete'} auf der Karte
-          </p>
-        </header>
-        <p className="panel-text">
-          Klicke ein Reich auf der Karte an oder wähle eine Zivilisation in der Zeittafel. Die größten Reiche dieses Jahres:
-        </p>
-        <ul className="panel-list">
-          {big.map((r) => (
-            <li key={r.id}>
-              <button type="button" onClick={() => onSelect({ kind: 'polity', name: r.name })}>
-                <span className="swatch" style={{ background: r.color }} />
-                <span className="grow">{labelFor(r)}</span>
-                {r.area ? <span className="num">{formatNumber(r.area / 1000)} Tsd. km²</span> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }
+  if (!civ && !polity) return null;
+  const title = civ?.name ?? polity?.label ?? '';
 
   return (
-    <aside className="panel" aria-label="Details">
-      <div className="panel-inner">{body}</div>
-      {selection && (
-        <button type="button" className="panel-close" aria-label="Auswahl schließen" onClick={() => onSelect(null)}>
-          ×
-        </button>
-      )}
+    <aside className="panel card" aria-label={`Details: ${title}`}>
+      <button type="button" className="panel-close" aria-label="Auswahl schließen" onClick={() => onSelect(null)}>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </button>
+      <div className="panel-inner">
+        {civ ? <CivView civ={civ} {...props} /> : polity ? <PolityView polity={polity} {...props} /> : null}
+      </div>
     </aside>
   );
 }

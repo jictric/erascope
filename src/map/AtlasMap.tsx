@@ -1,36 +1,106 @@
+import { interpolateZoom, type ZoomView } from 'd3-interpolate';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
-import { createScene, createSeaPattern, drawAtlas, rowGeo, type Scene } from './draw';
+import { formatArea, formatYear } from '../lib/year';
+import { STRONG } from '../theme';
+import { createScene, drawMap, isDot, pulseLife, rowGeo, type Dot, type Pulse, type Rect, type Scene } from './draw';
+
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/** Bitte an die Kamera. `seq` zählt hoch, damit dieselbe Bitte zweimal hintereinander wirkt. */
+export interface CameraRequest {
+  seq: number;
+  /** world: die Staaten des Jahres einpassen. selection: zur Auswahl fliegen. */
+  target: 'world' | 'selection';
+  /** Bei selection: einpassen (aus Listen) statt nur sichtbar machen (Klick auf der Karte). */
+  fit?: boolean;
+}
 
 interface Props {
   land: Feature[];
   rows: PolityRow[];
+  year: number;
+  changesBetween: (y0: number, y1: number) => PolityRow[];
   selectedName?: string;
   selectedCiv?: string;
   labelFor: (row: PolityRow) => string;
   spanFor: (name: string) => string;
   onPick: (name: string | null) => void;
   ariaLabel: string;
+  /** Freie Fläche zwischen den Bedienelementen, ohne Panel. */
+  insets: Insets;
+  /** Zusätzlicher Rand rechts, solange das Panel offen ist. */
+  panelInset: number;
+  /** Bereiche unter Bedienelementen, in denen keine Beschriftung stehen soll. */
+  obstacles: Rect[];
+  camera: CameraRequest;
+  /** Jemand zieht, zoomt oder klickt auf der Karte. */
+  onInteract?: () => void;
 }
 
 interface Hover {
   row: PolityRow;
+  dot: boolean;
   x: number;
   y: number;
+}
+
+const FADE_MS = 220;
+const MAX_PULSES = 60;
+const MAX_ZOOM = 32;
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** Zoom, der ein Rechteck (Kartenpixel) in einen Bildschirmbereich einpasst. */
+function fitTransform(box: Rect, free: Rect, kMin: number, kMax: number): ZoomTransform {
+  const bw = Math.max(1, box[2] - box[0]);
+  const bh = Math.max(1, box[3] - box[1]);
+  const k = Math.min(kMax, Math.max(kMin, Math.min((free[2] - free[0]) / bw, (free[3] - free[1]) / bh)));
+  return centerTransform(box, free, k);
+}
+
+function centerTransform(box: Rect, free: Rect, k: number): ZoomTransform {
+  const cx = (box[0] + box[2]) / 2;
+  const cy = (box[1] + box[3]) / 2;
+  return zoomIdentity.translate((free[0] + free[2]) / 2 - cx * k, (free[1] + free[3]) / 2 - cy * k).scale(k);
+}
+
+function pad(box: Rect, f: number): Rect {
+  const dx = (box[2] - box[0]) * f;
+  const dy = (box[3] - box[1]) * f;
+  return [box[0] - dx, box[1] - dy, box[2] + dx, box[3] + dy];
+}
+
+function unionBox(boxes: Rect[]): Rect | null {
+  if (!boxes.length) return null;
+  return boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 }
 
 export function AtlasMap({
   land,
   rows,
+  year,
+  changesBetween,
   selectedName,
   selectedCiv,
   labelFor,
   spanFor,
   onPick,
   ariaLabel,
+  insets,
+  panelInset,
+  obstacles,
+  camera,
+  onInteract,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -39,9 +109,15 @@ export function AtlasMap({
   const transformRef = useRef<ZoomTransform>(zoomIdentity);
   const zoomRef = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
   const frameRef = useRef(0);
+  const glideRef = useRef(0);
+  const dotsRef = useRef<Dot[]>([]);
+  const pulsesRef = useRef<Pulse[]>([]);
+  const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform } | null>(null);
   const hitCtx = useMemo(() => document.createElement('canvas').getContext('2d'), []);
+  const interactRef = useRef(onInteract);
+  interactRef.current = onInteract;
 
-  // Größe des Rahmens beobachten
+  // Größe des Fensters beobachten
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -53,33 +129,57 @@ export function AtlasMap({
     return () => ro.disconnect();
   }, []);
 
+  const { top, right, bottom, left } = insets;
   const scene = useMemo<Scene | null>(
-    () => (size.w > 0 && size.h > 0 ? createScene(size.w, size.h, land) : null),
-    [size.w, size.h, land],
+    () => (size.w > 0 && size.h > 0 ? createScene(size.w, size.h, land, [left, top, size.w - right, size.h - bottom]) : null),
+    [size.w, size.h, land, top, right, bottom, left],
+  );
+
+  const isSelected = useCallback(
+    (r: PolityRow) => r.name === selectedName || (selectedCiv !== undefined && r.civ === selectedCiv),
+    [selectedName, selectedCiv],
   );
 
   // Alles, was der Zeichner braucht, in einer Ref, damit Zoom-Frames nicht neu rendern
-  const live = useRef({ rows, selectedName, selectedCiv, labelFor, hoverName: undefined as string | undefined });
-  live.current = { rows, selectedName, selectedCiv, labelFor, hoverName: hover?.row.name };
+  const live = useRef({ rows, isSelected, labelFor, obstacles, hoverId: undefined as number | undefined });
+  live.current = { rows, isSelected, labelFor, obstacles, hoverId: hover?.row.id };
 
   const draw = useCallback(() => {
     cancelAnimationFrame(frameRef.current);
-    frameRef.current = requestAnimationFrame(() => {
+    frameRef.current = requestAnimationFrame(function frame(now) {
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx || !scene) return;
       const dpr = window.devicePixelRatio || 1;
       const t = transformRef.current;
-      drawAtlas({
+      const reduce = reduceMotion();
+      pulsesRef.current = pulsesRef.current.filter((p) => now - p.t0 < pulseLife(reduce));
+      dotsRef.current = drawMap({
         ctx,
         dpr,
         scene,
-        k: t.k,
-        x: t.x,
-        y: t.y,
-        seaPattern: createSeaPattern(ctx),
+        view: { k: t.k, x: t.x, y: t.y },
+        pulses: pulsesRef.current,
+        now,
+        reduceMotion: reduce,
         ...live.current,
       });
+
+      // Altes Bild ausblenden, solange sich die Ansicht nicht bewegt hat
+      let busy = pulsesRef.current.length > 0;
+      const fade = fadeRef.current;
+      if (fade) {
+        const p = (now - fade.start) / FADE_MS;
+        if (p >= 1 || fade.view.k !== t.k || fade.view.x !== t.x || fade.view.y !== t.y) fadeRef.current = null;
+        else {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 1 - p;
+          ctx.drawImage(fade.snap, 0, 0);
+          ctx.globalAlpha = 1;
+          busy = true;
+        }
+      }
+      if (busy) frameRef.current = requestAnimationFrame(frame);
     });
   }, [scene]);
 
@@ -93,52 +193,197 @@ export function AtlasMap({
     draw();
   }, [scene, draw]);
 
+  // Neues Jahr: altes Bild festhalten und überblenden
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !canvas.width || reduceMotion()) return;
+    const snap = fadeRef.current?.snap ?? document.createElement('canvas');
+    if (snap.width !== canvas.width || snap.height !== canvas.height) {
+      snap.width = canvas.width;
+      snap.height = canvas.height;
+    }
+    const sctx = snap.getContext('2d');
+    if (!sctx) return;
+    sctx.clearRect(0, 0, snap.width, snap.height);
+    sctx.drawImage(canvas, 0, 0);
+    fadeRef.current = { snap, start: performance.now(), view: transformRef.current };
+  }, [rows]);
+
+  // Pulse, wo sich eine Grenze in den überstrichenen Jahren wirklich geändert hat
+  const prevYear = useRef(year);
+  useEffect(() => {
+    const y0 = prevYear.current;
+    prevYear.current = year;
+    if (!scene) return;
+    const now = performance.now();
+    const fresh: Pulse[] = [];
+    for (const r of changesBetween(y0, year)) {
+      if (r.relation) continue;
+      const [x, y] = rowGeo(scene, r).centroid;
+      if (Number.isFinite(x)) fresh.push({ x, y, tone: r.tone, t0: now });
+    }
+    if (fresh.length) pulsesRef.current = [...pulsesRef.current, ...fresh].slice(-MAX_PULSES);
+  }, [year, scene, changesBetween]);
+
   useEffect(() => {
     draw();
-  }, [rows, selectedName, selectedCiv, hover, draw]);
+  }, [rows, isSelected, hover, obstacles, year, draw]);
 
   useEffect(() => {
     document.fonts?.ready.then(() => draw());
   }, [draw]);
 
+  const setView = useCallback((t: ZoomTransform) => {
+    const canvas = canvasRef.current;
+    if (canvas && zoomRef.current) zoomRef.current.transform(select(canvas), t);
+  }, []);
+
+  /** Kameraflug, bei „Bewegung reduzieren“ ein Sprung. */
+  const glide = useCallback(
+    (target: ZoomTransform) => {
+      cancelAnimationFrame(glideRef.current);
+      if (!scene) return;
+      if (reduceMotion()) {
+        setView(target);
+        return;
+      }
+      const { width: w, height: h } = scene;
+      const view = (t: ZoomTransform): ZoomView => [(w / 2 - t.x) / t.k, (h / 2 - t.y) / t.k, w / t.k];
+      const path = interpolateZoom(view(transformRef.current), view(target));
+      const duration = Math.min(900, Math.max(600, path.duration * 0.6));
+      const start = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / duration);
+        const [cx, cy, vw] = path(easeInOut(p));
+        const k = w / vw;
+        setView(zoomIdentity.translate(w / 2 - cx * k, h / 2 - cy * k).scale(k));
+        if (p < 1) glideRef.current = requestAnimationFrame(step);
+      };
+      glideRef.current = requestAnimationFrame(step);
+    },
+    [scene, setView],
+  );
+
+  const panelOpen = selectedName !== undefined || selectedCiv !== undefined;
+
+  /** Freier Bildschirmbereich zwischen den Bedienelementen. */
+  const freeRect = useCallback(
+    (withPanel: boolean): Rect =>
+      scene ? [left, top, scene.width - right - (withPanel ? panelInset : 0), scene.height - bottom] : [0, 0, 1, 1],
+    [scene, left, top, right, bottom, panelInset],
+  );
+
+  /** Ausschnitt, der die Staaten des Jahres zeigt, ohne die Ränder unter den Bedienelementen. */
+  const worldTransform = useCallback(
+    (withPanel: boolean): ZoomTransform | null => {
+      if (!scene) return null;
+      const worldW = scene.world[2] - scene.world[0];
+      // Staaten über der Naht (etwa mit den Aleuten) würden das Rechteck über die ganze Welt ziehen
+      const boxes = rows
+        .filter((r) => !r.relation)
+        .map((r) => rowGeo(scene, r).box)
+        .filter((b) => b[2] - b[0] < worldW * 0.6);
+      const box = unionBox(boxes);
+      return fitTransform(box ? pad(box, 0.06) : scene.world, freeRect(withPanel), 1, 6);
+    },
+    [scene, rows, freeRect],
+  );
+
+  /** Rechteck um die Auswahl in diesem Jahr, mit etwas Luft, oder null. */
+  const selectionBox = useCallback((): Rect | null => {
+    if (!scene) return null;
+    const box = unionBox(rows.filter((r) => !r.relation && isSelected(r)).map((r) => rowGeo(scene, r).box));
+    return box && pad(box, 0.08);
+  }, [scene, rows, isSelected]);
+
   // Zoomen und Verschieben
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !scene) return;
+    const [x0, y0, x1, y1] = scene.world;
     const z = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([1, 14])
+      .scaleExtent([1, MAX_ZOOM])
       .translateExtent([
-        [0, 0],
-        [scene.width, scene.height],
+        [Math.min(0, x0 - left), Math.min(0, y0 - top)],
+        [Math.max(scene.width, x1 + right), Math.max(scene.height, y1 + bottom)],
       ])
       .clickDistance(4)
+      .on('start', (e) => {
+        // Wer selbst zieht oder scrollt, unterbricht den Kameraflug
+        if (!e.sourceEvent) return;
+        cancelAnimationFrame(glideRef.current);
+        interactRef.current?.();
+      })
       .on('zoom', (e) => {
         transformRef.current = e.transform;
-        setHover(null);
+        if (e.sourceEvent) setHover(null);
         draw();
       });
     zoomRef.current = z;
-    select(canvas).call(z);
-    // Neue Größe: wieder die ganze Welt zeigen
-    z.transform(select(canvas), zoomIdentity);
+    select(canvas).call(z).on('dblclick.zoom', null);
+    // Neue Größe: die Auswahl zeigen (geteilter Link) oder die Staaten des Jahres einpassen
+    const sel = selectionBox();
+    const start = sel ? fitTransform(sel, freeRect(panelOpen), 1, 6) : worldTransform(panelOpen);
+    if (start) z.transform(select(canvas), start);
     return () => {
       select(canvas).on('.zoom', null);
     };
+    // Nur bei neuer Größe: Beim Blättern und Auswählen soll die Kamera stehen bleiben
   }, [scene, draw]);
 
+  // Kamera-Bitten von außen
+  const lastSeq = useRef(camera.seq);
+  useEffect(() => {
+    if (camera.seq === lastSeq.current || !scene) return;
+    lastSeq.current = camera.seq;
+    if (camera.target === 'world') {
+      const t = worldTransform(panelOpen);
+      if (t) glide(t);
+      return;
+    }
+    const t = transformRef.current;
+    const free = freeRect(panelOpen);
+    const target = selectionBox();
+    if (!target) return;
+    if (camera.fit) {
+      glide(fitTransform(target, free, 1, 8));
+      return;
+    }
+    const box = target;
+    // Klick auf der Karte: nur bewegen, wenn das Reich unter einem Bedienelement liegt
+    const sb: Rect = [box[0] * t.k + t.x, box[1] * t.k + t.y, box[2] * t.k + t.x, box[3] * t.k + t.y];
+    if (sb[0] >= free[0] && sb[1] >= free[1] && sb[2] <= free[2] && sb[3] <= free[3]) return;
+    const fits = Math.min((free[2] - free[0]) / (target[2] - target[0]), (free[3] - free[1]) / (target[3] - target[1]));
+    glide(centerTransform(target, free, Math.max(1, Math.min(t.k, fits))));
+    // Nur auf neue Bitten reagieren, nicht auf jede Änderung der Auswahl
+  }, [camera.seq, scene]);
+
   const hit = useCallback(
-    (clientX: number, clientY: number): PolityRow | null => {
+    (clientX: number, clientY: number): { row: PolityRow; dot: boolean } | null => {
       const canvas = canvasRef.current;
       if (!canvas || !scene || !hitCtx) return null;
       const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      // Punkte liegen obenauf und sind klein: großzügig treffen
+      let best: PolityRow | null = null;
+      let bestD = 9 * 9;
+      for (const d of dotsRef.current) {
+        const dd = (d.x - sx) ** 2 + (d.y - sy) ** 2;
+        if (dd < bestD) {
+          bestD = dd;
+          best = d.row;
+        }
+      }
+      if (best) return { row: best, dot: true };
       const t = transformRef.current;
-      const ux = (clientX - rect.left - t.x) / t.k;
-      const uy = (clientY - rect.top - t.y) / t.k;
+      const ux = (sx - t.x) / t.k;
+      const uy = (sy - t.y) / t.k;
       // Kleine Flächen liegen oben, also von hinten suchen
       for (let i = rows.length - 1; i >= 0; i--) {
         const r = rows[i];
-        if (r.relation) continue;
-        if (hitCtx.isPointInPath(rowGeo(scene, r).path, ux, uy, 'evenodd')) return r;
+        if (r.relation || isDot(scene, r, t.k)) continue;
+        if (hitCtx.isPointInPath(rowGeo(scene, r).path, ux, uy, 'evenodd')) return { row: r, dot: false };
       }
       return null;
     },
@@ -149,10 +394,42 @@ export function AtlasMap({
     const canvas = canvasRef.current;
     if (canvas && zoomRef.current) zoomRef.current.scaleBy(select(canvas), factor);
   };
-  const resetZoom = () => {
-    const canvas = canvasRef.current;
-    if (canvas && zoomRef.current) zoomRef.current.transform(select(canvas), zoomIdentity);
+  const fitWorld = () => {
+    const t = worldTransform(selectedName !== undefined || selectedCiv !== undefined);
+    if (t) glide(t);
   };
+
+  // Hinweiskarte neben dem Zeiger, an den Rändern auf die andere Seite
+  let tip = null;
+  if (hover && scene) {
+    const tipW = 260;
+    const flipX = hover.x + 18 + tipW > scene.width - right;
+    const flipY = hover.y + 140 > scene.height - bottom;
+    tip = (
+      <div
+        className="map-tip"
+        style={{
+          left: flipX ? hover.x - 18 - tipW : hover.x + 18,
+          top: flipY ? undefined : hover.y + 14,
+          bottom: flipY ? scene.height - hover.y + 14 : undefined,
+          width: tipW,
+        }}
+        aria-hidden="true"
+      >
+        <div className="tip-head">
+          <span className="tip-dot" style={{ background: STRONG[hover.row.tone] }} />
+          <strong>{labelFor(hover.row)}</strong>
+        </div>
+        <div className="tip-line">{spanFor(hover.row.name)}</div>
+        <div className="tip-line">
+          ca. {formatArea(hover.row.area)} im Jahr {formatYear(year)}
+        </div>
+        <div className="tip-note">
+          {hover.dot ? 'Bei diesem Zoom zu klein, darum als Punkt gezeigt. ' : ''}Klicken für Details.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="map-wrap" ref={wrapRef}>
@@ -163,31 +440,41 @@ export function AtlasMap({
         aria-label={ariaLabel}
         style={{ cursor: hover ? 'pointer' : 'grab' }}
         onMouseMove={(e) => {
-          const r = hit(e.clientX, e.clientY);
+          const h = hit(e.clientX, e.clientY);
           const rect = e.currentTarget.getBoundingClientRect();
-          setHover(r ? { row: r, x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
+          setHover((old) =>
+            h
+              ? { ...h, x: e.clientX - rect.left, y: e.clientY - rect.top }
+              : old === null
+                ? old
+                : null,
+          );
         }}
         onMouseLeave={() => setHover(null)}
-        onClick={(e) => onPick(hit(e.clientX, e.clientY)?.name ?? null)}
+        onClick={(e) => onPick(hit(e.clientX, e.clientY)?.row.name ?? null)}
       />
-      {hover && (
-        <div className="map-tip" style={{ left: hover.x + 14, top: hover.y + 14 }} aria-hidden="true">
-          <strong>{labelFor(hover.row)}</strong>
-          <span>{spanFor(hover.row.name)}</span>
-        </div>
-      )}
-      <div className="map-zoom">
+      {tip}
+      <div className="map-zoom card" style={{ right: 20 + (panelOpen ? panelInset : 0), bottom: bottom + 12 }}>
         <button type="button" aria-label="Vergrößern" onClick={() => zoomBy(1.6)}>
-          +
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
         <button type="button" aria-label="Verkleinern" onClick={() => zoomBy(1 / 1.6)}>
-          −
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
-        <button type="button" aria-label="Ganze Welt zeigen" onClick={resetZoom}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <ellipse cx="12" cy="12" rx="10" ry="7" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" strokeWidth="1.2" />
+        <button type="button" aria-label="Auf die Staaten dieses Jahres einpassen" title="Einpassen" onClick={fitWorld}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
