@@ -52,6 +52,8 @@ export interface Atlas {
   polities: Map<string, Polity>;
   civs: Civ[];
   land: Feature[];
+  /** Große Seen, die als Wasser unter den Staaten liegen (Natural Earth, ohne Stauseen). */
+  lakes: Feature[];
   changes: ChangeIndex<PolityRow>;
   /** Jahre aller Momentaufnahmen, für die Aktivitätskurve am Zeitregler. */
   changeYears: number[];
@@ -142,7 +144,7 @@ export function civMatcher(civs: CivData[]) {
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-export function buildAtlas(polityData: unknown, landData: unknown, sample: boolean): Atlas {
+export function buildAtlas(polityData: unknown, landData: unknown, sample: boolean, lakesData?: unknown): Atlas {
   const matchCiv = civMatcher(civData);
   const civMode = new Map(civData.map((c) => [c.id, c.map ?? 'states']));
   const rows: PolityRow[] = [];
@@ -236,6 +238,7 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
     polities,
     civs,
     land: withoutAntarctica(anyToFeatures(landData).map(fixWinding)),
+    lakes: lakesData ? anyToFeatures(lakesData).map(fixWinding) : [],
     changes: indexChanges(rows),
     changeYears,
     sample,
@@ -253,12 +256,17 @@ async function fetchJson(url: string): Promise<unknown | null> {
 
 export async function loadAtlas(): Promise<Atlas> {
   const base = import.meta.env.BASE_URL;
-  const [real, land] = await Promise.all([fetchJson(`${base}data/polities.json`), fetchJson(landUrl)]);
+  const [real, land, lakes] = await Promise.all([
+    fetchJson(`${base}data/polities.json`),
+    fetchJson(landUrl),
+    // Ohne Seen geht es auch: Dann liegen dort graue Flecken
+    fetchJson(`${base}data/lakes.json`).catch(() => null),
+  ]);
   if (!land) throw new Error('Küstenlinien (world-atlas) konnten nicht geladen werden.');
-  if (real) return buildAtlas(real, land, false);
+  if (real) return buildAtlas(real, land, false, lakes);
   const sample = await fetchJson(`${base}data/sample-polities.json`);
   if (!sample) throw new Error('Weder echte Daten noch Beispieldaten gefunden.');
-  return buildAtlas(sample, land, true);
+  return buildAtlas(sample, land, true, lakes);
 }
 
 /** Einträge, die im gegebenen Jahr gelten; große Flächen zuerst. */

@@ -190,6 +190,7 @@ export default function App() {
       {atlas ? (
         <AtlasMap
           land={atlas.land}
+          lakes={atlas.lakes}
           rows={active}
           year={year}
           changesBetween={changes}

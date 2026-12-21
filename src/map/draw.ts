@@ -40,6 +40,7 @@ export interface Scene {
   width: number;
   height: number;
   land: Path2D;
+  lakes: Path2D;
   /** Ausschnitt der ganzen Welt in Kartenpixeln. */
   world: Rect;
   rowGeo: Map<number, RowGeo>;
@@ -68,7 +69,7 @@ function toPath(projection: GeoProjection, obj: GeoPermissibleObjects): Path2D {
  * Projektion für eine Fenstergröße. `frame` ist der freie Bereich zwischen den Bedienelementen;
  * bei Zoom 1 passt die Welt genau hinein.
  */
-export function createScene(width: number, height: number, land: Feature[], frame: Rect): Scene {
+export function createScene(width: number, height: number, land: Feature[], lakes: Feature[], frame: Rect): Scene {
   const projection = geoNaturalEarth1()
     .rotate([-CENTER_LON, 0])
     .fitExtent(
@@ -84,6 +85,7 @@ export function createScene(width: number, height: number, land: Feature[], fram
     width,
     height,
     land: toPath(projection, { type: 'FeatureCollection', features: land }),
+    lakes: toPath(projection, { type: 'FeatureCollection', features: lakes }),
     world: [x0, y0, x1, y1],
     rowGeo: new Map(),
   };
@@ -177,6 +179,9 @@ export function drawMap(s: DrawState): Dot[] {
 
   ctx.fillStyle = LAND;
   ctx.fill(scene.land, 'evenodd');
+  // Seen unter den Staaten: Sie zeigen sich nur, wo kein Staat sie bedeckt
+  ctx.fillStyle = SEA;
+  ctx.fill(scene.lakes, 'evenodd');
 
   const areas = s.rows.filter((r) => !r.relation);
   const shapes: PolityRow[] = [];

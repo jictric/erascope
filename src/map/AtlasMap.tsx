@@ -26,6 +26,7 @@ export interface CameraRequest {
 
 interface Props {
   land: Feature[];
+  lakes: Feature[];
   rows: PolityRow[];
   year: number;
   changesBetween: (y0: number, y1: number) => PolityRow[];
@@ -87,6 +88,7 @@ function unionBox(boxes: Rect[]): Rect | null {
 
 export function AtlasMap({
   land,
+  lakes,
   rows,
   year,
   changesBetween,
@@ -131,8 +133,8 @@ export function AtlasMap({
 
   const { top, right, bottom, left } = insets;
   const scene = useMemo<Scene | null>(
-    () => (size.w > 0 && size.h > 0 ? createScene(size.w, size.h, land, [left, top, size.w - right, size.h - bottom]) : null),
-    [size.w, size.h, land, top, right, bottom, left],
+    () => (size.w > 0 && size.h > 0 ? createScene(size.w, size.h, land, lakes, [left, top, size.w - right, size.h - bottom]) : null),
+    [size.w, size.h, land, lakes, top, right, bottom, left],
   );
 
   const isSelected = useCallback(

@@ -1,10 +1,12 @@
-// Baut public/data/polities.json aus dem Cliopatria-Datensatz.
+// Baut public/data/polities.json aus dem Cliopatria-Datensatz und public/data/lakes.json aus
+// Natural Earth.
 //
-//   npm run data                      lädt Cliopatria (falls nötig) und baut die Karte
-//   SIMPLIFY=8% npm run data          mehr Details (größere Datei)
+//   npm run data                      lädt die Quellen (falls nötig) und baut die Karte
+//   SIMPLIFY=1500 npm run data        mehr Details (größere Datei): Punkte im Abstand von 1,5 km bleiben
 //
-// Quelle: Cliopatria, Seshat Global History Databank (CC BY 4.0)
+// Quellen: Cliopatria, Seshat Global History Databank (CC BY 4.0)
 // https://github.com/Seshat-Global-History-Databank/cliopatria
+// Seen: Natural Earth 1:50m (gemeinfrei), https://www.naturalearthdata.com
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +22,15 @@ const RAW_DIR = 'data/raw';
 const ZIP = `${RAW_DIR}/cliopatria.geojson.zip`;
 const GEOJSON = `${RAW_DIR}/cliopatria.geojson`;
 const OUT = 'public/data/polities.json';
-const SIMPLIFY = process.env.SIMPLIFY ?? '4%';
+const LAKES_URL =
+  process.env.LAKES_URL ??
+  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson';
+const LAKES_RAW = `${RAW_DIR}/ne_50m_lakes.geojson`;
+const LAKES_OUT = 'public/data/lakes.json';
+// Vereinfachung nach Abstand in Metern; mit Prozentzeichen (etwa „4%“) nach Anteil der Punkte.
+// Nach Abstand bleiben kleine, ohnehin grobe Inseln erhalten, wo ein Anteil sie zusammenschrumpfen ließe.
+const SIMPLIFY = process.env.SIMPLIFY ?? '3000';
+const SIMPLIFY_ARG = SIMPLIFY.endsWith('%') ? SIMPLIFY : `interval=${SIMPLIFY}`;
 const QUANTIZATION = process.env.QUANTIZATION ?? '100000';
 const FIELDS = ['Name', 'FromYear', 'ToYear', 'Type', 'Wikipedia', 'Wikidata', 'Area'];
 
@@ -49,6 +59,26 @@ function unzip() {
   if (!entry) throw new Error('Im ZIP liegt keine .geojson-Datei.');
   writeFileSync(GEOJSON, files[entry]);
   console.log(`  ${entry} → ${GEOJSON} (${mb(files[entry].length)})`);
+}
+
+/**
+ * Seen als Wasser unter den Staaten: world-atlas zeichnet sie als Land, Cliopatria spart die großen
+ * aus (Victoria, Baikal, die Großen Seen). Stauseen bleiben weg, sonst stünde der Nassersee schon
+ * im alten Ägypten.
+ */
+async function buildLakes() {
+  if (!existsSync(LAKES_RAW)) {
+    console.log(`\nLade Seen (Natural Earth) von\n  ${LAKES_URL}`);
+    const res = await fetch(LAKES_URL, { redirect: 'follow' });
+    if (!res.ok) throw new Error(`Download der Seen fehlgeschlagen: HTTP ${res.status}`);
+    writeFileSync(LAKES_RAW, Buffer.from(await res.arrayBuffer()));
+  }
+  await mapshaper.runCommands(
+    `-i "${LAKES_RAW}" -filter "featurecla != 'Reservoir'" -filter-fields name ` +
+      `-simplify ${SIMPLIFY_ARG} keep-shapes -rename-layers lakes ` +
+      `-o "${LAKES_OUT}" format=topojson quantization=${QUANTIZATION} force`,
+  );
+  console.log(`Seen: ${LAKES_OUT} (${mb(statSync(LAKES_OUT).size)})`);
 }
 
 function report(topo) {
@@ -107,17 +137,23 @@ async function main() {
     unzip();
   }
 
-  console.log(`\nVereinfache (${SIMPLIFY}) und schreibe TopoJSON … (das dauert eine Weile)`);
+  console.log(`\nVereinfache (${SIMPLIFY_ARG}) und schreibe TopoJSON … (das dauert eine Weile)`);
+  // keep-shapes schützt nur das größte Teilstück eines Eintrags. Damit Inseln wie Korsika, die
+  // Kanaren oder die Andamanen nicht verschwinden, wird jedes Teilstück kurz ein eigener Eintrag
+  // und danach wieder mit den übrigen Teilen seines Eintrags vereint.
   await mapshaper.runCommands(
     `-i "${GEOJSON}" -filter-fields ${FIELDS.join(',')} ` +
-      `-simplify ${SIMPLIFY} keep-shapes -rename-layers polities ` +
-      `-o "${OUT}" format=topojson quantization=${QUANTIZATION} force`,
+      `-each "_part=this.id" -explode ` +
+      `-simplify ${SIMPLIFY_ARG} keep-shapes ` +
+      `-dissolve _part copy-fields=${FIELDS.join(',')} -filter-fields ${FIELDS.join(',')} ` +
+      `-rename-layers polities -o "${OUT}" format=topojson quantization=${QUANTIZATION} force`,
   );
+  await buildLakes();
   const size = statSync(OUT).size;
   report(JSON.parse(readFileSync(OUT, 'utf8')));
   console.log(`\nFertig: ${OUT} (${mb(size)})`);
   if (size > 20 * 1024 * 1024) {
-    console.log('Hinweis: Cloudflare Pages erlaubt höchstens 25 MiB pro Datei. Mit SIMPLIFY=2% wird sie kleiner.');
+    console.log('Hinweis: Cloudflare Pages erlaubt höchstens 25 MiB pro Datei. Mit SIMPLIFY=6000 wird sie kleiner.');
   }
   console.log('Starte die App mit: npm run dev');
 }

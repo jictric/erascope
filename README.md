@@ -23,22 +23,28 @@ The script `scripts/build-data.mjs`
 
 1. downloads `cliopatria.geojson.zip` from GitHub into `data/raw/` (about 50 MB),
 2. unpacks it,
-3. simplifies the geometry with mapshaper and writes `public/data/polities.json` (TopoJSON),
-4. prints a summary: number of entries, year range and which Cliopatria names were matched to the curated
+3. simplifies the geometry with mapshaper and writes `public/data/polities.json` (TopoJSON). Every part of an
+   entry is simplified on its own, so that islands such as Corsica, the Canaries or the Andamans stay on the
+   map,
+4. downloads the Natural Earth 1:50m lakes into `data/raw/` and writes `public/data/lakes.json` without
+   reservoirs. The map draws the lakes as water below the states, so they only show where no state covers
+   them (Lake Victoria, Baikal, the Great Lakes),
+5. prints a summary: number of entries, year range and which Cliopatria names were matched to the curated
    civilizations. All names with their time spans go to `data/names.txt`.
 
 This takes a few minutes and needs a lot of memory. If the download fails, fetch the file by hand
 ([GitHub](https://github.com/Seshat-Global-History-Databank/cliopatria) or
 [Zenodo](https://zenodo.org/records/13363121)) and save it as `data/raw/cliopatria.geojson.zip`.
 
-Setting the level of detail (PowerShell):
+Setting the level of detail (PowerShell). The value is the distance in metres below which points are
+dropped; the default is 3000. A value with a percent sign keeps that share of the points instead.
 
 ```powershell
-$env:SIMPLIFY="8%"; npm run data   # more detail, larger file
-$env:SIMPLIFY="2%"; npm run data   # smaller, coarser
+$env:SIMPLIFY="1500"; npm run data   # more detail, larger file
+$env:SIMPLIFY="6000"; npm run data   # smaller, coarser
 ```
 
-`public/data/polities.json` is committed so that Cloudflare Pages can serve it. Pages allows at most 25 MiB
+`public/data/polities.json` and `public/data/lakes.json` are committed so that Cloudflare Pages can serve them. Pages allows at most 25 MiB
 per file; the script warns when it gets close.
 
 ## Usage
@@ -68,7 +74,7 @@ Erascope opens in the present (2024) and frames the states of that year.
 ## Structure
 
 ```
-scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json
+scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json, lakes → public/data/lakes.json
 public/data/                built data (sample data included)
 src/data/civilizations.json curated civilizations: phases, peak, region, texts, matching to Cliopatria
 src/data/references.json    reference points: buildings, people, inventions, events
@@ -135,7 +141,7 @@ See [ROADMAP.md](ROADMAP.md), together with the next steps and the vision.
 
 - Borders: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), Seshat Global History
   Databank, CC BY 4.0 – the attribution is shown in the time slider.
-- Coastlines: Natural Earth (public domain) via the `world-atlas` package.
+- Coastlines: Natural Earth (public domain) via the `world-atlas` package. Lakes: Natural Earth (public domain).
 - Font: Inter (SIL Open Font License) via Fontsource, self-hosted.
 - Short texts in the panel: Wikipedia, CC BY-SA, fetched live.
 - Fame and German article titles: [Wikidata](https://www.wikidata.org), CC0.
