@@ -3,6 +3,7 @@
 import { geoArea, geoNaturalEarth1, geoPath, type GeoContext, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo';
 import type { Feature, MultiPoint, Polygon } from 'geojson';
 import type { PolityRow } from '../lib/data';
+import { isCollective } from '../lib/names';
 import {
   DOT_AREA_PX,
   DOT_RADIUS,
@@ -277,6 +278,7 @@ function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
     const g = rowGeo(scene, r);
     const screenArea = g.area * k * k;
     if (!sel && screenArea < 1200) continue;
+    if (!sel && isCollective(r.name) && inMember(ctx, scene, r, shapes)) continue;
     const cx = g.centroid[0] * k + view.x;
     // Bei Punkten steht das Etikett darüber
     const cy = g.centroid[1] * k + view.y - (screenArea < DOT_AREA_PX ? 14 : 0);
@@ -302,6 +304,21 @@ function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
     ctx.fillText(label, cx, cy);
   }
   if (spacing) (ctx as LetterCtx).letterSpacing = '0px';
+}
+
+/**
+ * Liegt das größte Stück eines Sammelgebildes in einem eigenen Staat, etwa „(Commonwealth of Nations)“
+ * auf Großbritannien, gehört das Etikett dort dem Staat. Sonst trüge Großbritannien den Namen des
+ * Commonwealth, und „United Kingdom“ fände keinen Platz mehr.
+ */
+function inMember(ctx: CanvasRenderingContext2D, scene: Scene, row: PolityRow, shapes: PolityRow[]): boolean {
+  const [x, y] = rowGeo(scene, row).centroid;
+  ctx.save();
+  // Pfade und Punkt in Kartenpixeln vergleichen
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const hit = shapes.some((o) => o !== row && !isCollective(o.name) && ctx.isPointInPath(rowGeo(scene, o).path, x, y, 'evenodd'));
+  ctx.restore();
+  return hit;
 }
 
 function drawPulses(s: DrawState) {

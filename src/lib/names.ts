@@ -36,6 +36,14 @@ const FORMAL_PREFIX =
 /** Wie lange ein Name als „heutiger Staat“ gilt. */
 const MODERN_FROM = 1945;
 
+/**
+ * Sammelgebilde stehen bei Cliopatria in Klammern: ein Staat mit seinen Besitzungen, etwa
+ * „(British Empire)“ oder heute „(Commonwealth of Nations)“. Ihre Mitglieder sind eigene Einträge.
+ */
+export function isCollective(name: string): boolean {
+  return /^\(.*\)$/.test(name);
+}
+
 /** Kurzer Anzeigename für einen Staat aus Cliopatria. `to` ist das letzte Jahr, in dem er besteht. */
 export function displayName(name: string, to: number): string {
   // Einige Einträge stehen in Klammern, etwa „(Kingdom of Kongo)“

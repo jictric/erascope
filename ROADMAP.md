@@ -365,9 +365,10 @@ Important because Erascope should earn money at some point:
 - Modern states carry formal names ("People's Republic of China", "Commonwealth of Australia"). Short display
   names are in `src/lib/names.ts`. Names that stood for different territories keep their full name, for example
   "Republic of China" (mainland until 1949, then Taiwan).
-- Russia is in the data twice in 2024, once as "Russian Federation" and once as "(Russian Federation)". What the
-  parentheses mean in Cliopatria is still open; the map shows the name only once. The same is true for
-  "(Commonwealth of Nations)", whose name sits on Great Britain in 2024 instead of "United Kingdom".
+- Names in parentheses are collective entities: a state together with its possessions, such as
+  "(British Empire)" or "(Russian Federation)" next to "Russian Federation". Their members are entries of their
+  own. When the largest part of such an entity lies in one of its own states, the label goes to that state, so
+  Great Britain reads "United Kingdom" in 2024 and not "Commonwealth of Nations".
 - Land without a state in 2024, because Cliopatria has nothing there: Western Sahara (no entry after 1975) and
   the dried-up bed of the Aral Sea (Cliopatria leaves out the old, larger lake, Natural Earth only has today's
   remnant). The same applies on a small scale around Lake Balkhash.
