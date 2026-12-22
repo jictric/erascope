@@ -58,7 +58,8 @@ const EXAMPLES = [tx('Pyramiden', 'Pyramids'), tx('Mittelalter', 'Middle Ages'),
 
 export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
+  // Auf dem Handy öffnet die Suche schon fokussiert: Dann stehen die Beispiele gleich da
+  const [open, setOpen] = useState(Boolean(autoFocus));
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();

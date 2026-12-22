@@ -451,6 +451,8 @@ Built so far:
   "1.228 Jahre". Wikipedia extracts are folded to their first whole sentences with "Weiterlesen"; for states
   and imported points, which have no own text, the extract moved up under the title. Long chips ("Damals in:
   Deutschland · Geteiltes Deutschland") wrap as one text instead of splitting into two columns.
+- On the phone the search opens focused, but its examples only appeared after tapping the field again; now they
+  show right away.
 
 #### Unit: civilizations
 
