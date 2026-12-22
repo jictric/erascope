@@ -102,18 +102,28 @@ Erascope opens in the present (2024) and frames the states of that year.
 - **Click a state:** the panel on the right shows its time span, its area in the selected year, the
   civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
   a short Wikipedia extract and its life story (see below). Picking a civilization there flies the map to it.
+- **Panel layout** (`src/panel/Detail.tsx`), the same for civilizations, states and reference points, like a
+  place in a maps app: the lead image as a cover at the top, the title with kind and time span, one row of
+  action buttons (the jump to the right year filled in blue, "Wer herrschte hier?" for a place), then tabs.
+  "Überblick" holds the text, a box with what happens in the selected year and key facts as label and value
+  rows, values that lead elsewhere in blue with "›". "Steckbrief" holds the fact file, "Zeit" the phases,
+  life story, distances and contemporaries, "Bilder" all images as a grid (only with two or more). The tabs
+  stay at the top while the panel scrolls; on the phone they scroll along, since the buttons to fold and close
+  the sheet sit there. Arrow keys, Home and End move between tabs. A new selection opens on "Überblick".
 - **Wikipedia text** shows its first whole sentences, about four lines (`teaser` in `src/lib/wiki.ts`, which does
   not end a sentence at "bzw.", "8." or "Osman I."). "Weiterlesen" shows the whole introduction of the article,
-  usually two to nine times as long as the extract, fetched when the panel opens. For states and reference points
-  the text stands under the title; a civilization shows it after its phases, under "Aus Wikipedia".
-- **Pictures:** the panel of a civilization, state or reference point shows the article's lead image under the
-  title and up to eight more images from the article as a strip ("Bilder"). A click shows an image large over
-  the map with its caption, the arrows or the buttons go through all of them, Esc or a click beside it closes.
+  usually two to nine times as long as the extract, fetched when the panel opens. For states it opens the overview;
+  for reference points and civilizations it follows the key facts, under "Aus Wikipedia" where a text of their
+  own stands above.
+- **Pictures:** the panel of a civilization, state or reference point shows the article's lead image as its
+  cover (on the phone under the title) and up to eight more images from the article in the "Bilder" tab. A
+  click shows an image large over the map with its caption, the arrows or the buttons go through all of them,
+  Esc or a click beside it closes.
   Under each image: who made it and the licence, linked to the file on Commons. Only files from Wikimedia
   Commons are shown, so nothing the English Wikipedia may only show as a quotation (`src/lib/media.ts`). For
   public-domain images the creator is only named when the line is short like a name, since Commons often has a
   description there instead.
-- **Fact file ("Steckbrief"):** from Wikidata, by kind (`src/lib/facts.ts`). People: born in, died in,
+- **Fact file ("Steckbrief", its own tab):** from Wikidata, by kind (`src/lib/facts.ts`). People: born in, died in,
   occupation, offices, notable works, awards, parents. Events: place, participants, winner, part of, cause,
   effects, deaths. Buildings: place, architect, commissioned by, style, height, part of, events. Inventions:
   inventor, origin. States and civilizations: capital, government, languages, religion, currency, preceded by,
@@ -243,7 +253,8 @@ src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries 
 src/panel/LifeView.tsx      a lifetime in the panel: strip, events, comparisons, new borders, people
 src/panel/EpochView.tsx     an epoch in the panel: text, periods, key events and people, elsewhere at the time
 src/panel/PlaceView.tsx     a place in the panel: its rulers as a strip and as bars
-src/panel/WikiMore.tsx      lead image, Wikipedia text, fact file, gallery and the large image view
+src/panel/Detail.tsx        panel parts: tabs, action buttons, label and value rows, the box for the year
+src/panel/WikiMore.tsx      cover image, Wikipedia text, fact file, image grid and the large image view
 ```
 
 ## Civilizations and reference points

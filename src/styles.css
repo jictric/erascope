@@ -776,6 +776,19 @@ button {
   cursor: pointer;
 }
 
+/* Am Rechner bleibt der Schließen-Knopf beim Scrollen oben rechts stehen */
+.panel-top {
+  position: sticky;
+  top: 20px;
+  z-index: 3;
+  height: 0;
+}
+
+.panel-top .panel-close {
+  top: -4px;
+  right: -4px;
+}
+
 .panel-close:hover {
   background: var(--line);
 }
@@ -837,24 +850,6 @@ button {
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-2);
-}
-
-.panel-facts {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.panel-facts dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.panel-facts dd {
-  margin: 2px 0 0;
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .panel-chip {
@@ -985,39 +980,6 @@ button {
   text-decoration: underline;
 }
 
-/* Titelbild unter dem Kopf: ganz zu sehen, nicht beschnitten (Münzen, Karten, Bildnisse), auf ruhigem Grund */
-.wiki-lead {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.wiki-lead button {
-  display: flex;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: var(--hover);
-  overflow: hidden;
-  cursor: zoom-in;
-}
-
-.wiki-lead img {
-  display: block;
-  max-width: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  animation: fade-in 240ms ease-out;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .wiki-credit {
   font-size: 11px;
   color: var(--muted);
@@ -1029,34 +991,6 @@ button {
 
 .wiki-credit:hover {
   text-decoration: underline;
-}
-
-.panel-wiki .panel-h3 {
-  margin-bottom: 6px;
-}
-
-/* Steckbrief: Name links, Werte rechts, Werte aus dem Atlas als Links */
-.fact-sheet {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(92px, auto) 1fr;
-  column-gap: 12px;
-  row-gap: 6px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.fact-sheet > div {
-  display: contents;
-}
-
-.fact-sheet dt {
-  color: var(--muted);
-}
-
-.fact-sheet dd {
-  margin: 0;
-  color: var(--ink);
 }
 
 .fact-link {
@@ -1085,31 +1019,322 @@ button {
   text-decoration: underline;
 }
 
-/* Galerie: eine Leiste zum Wischen, gleich hohe Vorschaubilder */
-.gallery-count {
-  margin-left: 4px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
 
-.gallery {
-  display: flex;
-  gap: 8px;
-  margin: 6px -20px 0;
-  padding: 0 20px 4px;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.gallery li {
+/* Panel für Zivilisationen, Staaten und Bezugspunkte: Titelbild, Kopf, Aktionen, Reiter. Am Rechner liegt das Bild
+   über die ganze Breite oben im Panel, am Handy unter dem Titel, damit das eingeklappte Sheet den Titel zeigt. */
+.detail-hero {
+  position: relative;
   flex: none;
-  scroll-snap-align: start;
+  height: 164px;
+  margin: 0 -20px;
+  background: var(--hover);
+  overflow: hidden;
 }
 
-.gallery button {
+.panel-inner > .detail-hero:first-child {
+  margin-top: -20px;
+}
+
+.detail-hero.is-loading {
+  background: linear-gradient(90deg, var(--hover) 0%, var(--line) 50%, var(--hover) 100%);
+  background-size: 200% 100%;
+  animation: hero-wait 1.2s ease-in-out infinite;
+}
+
+@keyframes hero-wait {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.detail-hero button {
   display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.detail-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  animation: fade-in 240ms ease-out;
+}
+
+.detail-hero figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 10px 5px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.detail-hero .wiki-credit {
+  max-width: 100%;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: auto;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Über dem Bild braucht der Schließen-Knopf einen festen Grund */
+.panel:not(.sheet):has(.panel-inner > .detail-hero:first-child) .panel-close {
+  z-index: 2;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Mit Bild sitzt er in dessen Ecke und beim Scrollen neben den Reitern */
+.panel:not(.sheet):has(.panel-inner > .detail-hero:first-child) .panel-top {
+  top: 0;
+}
+
+.panel:not(.sheet):has(.panel-inner > .detail-hero:first-child) .panel-top .panel-close {
+  top: -12px;
+  right: -12px;
+}
+
+.panel.sheet .detail-hero {
+  order: 1;
+  height: 160px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.panel.sheet .detail-hero ~ :not(.panel-head) {
+  order: 2;
+}
+
+/* Aktionen: gleiche Knöpfe in einer Zeile, der wichtigste gefüllt */
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.detail-action svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+
+.detail-action:hover {
+  background: var(--hover);
+}
+
+.detail-action.is-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
+.detail-action.is-primary svg {
+  color: currentColor;
+}
+
+.detail-action.is-primary:hover {
+  background: var(--accent-ink);
+}
+
+/* Reiter: bleiben oben stehen, während der Inhalt darunter scrollt */
+.detail-tabs {
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  margin: 0 -20px -4px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+/* Im Sheet liegen oben rechts die Knöpfe zum Einklappen und Schließen: Dort scrollen die Reiter mit */
+.panel.sheet .detail-tabs {
+  position: static;
+  z-index: auto;
+  margin: 0 -16px -4px;
+  padding: 0 16px;
+}
+
+.detail-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.detail-tabs [role='tab']:first-child {
+  margin-left: -10px;
+}
+
+.detail-tabs [role='tab']:hover {
+  color: var(--ink-2);
+}
+
+.detail-tabs [role='tab'][aria-selected='true'] {
+  color: var(--accent-ink);
+}
+
+.detail-tabs [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+
+.detail-tab-count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--hover);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.detail-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Angaben als Zeilen mit feiner Linie dazwischen: Name links, Wert rechts */
+.info-rows {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.info-rows > div {
+  display: contents;
+}
+
+.info-rows dt,
+.info-rows dd {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.info-rows > div:first-child dt,
+.info-rows > div:first-child dd {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.info-rows dt {
+  padding-right: 12px;
+  color: var(--muted);
+}
+
+.info-rows dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Werte laufen als Text, die Farbe des Staats steht davor auf der Zeile */
+.info-rows .swatch {
+  vertical-align: -1px;
+  margin-right: 6px;
+}
+
+.info-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.info-link:hover span:not(.swatch):not(.info-chevron) {
+  text-decoration: underline;
+}
+
+.info-chevron {
+  margin-left: 4px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Bilder als Raster, drei nebeneinander */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-grid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -1118,17 +1343,17 @@ button {
   cursor: zoom-in;
 }
 
-.gallery img {
+.image-grid img {
   display: block;
-  width: 112px;
-  height: 84px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-.gallery button:focus-visible,
-.wiki-lead button:focus-visible {
+.image-grid button:focus-visible,
+.detail-hero button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 /* Großansicht über allem: dunkler Grund, Bild ganz, darunter Unterschrift und Urheber */
@@ -1514,10 +1739,12 @@ button {
 }
 
 .story-h4 {
-  margin: 14px 0 2px;
-  font-size: 12px;
+  margin: 20px 0 4px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* Ein Satz, wie man das Diagramm liest: für Schüler, die so etwas zum ersten Mal sehen */
@@ -2736,12 +2963,6 @@ button.slider-ends-era {
 }
 
 /* Die Knöpfe liegen auf einer weißen Fläche, darunter scrollt der Inhalt durch */
-/* Im Sheet ist der Rand schmaler: Die Bildleiste reicht genau bis an den Rand */
-.panel.sheet .gallery {
-  margin-inline: -16px;
-  padding-inline: 16px;
-}
-
 .sheet-actions {
   position: absolute;
   top: 14px;

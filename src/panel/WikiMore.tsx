@@ -1,6 +1,6 @@
 // Mehr zu einem Reich, einer Person oder einem Ereignis: Titelbild, Text aus Wikipedia mit der ganzen Einleitung,
 // ein Steckbrief aus Wikidata und die Bilder des Artikels, groß in einer Ansicht über der Karte.
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Atlas } from '../lib/data';
 import { atlasTargets, wikiFacts, type Fact, type FactKind, type Target } from '../lib/facts';
@@ -19,7 +19,8 @@ import type { Selection } from '../lib/url';
 import { teaser, wikiIntro, wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
 
 /** Breite des Titelbilds im Panel; die doppelte für scharfe Bildschirme. */
-const LEAD_W = 340;
+const HERO_W = 380;
+/** Vorschaubilder im Raster der Bilder, drei nebeneinander. */
 const THUMB_W = 120;
 const BIG_W = 960;
 
@@ -83,14 +84,18 @@ function CreditLine({ file, credit }: { file: string; credit?: Credit }) {
   );
 }
 
-/** Das Bild, das Wikipedia zum Artikel zeigt, unter dem Titel; ein Klick zeigt es groß. */
-export function LeadImage({ wiki }: { wiki: Wiki }) {
+/**
+ * Titelbild über die ganze Breite des Panels, auf dem Handy unter dem Titel. Solange der Artikel lädt, hält eine ruhige
+ * Fläche die Stelle frei, damit der Titel nicht springt; ohne Bild fällt sie weg.
+ */
+export function Hero({ wiki }: { wiki: Wiki }) {
   const lead = wiki.summary?.image;
+  if (wiki.loading) return <div className="detail-hero is-loading" aria-hidden="true" />;
   if (!lead) return null;
   return (
-    <figure className="wiki-lead">
+    <figure className="detail-hero">
       <button type="button" onClick={() => wiki.show(0)} aria-label={tx('Bild groß zeigen', 'Show image large')}>
-        <img src={pictureUrl(lead, LEAD_W)} srcSet={srcSet(lead, LEAD_W)} alt={wiki.summary!.title} decoding="async" />
+        <img src={pictureUrl(lead, HERO_W)} srcSet={srcSet(lead, HERO_W)} alt={wiki.summary!.title} decoding="async" />
       </button>
       <figcaption>
         <CreditLine file={lead.file} credit={wiki.credits.get(lead.file)} />
@@ -166,7 +171,17 @@ const same = (a: Selection, b: Selection) => JSON.stringify(a) === JSON.stringif
  * Steckbrief aus Wikidata. Werte, die es im Atlas gibt, sind Links; liegt das gewählte Jahr außerhalb ihrer Zeit,
  * springt es zur nächsten Stelle darin, damit Vorgänger und Nachfolger auch auf der Karte stehen.
  */
-export function FactSheet({ qid, kind, skip, atlas, year, current, onSelect, onYear }: FactProps) {
+export function FactSheet({
+  qid,
+  kind,
+  skip,
+  atlas,
+  year,
+  current,
+  onSelect,
+  onYear,
+  children,
+}: FactProps & { children?: ReactNode }) {
   const [facts, setFacts] = useState<{ qid: string; list: Fact[] } | null>(null);
   const skipKey = skip?.join(',') ?? '';
   useEffect(() => {
@@ -178,61 +193,65 @@ export function FactSheet({ qid, kind, skip, atlas, year, current, onSelect, onY
     };
     // skip ist jedes Mal ein neues Feld
   }, [qid, kind, skipKey]);
-  if (!qid || facts?.qid !== qid || !facts.list.length) return null;
   const targets = atlasTargets(atlas);
   const go = (target: Target) => {
     if (year < target.from) onYear(target.from);
     else if (year > target.to) onYear(target.to);
     onSelect(target.select);
   };
+  const ready = qid && facts?.qid === qid ? facts.list : null;
   return (
-    <div className="panel-section">
-      <h3 className="panel-h3">{tx('Steckbrief', 'Fact file')}</h3>
-      <dl className="fact-sheet">
-        {facts.list.map((f) => (
-          <div key={f.label.de}>
-            <dt>{t(f.label)}</dt>
-            <dd>
-              {f.values.map((v, i) => {
-                const target = v.qid ? targets.get(v.qid) : undefined;
-                return (
-                  <span key={v.qid ?? v.label}>
-                    {i > 0 && ', '}
-                    {target && !same(target.select, current) ? (
-                      <button type="button" className="fact-link" onClick={() => go(target)}>
-                        {v.label}
-                      </button>
-                    ) : (
-                      v.label
-                    )}
-                  </span>
-                );
-              })}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <a className="fact-source" href={`https://www.wikidata.org/wiki/${qid}`} target="_blank" rel="noreferrer">
-        {tx('Aus Wikidata', 'From Wikidata')} ↗
-      </a>
-    </div>
+    <>
+      {qid && !ready && (
+        <p className="panel-muted">{tx('Lade Steckbrief aus Wikidata …', 'Loading fact file from Wikidata …')}</p>
+      )}
+      {ready && ready.length > 0 && (
+        <div>
+          <dl className="info-rows">
+            {ready.map((f) => (
+              <div key={f.label.de}>
+                <dt>{t(f.label)}</dt>
+                <dd>
+                  {f.values.map((v, i) => {
+                    const target = v.qid ? targets.get(v.qid) : undefined;
+                    return (
+                      <span key={v.qid ?? v.label}>
+                        {i > 0 && ', '}
+                        {target && !same(target.select, current) ? (
+                          <button type="button" className="fact-link" onClick={() => go(target)}>
+                            {v.label}
+                          </button>
+                        ) : (
+                          v.label
+                        )}
+                      </span>
+                    );
+                  })}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <a className="fact-source" href={`https://www.wikidata.org/wiki/${qid}`} target="_blank" rel="noreferrer">
+            {tx('Aus Wikidata', 'From Wikidata')} ↗
+          </a>
+        </div>
+      )}
+      {ready && !ready.length && !children && (
+        <p className="panel-muted">{tx('Wikidata hat dazu keine Angaben.', 'Wikidata has no details on this.')}</p>
+      )}
+      {children}
+    </>
   );
 }
 
-/** Die übrigen Bilder des Artikels als Leiste; ein Klick zeigt sie groß. */
-export function Gallery({ wiki }: { wiki: Wiki }) {
-  const offset = wiki.summary?.image ? 1 : 0;
-  const list = wiki.pictures.slice(offset);
-  if (!list.length) return null;
+/** Alle Bilder des Artikels als Raster, das Titelbild zuerst; ein Klick zeigt sie groß mit Urheber und Lizenz. */
+export function ImageGrid({ wiki }: { wiki: Wiki }) {
   return (
-    <div className="panel-section">
-      <h3 className="panel-h3">
-        {tx('Bilder', 'Images')} <span className="gallery-count">{list.length}</span>
-      </h3>
-      <ul className="gallery">
-        {list.map((p, i) => (
+    <>
+      <ul className="image-grid">
+        {wiki.pictures.map((p, i) => (
           <li key={p.file}>
-            <button type="button" onClick={() => wiki.show(i + offset)} title={p.caption}>
+            <button type="button" onClick={() => wiki.show(i)} title={p.caption}>
               <img
                 src={pictureUrl(p, THUMB_W * 2)}
                 alt={p.caption ?? p.file.replace(/_/g, ' ').replace(/\.[a-z]+$/i, '')}
@@ -243,7 +262,13 @@ export function Gallery({ wiki }: { wiki: Wiki }) {
           </li>
         ))}
       </ul>
-    </div>
+      <p className="detail-note">
+        {tx(
+          'Bilder aus dem Wikipedia-Artikel, von Wikimedia Commons. Ein Klick zeigt sie groß, mit Urheber und Lizenz.',
+          'Images from the Wikipedia article, from Wikimedia Commons. A click shows them large, with creator and licence.',
+        )}
+      </p>
+    </>
   );
 }
 

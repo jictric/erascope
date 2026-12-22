@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, type PointerEvent, type ReactNode } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
 import { civDistances, refDistances } from '../lib/distances';
 import { epoch as epochById } from '../lib/epochs';
@@ -9,7 +9,7 @@ import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory
 import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
-import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
+import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, formatYearShort, yearsBetween } from '../lib/year';
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
@@ -18,7 +18,8 @@ import { EpochView } from './EpochView';
 import { LifeView } from './LifeView';
 import { civOthers, LifeStory, neighborOthers } from './LifeStory';
 import { PlaceView } from './PlaceView';
-import { FactSheet, Gallery, LeadImage, Lightbox, useWiki, WikiText } from './WikiMore';
+import { Actions, ActionButton, DetailTabs, InfoRows, Lead, NowBox, type DetailTab, type InfoRow } from './Detail';
+import { FactSheet, Hero, ImageGrid, Lightbox, useWiki, WikiText, type Wiki } from './WikiMore';
 
 interface Props {
   atlas: Atlas;
@@ -32,19 +33,6 @@ interface Props {
   onSheet?: (s: 'peek' | 'full') => void;
   /** Von hier kam man: eine Lebenszeit oder Epoche, zu der ein Knopf oben zurückführt. */
   back?: Selection;
-}
-
-function Facts({ items }: { items: [string, string][] }) {
-  return (
-    <dl className="panel-facts">
-      {items.map(([k, v]) => (
-        <div key={k}>
-          <dt>{k}</dt>
-          <dd>{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 const phaseSpan = (p: Phase) => formatSpan(p.from, p.to, p.approx);
@@ -80,6 +68,21 @@ function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: num
   );
 }
 
+/** Die Reiter, die es gibt: Steckbrief nur mit Angaben, Bilder erst ab zwei (eins steht schon oben). */
+function detailTabs(
+  wiki: Wiki,
+  overview: ReactNode,
+  facts: ReactNode | null,
+  time: ReactNode,
+): DetailTab[] {
+  const tabs: DetailTab[] = [{ id: 'overview', label: tx('Überblick', 'Overview'), content: overview }];
+  if (facts) tabs.push({ id: 'facts', label: tx('Steckbrief', 'Fact file'), content: facts });
+  tabs.push({ id: 'time', label: tx('Zeit', 'Time'), content: time });
+  if (wiki.pictures.length > 1)
+    tabs.push({ id: 'images', label: tx('Bilder', 'Images'), count: wiki.pictures.length, content: <ImageGrid wiki={wiki} /> });
+  return tabs;
+}
+
 function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Props, 'selection'>) {
   const active = civ.from <= year && year <= civ.to;
   const phase = active ? phaseAt(civ, year) : undefined;
@@ -87,10 +90,69 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   const distances = useMemo(() => civDistances(civ), [civ]);
   const story = useMemo(() => civStory(civ, atlas.rows), [civ, atlas.rows]);
   const others = useMemo(() => civOthers(contemporaries(atlas.civs, civ.from, civ.to, civ.id)), [civ, atlas.civs]);
-  const qid = qidOf('civ', civ.id);
+  const qid = qidOf('civ', civ.id) ?? undefined;
   const wiki = useWiki({ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en, wikidata: qid });
+  const factQid = qid ?? wiki.summary?.qid;
+  const status = active
+    ? tx(
+        `Besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren.`,
+        `Has existed for ${formatNumber(yearsBetween(civ.from, year))} years.`,
+      )
+    : year < civ.from
+      ? tx(
+          `Noch nicht entstanden, das dauert noch ${formatNumber(yearsBetween(year, civ.from))} Jahre.`,
+          `Not yet founded; that takes another ${formatNumber(yearsBetween(year, civ.from))} years.`,
+        )
+      : tx(
+          `Schon vergangen, seit ${formatNumber(yearsBetween(civ.to, year))} Jahren.`,
+          `Already gone, for ${formatNumber(yearsBetween(civ.to, year))} years.`,
+        );
+  const rows: InfoRow[] = [
+    ...(civ.capital ? [{ label: tx('Hauptorte', 'Centres'), value: t(civ.capital) }] : []),
+    ...(civ.peak ? [{ label: tx('Höhepunkt', 'Peak'), value: formatSpan(civ.peak[0], civ.peak[1]) }] : []),
+    { label: tx('Region', 'Region'), value: regionName(civ.region) },
+  ];
+  const overview = (
+    <>
+      <Lead>{t(civ.summary)}</Lead>
+      {phase ? <NowBox year={year} title={t(phase.name)} text={t(phase.text)} /> : <NowBox year={year} text={status} />}
+      <InfoRows rows={rows} />
+      <WikiText wiki={wiki} heading />
+    </>
+  );
+  const facts = factQid ? (
+    <FactSheet
+      qid={factQid}
+      kind="state"
+      skip={civ.capital ? ['P36'] : []}
+      atlas={atlas}
+      year={year}
+      current={{ kind: 'civ', id: civ.id }}
+      onSelect={onSelect}
+      onYear={onYear}
+    />
+  ) : null;
+  const time = (
+    <>
+      <Phases civ={civ} year={year} onYear={onYear} />
+      <LifeStory
+        story={story}
+        tone={civ.tone}
+        name={t(civ.name)}
+        phases={civ.phases}
+        heyday={civ.peak}
+        year={year}
+        onYear={onYear}
+        others={others}
+        onSelect={onSelect}
+      />
+      <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
+    </>
+  );
+  const atPeak = civ.peak && civ.peak[0] <= year && year <= civ.peak[1];
   return (
     <>
+      <Hero wiki={wiki} />
       <header className="panel-head">
         <span className="panel-eyebrow">
           {tx('Zivilisation', 'Civilization')} · {regionName(civ.region)}
@@ -104,70 +166,14 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
           {formatNumber(duration(civ))} {tx('Jahre', 'years')}
         </p>
       </header>
-      <LeadImage wiki={wiki} />
-      <p className="panel-text">{t(civ.summary)}</p>
-      <Facts
-        items={[
-          ...(civ.capital ? ([[tx('Hauptorte', 'Centres'), t(civ.capital)]] as [string, string][]) : []),
-          ...(civ.peak ? ([[tx('Höhepunkt', 'Peak'), formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
-        ]}
-      />
-      <div className="panel-now-box">
-        <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
-        {phase ? (
-          <>
-            <strong>{t(phase.name)}</strong>
-            <p>{t(phase.text)}</p>
-          </>
-        ) : (
-          <p>
-            {active
-              ? tx(
-                  `Besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren.`,
-                  `Has existed for ${formatNumber(yearsBetween(civ.from, year))} years.`,
-                )
-              : year < civ.from
-                ? tx(
-                    `Noch nicht entstanden, das dauert noch ${formatNumber(yearsBetween(year, civ.from))} Jahre.`,
-                    `Not yet founded; that takes another ${formatNumber(yearsBetween(year, civ.from))} years.`,
-                  )
-                : tx(
-                    `Schon vergangen, seit ${formatNumber(yearsBetween(civ.to, year))} Jahren.`,
-                    `Already gone, for ${formatNumber(yearsBetween(civ.to, year))} years.`,
-                  )}
-          </p>
-        )}
-      </div>
-      {jump !== undefined && !(civ.peak && civ.peak[0] <= year && year <= civ.peak[1]) && (
-        <button type="button" className="panel-action" onClick={() => onYear(jump)}>
-          {tx('Zum Höhepunkt springen', 'Jump to the peak')}
-        </button>
+      {jump !== undefined && !atPeak && (
+        <Actions>
+          <ActionButton icon="peak" primary onClick={() => onYear(jump)}>
+            {tx('Zum Höhepunkt', 'To the peak')}
+          </ActionButton>
+        </Actions>
       )}
-      <Phases civ={civ} year={year} onYear={onYear} />
-      <WikiText wiki={wiki} heading />
-      <FactSheet
-        qid={qid ?? wiki.summary?.qid}
-        kind="state"
-        skip={civ.capital ? ['P36'] : []}
-        atlas={atlas}
-        year={year}
-        current={{ kind: 'civ', id: civ.id }}
-        onSelect={onSelect}
-        onYear={onYear}
-      />
-      <LifeStory
-        story={story}
-        tone={civ.tone}
-        name={t(civ.name)}
-        phases={civ.phases}
-        heyday={civ.peak}
-        year={year}
-        onYear={onYear}
-        others={others}
-        onSelect={onSelect}
-      />
-      <Gallery wiki={wiki} />
-      <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
+      <DetailTabs label={t(civ.name)} tabs={detailTabs(wiki, overview, facts, time)} />
       <Lightbox wiki={wiki} />
     </>
   );
@@ -260,6 +266,9 @@ function Ties({ polity, atlas, onSelect }: { polity: Polity; atlas: Atlas; onSel
   );
 }
 
+const hasTies = (polity: Polity, atlas: Atlas) =>
+  atlas.relations.some((p) => p.relation!.a === polity.name || p.relation!.b === polity.name);
+
 /** Eine Beziehung selbst: wer mit wem und wie lange; eine Fläche oder ein Lebenslauf sagen hier nichts. */
 function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Props, 'selection'>) {
   const rel = polity.relation!;
@@ -275,21 +284,21 @@ function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Pro
         </p>
         <p className="panel-formal">{polity.name.replace(/^\((.*)\)$/, '$1')}</p>
       </header>
-      <p className="panel-text">
+      <Lead>
         {tx(
           'Auf der Karte gestrichelt: das Gebiet beider Staaten zusammen. Cliopatria führt die Beziehung als eigenen Eintrag.',
           'Dashed on the map: the area of both states together. Cliopatria keeps the relation as an entry of its own.',
         )}
-      </p>
-      {sides.map((p) => (
-        <button key={p.name} type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: p.name })}>
-          <span className="swatch" style={{ background: swatchFor(p.tone) }} />
-          <span className="panel-chip-text">
-            {p.label} <span className="panel-chip-phase">· {formatSpan(p.from, p.to)}</span>
-          </span>
-        </button>
-      ))}
-      <WikiText wiki={wiki} />
+      </Lead>
+      <InfoRows
+        rows={sides.map((p, i) => ({
+          label: i === 0 ? tx('Zwischen', 'Between') : tx('und', 'and'),
+          value: `${p.label} · ${formatSpan(p.from, p.to)}`,
+          swatch: swatchFor(p.tone),
+          onClick: () => onSelect({ kind: 'polity', name: p.name }),
+        }))}
+      />
+      <WikiText wiki={wiki} heading />
     </>
   );
 }
@@ -308,8 +317,58 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   const distances = useMemo(() => refDistances(r), [r]);
   const qid = qidOf('ref', r.id);
   const wiki = useWiki({ deTitle: deTitle('ref', r), enTitle: r.wiki.en, wikidata: qid });
+  const factQid = qid ?? wiki.summary?.qid;
+  const rows: InfoRow[] = [
+    ...(t(r.place) ? [{ label: tx('Ort', 'Place'), value: t(r.place) }] : []),
+    ...(civ
+      ? [
+          {
+            label: partOf,
+            value: phase ? `${t(civ.name)} · ${t(phase.name)}` : t(civ.name),
+            swatch: swatchFor(civ.tone),
+            onClick: () => onSelect({ kind: 'civ', id: civ.id }),
+          },
+        ]
+      : []),
+    ...(state
+      ? [
+          {
+            label: partOf,
+            value: state.label,
+            swatch: swatchFor(state.tone),
+            onClick: () => onSelect({ kind: 'polity', name: state.name }),
+          },
+        ]
+      : []),
+  ];
+  const overview = (
+    <>
+      {t(r.text) && <Lead>{t(r.text)}</Lead>}
+      <NowBox year={year} text={refNow(r, year)} />
+      <InfoRows rows={rows} />
+      <WikiText wiki={wiki} heading={Boolean(t(r.text))} />
+    </>
+  );
+  const facts = factQid ? (
+    <FactSheet
+      qid={factQid}
+      kind={r.kind}
+      atlas={atlas}
+      year={year}
+      current={{ kind: 'ref', id: r.id }}
+      onSelect={onSelect}
+      onYear={onYear}
+    />
+  ) : null;
+  const time = (
+    <>
+      <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
+      <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
+    </>
+  );
   return (
     <>
+      <Hero wiki={wiki} />
       <header className="panel-head">
         <span className="panel-eyebrow">
           {t(KIND_NAMES[r.kind])}
@@ -326,52 +385,17 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {length > 0 && ` · ${r.approx ? CIRCA[LANG] : ''}${formatNumber(length)} ${tx('Jahre', 'years')}`}
         </p>
       </header>
-      <LeadImage wiki={wiki} />
-      {t(r.text) && <p className="panel-text">{t(r.text)}</p>}
-      <WikiText wiki={wiki} />
-      <FactSheet
-        qid={qid ?? wiki.summary?.qid}
-        kind={r.kind}
-        atlas={atlas}
-        year={year}
-        current={{ kind: 'ref', id: r.id }}
-        onSelect={onSelect}
-        onYear={onYear}
-      />
-      <div className="panel-now-box">
-        <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
-        <p>{refNow(r, year)}</p>
-      </div>
-      {!inside && (
-        <button type="button" className="panel-action" onClick={() => onYear(mid)}>
-          {tx(`Zu ${formatYear(mid)} springen`, `Jump to ${formatYear(mid)}`)}
-        </button>
-      )}
-      {civ && (
-        <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
-          <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          <span className="panel-chip-text">
-            {partOf}: {t(civ.name)} {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
-          </span>
-        </button>
-      )}
-      {state && (
-        <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: state.name })}>
-          <span className="swatch" style={{ background: swatchFor(state.tone) }} />
-          <span className="panel-chip-text">
-            {partOf}: {state.label}
-          </span>
-        </button>
-      )}
-      <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'place', at: r.at, ref: r.id })}>
-        <span className="kind-badge" data-kind="place">
-          <KindIcon kind="place" size={12} />
-        </span>
-        {tx('Wer herrschte hier?', 'Who ruled here?')}
-      </button>
-      <Gallery wiki={wiki} />
-      <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
-      <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
+      <Actions>
+        {!inside && (
+          <ActionButton icon="jump" primary onClick={() => onYear(mid)}>
+            {tx(`Zu ${formatYearShort(mid)}`, `To ${formatYearShort(mid)}`)}
+          </ActionButton>
+        )}
+        <ActionButton icon="place" onClick={() => onSelect({ kind: 'place', at: r.at, ref: r.id })}>
+          {tx('Wer herrschte hier?', 'Who ruled here?')}
+        </ActionButton>
+      </Actions>
+      <DetailTabs label={t(r.name)} tabs={detailTabs(wiki, overview, facts, time)} />
       <Lightbox wiki={wiki} />
     </>
   );
@@ -394,8 +418,73 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
   const exists = polity.from <= year && year <= polity.to;
   const wiki = useWiki({ wikidata: polity.wikidata, enTitle: polity.wikipedia });
+  const factQid = polity.wikidata ?? wiki.summary?.qid;
+  const phase = civ ? phaseAt(civ, year) : undefined;
+  const status = now
+    ? tx(`Fläche etwa ${formatArea(now.area)}.`, `Area about ${formatArea(now.area)}.`)
+    : exists
+      ? tx('Besteht, ohne bekannte Grenzen in diesem Jahr.', 'Exists, without known borders this year.')
+      : year < polity.from
+        ? tx(
+            `Noch nicht gegründet, das dauert noch ${formatNumber(yearsBetween(year, polity.from))} Jahre.`,
+            `Not yet founded; that takes another ${formatNumber(yearsBetween(year, polity.from))} years.`,
+          )
+        : tx(
+            `Schon vergangen, seit ${formatNumber(yearsBetween(polity.to, year))} Jahren.`,
+            `Already gone, for ${formatNumber(yearsBetween(polity.to, year))} years.`,
+          );
+  const rows: InfoRow[] = [
+    ...(civ
+      ? [
+          {
+            label: tx('Zivilisation', 'Civilization'),
+            value: phase ? `${t(civ.name)} · ${t(phase.name)}` : t(civ.name),
+            swatch: swatchFor(civ.tone),
+            onClick: () => onSelect({ kind: 'civ', id: civ.id }),
+          },
+        ]
+      : []),
+    ...(story.peak
+      ? [{ label: tx('Am größten', 'Largest'), value: `${formatYear(story.peak.year)} · ${formatArea(story.peak.area)}` }]
+      : []),
+  ];
+  const overview = (
+    <>
+      <WikiText wiki={wiki} />
+      <NowBox year={year} text={status} />
+      <InfoRows rows={rows} />
+    </>
+  );
+  const ties = hasTies(polity, atlas);
+  const facts =
+    factQid || ties ? (
+      <FactSheet
+        qid={factQid}
+        kind="state"
+        atlas={atlas}
+        year={year}
+        current={{ kind: 'polity', name: polity.name }}
+        onSelect={onSelect}
+        onYear={onYear}
+      >
+        <Ties polity={polity} atlas={atlas} onSelect={onSelect} />
+      </FactSheet>
+    ) : null;
+  const time = (
+    <LifeStory
+      story={story}
+      tone={polity.tone}
+      name={polity.label}
+      year={year}
+      onYear={onYear}
+      others={others.list}
+      othersTitle={others.title}
+      onSelect={onSelect}
+    />
+  );
   return (
     <>
+      <Hero wiki={wiki} />
       <header className="panel-head">
         <span className="panel-eyebrow">{tx('Staat', 'State')}</span>
         <h2>
@@ -407,46 +496,14 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         </p>
         {polity.label !== polity.name.replace(/^\((.*)\)$/, '$1') && <p className="panel-formal">{polity.name}</p>}
       </header>
-      <LeadImage wiki={wiki} />
-      {civ && (
-        <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
-          <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          <span className="panel-chip-text">
-            {tx('Gehört zu', 'Part of')}: {t(civ.name)}{' '}
-            {phaseAt(civ, year) && <span className="panel-chip-phase">· {t(phaseAt(civ, year)!.name)}</span>}
-          </span>
-        </button>
+      {story.peak && year !== story.peak.year && (
+        <Actions>
+          <ActionButton icon="peak" primary={!exists} onClick={() => onYear(story.peak!.year)}>
+            {tx(`Größte Ausdehnung ${formatYearShort(story.peak.year)}`, `Largest extent ${formatYearShort(story.peak.year)}`)}
+          </ActionButton>
+        </Actions>
       )}
-      <WikiText wiki={wiki} />
-      <FactSheet
-        qid={polity.wikidata ?? wiki.summary?.qid}
-        kind="state"
-        atlas={atlas}
-        year={year}
-        current={{ kind: 'polity', name: polity.name }}
-        onSelect={onSelect}
-        onYear={onYear}
-      />
-      <Facts
-        items={[
-          [
-            tx(`Fläche ${formatYear(year)}`, `Area in ${formatYear(year)}`),
-            now ? `${CIRCA[LANG]}${formatArea(now.area)}` : exists ? tx('besteht', 'exists') : tx('nicht auf der Karte', 'not on the map'),
-          ],
-        ]}
-      />
-      <LifeStory
-        story={story}
-        tone={polity.tone}
-        name={polity.label}
-        year={year}
-        onYear={onYear}
-        others={others.list}
-        othersTitle={others.title}
-        onSelect={onSelect}
-      />
-      <Ties polity={polity} atlas={atlas} onSelect={onSelect} />
-      <Gallery wiki={wiki} />
+      <DetailTabs label={polity.label} tabs={detailTabs(wiki, overview, facts, time)} />
       <Lightbox wiki={wiki} />
     </>
   );
@@ -517,7 +574,7 @@ export function InfoPanel(props: Props) {
       {...(sheet === 'peek' ? swipe : {})}
     >
       {sheet && <div className="sheet-grip" aria-hidden="true" {...(sheet === 'full' ? swipe : {})} />}
-      <div className={sheet ? 'sheet-actions' : undefined}>
+      <div className={sheet ? 'sheet-actions' : 'panel-top'}>
         {sheet && (
           <button
             type="button"
@@ -564,13 +621,14 @@ export function InfoPanel(props: Props) {
           </button>
         )}
         {civ ? (
-          <CivView civ={civ} {...props} />
+          // Ein neuer Eintrag beginnt wieder beim Überblick
+          <CivView key={civ.id} civ={civ} {...props} />
         ) : r ? (
-          <RefView r={r} {...props} />
+          <RefView key={r.id} r={r} {...props} />
         ) : polity?.relation ? (
           <RelationView polity={polity} {...props} />
         ) : polity ? (
-          <PolityView polity={polity} {...props} />
+          <PolityView key={polity.name} polity={polity} {...props} />
         ) : place ? (
           <PlaceView at={place.at} refId={place.ref} {...props} />
         ) : life ? (

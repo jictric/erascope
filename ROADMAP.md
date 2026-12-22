@@ -461,6 +461,12 @@ Built so far:
   into its time. A new selection now starts at the top of the panel. Open: whether teachers want the images
   without a network to Wikimedia (some school networks filter), and whether the fact file should name its
   source per line.
+- Tidier panel (asked for on 22 December 2026, "zu unübersichtlich"; of three layouts the tabs were chosen):
+  like a place in a maps app, a cover image, title, one row of actions and four tabs, "Überblick",
+  "Steckbrief", "Zeit" and "Bilder". The overview keeps the text, the box for the selected year and key facts
+  as rows. Everything about time (phases, chart, distances, contemporaries) moved to "Zeit", the images from a
+  strip to a grid of their own. Open: whether students find "Zeit" without a hint, and whether a tab should be
+  remembered when going from one entry to the next.
 
 #### Unit: civilizations
 
