@@ -483,7 +483,11 @@ export default function App() {
             type="button"
             className="moments-toggle card"
             aria-pressed={showMoments}
-            title={tx('Karten mit dem, was zur selben Zeit geschah', 'Cards with what happened at the same time')}
+            aria-label={tx('Zur selben Zeit', 'At the same time')}
+            title={tx(
+              'Karten auf der Karte: wer lebte, was gebaut wurde und was geschah, zur selben Zeit. Ein- und ausschalten.',
+              'Cards on the map: who lived, what was built and what happened at the same time. Switch on and off.',
+            )}
             onClick={toggleMoments}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -496,13 +500,15 @@ export default function App() {
                 strokeLinejoin="round"
               />
             </svg>
-            {tx('Zur selben Zeit', 'At the same time')}
+            <span className="toggle-label">{tx('Zur selben Zeit', 'At the same time')}</span>
+            <span className="toggle-pip" aria-hidden="true" />
           </button>
           <button
             type="button"
             className="moments-toggle card"
             aria-pressed={streams}
-            title={tx('Alle Zivilisationen nebeneinander durch die Zeit', 'All civilizations side by side through time')}
+            aria-label={tx('Zeitleiste', 'Timeline')}
+            title={tx('Zeitleiste: alle Zivilisationen nebeneinander durch die Zeit', 'Timeline: all civilizations side by side through time')}
             onClick={toggleStreams}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -514,7 +520,7 @@ export default function App() {
                 strokeLinecap="round"
               />
             </svg>
-            {tx('Ströme', 'Streams')}
+            <span className="toggle-label">{tx('Zeitleiste', 'Timeline')}</span>
           </button>
         </div>
       )}

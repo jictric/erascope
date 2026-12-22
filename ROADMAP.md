@@ -436,6 +436,11 @@ Built so far:
   slider, with the boundary years below (800 v., 500, 1500, 1800); a narrow one uses a short form
   ("Hochkulturen", "Fr. Neuzeit"). Clicking an epoch there opens its panel and keeps the clicked year. On the
   phone the name below the bar is a button. The number sections stay as the scale.
+- Clearer controls: "Ströme" is now "Zeitleiste" (the word from school), the map style button says
+  "Kartenstil" instead of the name of the current style, and "Zur selben Zeit" shows a small switch, so it
+  reads as on and off. On iPads and laptops below 1,260 px the panel used to lie under the search bar, its
+  close button hidden; now it starts below the bar, and below 1,000 px the switches shrink to their icons. The
+  search placeholder names an epoch ("Rom, Mittelalter, 1492"), and "Mittelalter" is among the examples.
 - Seven new reference points for topics from class that were missing: the Hanseatic League, the Atlantic slave
   trade, Luther's 95 theses, the founding of the German Empire, Hitler becoming chancellor, the founding of the
   two German states and reunification. The Battle of the Teutoburg Forest is also found as "Germanen" and

@@ -71,8 +71,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   around the selected year, at their places; the selected one is dark and always shown. "At the same time"
   spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. Cards
   never cover each other or the controls, state labels make way for them, and they hide while playing. The
-  button "Zur selben Zeit" switches them off. Clicking a card opens it in the panel without changing the year.
-- **Streams:** the button "Ströme" opens all civilizations as bands flowing side by side through time, above
+  button "Zur selben Zeit", with a small switch in it, turns them off. Clicking a card opens it in the panel
+  without changing the year.
+- **Streams:** the button "Zeitleiste" (timeline, the word used in school) opens all civilizations as bands flowing side by side through time, above
   the time slider and on the same time axis. Each region has its own lane (from the Americas in the west to
   Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its
   peak and thin white lines mark its phases. Hover a band for its phase in that year; click it to jump there and
@@ -151,7 +152,7 @@ Erascope opens in the present (2024) and frames the states of that year.
   years (250 years apart early on, 10 in modern times).
 - **Zoom:** mouse wheel, dragging or the buttons at the bottom right; the lowest button frames the states of
   the year again.
-- **Map style:** the button next to the language (on phones in the menu) switches between Clear (light and
+- **Map style:** the button "Kartenstil" next to the language (on phones in the menu) switches between Clear (light and
   flat, the default), Atlas (paper, watercolor tones and serif labels like an old atlas) and Night (dark sea,
   muted states, light labels). The map redraws at once and the choice is remembered; swatches, the life story
   and the streams take the colors of the chosen style. Night also darkens the controls: cards, slider, panel
@@ -159,6 +160,9 @@ Erascope opens in the present (2024) and frames the states of that year.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
   `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`, a lifetime as
   `?jahr=1990&geboren=1990`, an epoch as `?jahr=1200&epoche=mittelalter`).
+- **Tablets and small laptops:** below 1,260 px the panel starts under the search bar instead of beside it, so
+  its head and close button stay free; below 1,000 px the two switches show only their icons and the search
+  gets the room.
 - **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or
   off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the epoch
   below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up

@@ -54,7 +54,7 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
   }
 }
 
-const EXAMPLES = [tx('Pyramiden', 'Pyramids'), 'Maya', 'Caesar', '1492', tx('geboren 1990', 'born 1990')];
+const EXAMPLES = [tx('Pyramiden', 'Pyramids'), tx('Mittelalter', 'Middle Ages'), 'Maya', '1492', tx('geboren 1990', 'born 1990')];
 
 export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -112,7 +112,7 @@ export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showList && results.length ? optionId(active) : undefined}
-          placeholder={tx('Suche: Pyramiden, Maya, Caesar, 1492 …', 'Search: pyramids, Maya, Caesar, 1492 …')}
+          placeholder={tx('Suche: Rom, Mittelalter, 1492 …', 'Search: Rome, Middle Ages, 1492 …')}
           value={query}
           autoFocus={autoFocus}
           autoComplete="off"

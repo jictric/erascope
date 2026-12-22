@@ -14,7 +14,7 @@ interface Props {
   search: ReactNode;
   showMoments: boolean;
   onToggleMoments: () => void;
-  /** Öffnet die Ströme als Ebene über der ganzen Ansicht. */
+  /** Öffnet die Zeitleiste (die Ströme) als Ebene über der ganzen Ansicht. */
   onStreams: () => void;
 }
 
@@ -99,7 +99,7 @@ export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, sho
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="grow">{tx('Ströme', 'Streams')}</span>
+              <span className="grow">{tx('Zeitleiste', 'Timeline')}</span>
             </button>
             <LangSwitch className="phone-menu-item" />
             <div className="phone-menu-styles">

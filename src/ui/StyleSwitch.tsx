@@ -67,14 +67,14 @@ export function StyleSwitch() {
         type="button"
         className="lang-switch"
         aria-expanded={open}
-        title={tx('Kartenstil wählen', 'Choose map style')}
+        title={tx(`Kartenstil wählen, jetzt: ${t(current.name)}`, `Choose map style, now: ${t(current.name)}`)}
         onClick={() => setOpen((o) => !o)}
       >
         <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           <path d="M3 13l9 5 9-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </svg>
-        {t(current.name)}
+        {tx('Kartenstil', 'Map style')}
       </button>
       {open && (
         <div className="style-pop card">

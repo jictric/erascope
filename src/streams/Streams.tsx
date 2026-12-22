@@ -217,14 +217,14 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   return (
     <div className={`streams${scroll ? ' is-scroll' : ''}`}>
       <div className="streams-head">
-        <h2 className="streams-title">{tx('Ströme', 'Streams')}</h2>
+        <h2 className="streams-title">{tx('Zeitleiste', 'Timeline')}</h2>
         <p className="streams-note">
           {tx(
             'Jede Region eine Bahn, die Breite zeigt die Fläche. Kräftig: die Blütezeit.',
             'One lane per region, the width shows the area. Darker: the heyday.',
           )}
         </p>
-        <button type="button" className="streams-close" aria-label={tx('Ströme schließen', 'Close streams')} onClick={onClose}>
+        <button type="button" className="streams-close" aria-label={tx('Zeitleiste schließen', 'Close timeline')} onClick={onClose}>
           <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
@@ -237,8 +237,8 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
           className="streams-plot"
           role="img"
           aria-label={tx(
-            `Ströme der Zivilisationen, ${layout.lanes.length} Regionen von ${formatYear(layout.years[0])} bis ${layout.years[n - 1]}`,
-            `Streams of civilizations, ${layout.lanes.length} regions from ${formatYear(layout.years[0])} to ${layout.years[n - 1]}`,
+            `Zeitleiste der Zivilisationen, ${layout.lanes.length} Regionen von ${formatYear(layout.years[0])} bis ${layout.years[n - 1]}`,
+            `Timeline of civilizations, ${layout.lanes.length} regions from ${formatYear(layout.years[0])} to ${layout.years[n - 1]}`,
           )}
           style={scroll ? { width: SCROLL_W } : undefined}
           onPointerDown={(e) => {

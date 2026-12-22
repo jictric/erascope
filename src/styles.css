@@ -1544,7 +1544,8 @@ button {
 
 .search {
   position: relative;
-  width: clamp(220px, calc(100vw - 990px), 380px);
+  /* Was neben der Suche bis zum Panel Platz braucht: Jahreskarte, beide Schalter, Abstände und das Panel */
+  width: clamp(220px, calc(100vw - 1040px), 380px);
 }
 
 .search-field {
@@ -1680,6 +1681,63 @@ button {
   background: var(--accent-soft);
   border-color: rgba(37, 99, 235, 0.25);
   color: var(--accent-ink);
+}
+
+/* Kleiner Schalter im Knopf: zeigt ohne Erklärung, dass er etwas an- und ausschaltet */
+.toggle-pip {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--line-strong);
+  transition: background 150ms ease;
+}
+
+.toggle-pip::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: transform 150ms ease;
+}
+
+[aria-pressed='true'] > .toggle-pip {
+  background: var(--accent);
+}
+
+[aria-pressed='true'] > .toggle-pip::after {
+  transform: translateX(10px);
+}
+
+/*
+ * Tablets und kleine Laptops: Die Leiste oben reicht bis dorthin, wo das Panel steht. Das Panel beginnt darum
+ * unter ihr, sonst lägen sein Kopf und der Knopf zum Schließen hinter Suche und Schaltern.
+ */
+@media (max-width: 1259px) {
+  .app:not(.is-phone) .panel {
+    top: 76px;
+    max-height: calc(100% - 76px - var(--bottom, 176px));
+  }
+}
+
+/* Noch schmaler: Die Schalter zeigen nur ihr Zeichen (und den kleinen Schalter), die Suche bekommt den Platz */
+@media (max-width: 1000px) {
+  .app:not(.is-phone) .toggle-label {
+    display: none;
+  }
+
+  .app:not(.is-phone) .moments-toggle {
+    padding: 0 12px;
+  }
+
+  .app:not(.is-phone) .search {
+    width: calc(100vw - 320px - 20px - 180px);
+  }
 }
 
 /* ---------- Arten: Form und Farbe, nie Größe ---------- */
