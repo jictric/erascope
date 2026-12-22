@@ -147,7 +147,12 @@ export interface DrawState {
   labelFor: (row: PolityRow) => string;
   /** Bereiche unter Bedienelementen: dort keine Beschriftung. */
   obstacles: Rect[];
+  /** Beim Folgen einer Zivilisation: Staaten, die zurücktreten. */
+  dimmed?: (row: PolityRow) => boolean;
 }
+
+/** So deckend zeichnen sich Staaten, die beim Folgen zurücktreten. */
+const DIM_ALPHA = 0.3;
 
 /** Zeichnet ein Bild und gibt die Punkte zurück, damit man sie anklicken kann. */
 export function drawMap(s: DrawState): Dot[] {
@@ -179,9 +184,11 @@ export function drawMap(s: DrawState): Dot[] {
   for (const r of shapes) {
     const g = rowGeo(scene, r);
     const f = fillFor(r.tone, r.area);
+    const dim = s.dimmed?.(r) ? DIM_ALPHA : 1;
+    ctx.globalAlpha = dim;
     ctx.fillStyle = f.fill;
     ctx.fill(g.path, 'evenodd');
-    ctx.globalAlpha = f.strokeAlpha;
+    ctx.globalAlpha = f.strokeAlpha * dim;
     ctx.strokeStyle = f.stroke;
     ctx.lineWidth = f.strokeWidth * px;
     ctx.stroke(g.path);
@@ -220,6 +227,7 @@ export function drawMap(s: DrawState): Dot[] {
     const y = g.centroid[1] * k + view.y;
     if (!Number.isFinite(x) || x < -10 || y < -10 || x > scene.width + 10 || y > scene.height + 10) continue;
     const strong = s.isSelected(r) || r.id === s.hoverId;
+    ctx.globalAlpha = s.dimmed?.(r) && !strong ? DIM_ALPHA : 1;
     ctx.beginPath();
     ctx.arc(x, y, strong ? DOT_RADIUS + 1.9 : DOT_RADIUS, 0, Math.PI * 2);
     ctx.fillStyle = STRONG[r.tone];
@@ -227,6 +235,7 @@ export function drawMap(s: DrawState): Dot[] {
     ctx.lineWidth = strong ? 2 : 1.5;
     ctx.strokeStyle = strong ? OUTLINE : HALO;
     ctx.stroke();
+    ctx.globalAlpha = 1;
     dots.push({ row: r, x, y });
   }
 
@@ -281,11 +290,13 @@ function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
     seen.add(text);
     rank++;
 
+    ctx.globalAlpha = s.dimmed?.(r) && !sel ? 0.5 : 1;
     ctx.strokeStyle = 'rgba(255,255,255,0.92)';
     ctx.lineWidth = 3.5;
     ctx.strokeText(label, cx, cy);
     ctx.fillStyle = caps || sel ? INK : INK_SOFT;
     ctx.fillText(label, cx, cy);
+    ctx.globalAlpha = 1;
   }
   if (spacing) (ctx as LetterCtx).letterSpacing = '0px';
 }

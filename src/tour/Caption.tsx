@@ -45,7 +45,8 @@ export function Caption({ stop, index, count, followName, holding, onPrev, onNex
         <span className="caption-year">{formatYear(stop.year)}</span> · {where}
       </p>
       <h2 className="caption-title">{t(stop.title)}</h2>
-      <p className="caption-text">{t(stop.text)}</p>
+      {/* Beim Folgen steht der Text der Phase schon im Panel */}
+      {!followName && <p className="caption-text">{t(stop.text)}</p>}
       <div className="caption-foot">
         <button type="button" className="caption-nav" onClick={onPrev} disabled={index === 0} aria-label="Voriges Kapitel">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">

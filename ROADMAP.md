@@ -252,7 +252,9 @@ checking the texts, and the points below.
   the slider. Dragging the slider ends a stop and play eases in again from there. With Reduce Motion, play keeps
   the steps to round years.
 - Follow a civilization: with a civilization selected, play only runs through its time and stops at each phase.
-  The panel stays open. The rest of the map does not step back yet.
+  The panel stays open. While it plays or holds, every other state fades to 30 % (labels to half), so the
+  civilization stands out. The caption then shows only year, phase and title; the phase text is already in the
+  panel next to it.
 - The chapter texts are AI drafts like the others.
 
 Seen while building step 3: each lane is as high as its busiest moment, and Europe's busiest moment is modern
@@ -339,8 +341,9 @@ civilizations do this via `match` patterns) and adds what Cliopatria lacks:
 #### Play as a documentary
 
 - Documentary mode, chapters and following an empire (see [Play](#play)).
-- Open: whether the chapters should stay a fixed list or come from the best-known reference points; whether
-  following an empire should dim the rest of the map; a caption that repeats the panel while following.
+- Following an empire dims the rest of the map, and its caption no longer repeats the panel.
+- Decided: the chapters stay a fixed, curated list. Generating them from the best-known reference points would
+  pick stops by fame, not by what changes the picture, and their texts would be unchecked.
 
 #### Test questions
 

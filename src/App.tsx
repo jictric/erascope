@@ -250,6 +250,7 @@ export default function App() {
           year={year}
           selectedName={selection?.kind === 'polity' ? selection.name : undefined}
           selectedCiv={selection?.kind === 'civ' ? selection.id : chapterStop?.civ}
+          focusCiv={tour.follow && (playing || chapterStop) ? tour.follow : undefined}
           labelFor={labelFor}
           spanFor={spanFor}
           onPick={(name) => {

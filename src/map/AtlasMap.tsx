@@ -49,6 +49,8 @@ interface Props {
   year: number;
   selectedName?: string;
   selectedCiv?: string;
+  /** Beim Folgen: Diese Zivilisation bleibt kräftig, alles andere tritt zurück. */
+  focusCiv?: string;
   labelFor: (row: PolityRow) => string;
   spanFor: (name: string) => string;
   onPick: (name: string | null) => void;
@@ -118,6 +120,7 @@ export function AtlasMap({
   year,
   selectedName,
   selectedCiv,
+  focusCiv,
   labelFor,
   spanFor,
   onPick,
@@ -174,9 +177,11 @@ export function AtlasMap({
     [selectedName, selectedCiv],
   );
 
+  const dimmed = useMemo(() => (focusCiv ? (r: PolityRow) => r.civ !== focusCiv : undefined), [focusCiv]);
+
   // Alles, was der Zeichner braucht, in einer Ref, damit Zoom-Frames nicht neu rendern
-  const live = useRef({ rows, isSelected, labelFor, obstacles, moments, hoverId: undefined as number | undefined });
-  live.current = { rows, isSelected, labelFor, obstacles, moments, hoverId: hover?.row.id };
+  const live = useRef({ rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: undefined as number | undefined });
+  live.current = { rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: hover?.row.id };
 
   /** Legt die Karten für die aktuelle Ansicht und gibt die belegten Flächen zurück. */
   const layoutMoments = useCallback(
@@ -282,7 +287,7 @@ export function AtlasMap({
 
   useEffect(() => {
     draw();
-  }, [rows, isSelected, hover, obstacles, year, moments, draw]);
+  }, [rows, isSelected, dimmed, hover, obstacles, year, moments, draw]);
 
   useEffect(() => {
     document.fonts?.ready.then(() => {

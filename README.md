@@ -77,7 +77,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   rests on the caption, the ring stands still. The dots on the slider are the chapters: click one to jump there.
   "Mehr dazu" opens the topic in the panel. Dragging the slider ends a stop and play goes on from there.
 - **Follow a civilization:** with a civilization selected, play runs through its time only and stops at the
-  start of each of its phases; the dots on the slider then mark its phases.
+  start of each of its phases; the dots on the slider then mark its phases. While it plays, every other state
+  fades back so the civilization stands out, and the caption only names the phase because the panel already
+  tells it.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
   Up/Down for a hundred) or play. The slider is split into eras that get more room where more happens; the
   curve above it shows how many borders change. Typing a year into "Gehe zu Jahr" (e.g. `44 v. Chr.`, `-753`,
