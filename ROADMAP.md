@@ -206,8 +206,9 @@ Done:
 
 The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
 
-Status on 21 December 2026, all 4 steps done: the data, the search field and the cards, the streams, play as a
-documentary. What is left for phase 2: checking the texts, distances in time, and the points below.
+Status on 22 December 2026, all 4 steps done: the data, the search field and the cards, the streams, play as a
+documentary; distances in time are built too. What is left for phase 2: closing the gap in events (see below),
+checking the texts, and the points below.
 
 - 47 civilizations in `src/data/civilizations.json` with phases, peak span, region and a point on the map;
   39 are tied to Cliopatria states, 8 have no known borders and appear as points.
@@ -263,6 +264,19 @@ Seen while building step 2: in the present the cards mostly show modern countrie
 fame counts their "History of …" articles; and the list "at the same time" puts Europe first. Both come from
 the fame measure (see [Open points: data](#open-points-data)).
 
+#### Feedback after phase 2: too little to do
+
+Said on 22 December 2026: right now Erascope offers little. You watch and read the documentary once, scroll and
+look at the time slider for a bit, search for a few things, and the search does not find everything because only
+145 reference points are entered.
+
+- Next: close the gap in events. Import well-known events, people, buildings and inventions from Wikidata
+  (about 4,000, chosen by the number of Wikipedia languages), with the Wikidata short description and the
+  Wikipedia extract on click instead of own texts. Script `scripts/import-refs.mjs` (`npm run refs`), queried
+  through QLever because the Wikidata Query Service stops such queries after 60 seconds.
+- Keep in mind: Erascope needs more things you can do with it and more reasons to come back. Not designed yet;
+  collect ideas once the events are in.
+
 #### Unit: civilizations
 
 Decided in the second interview. Comparisons are built on about 40 to 60 curated civilizations (Ancient Egypt,
@@ -303,6 +317,24 @@ civilizations do this via `match` patterns) and adds what Cliopatria lacks:
 
 - Comparisons that make a point in time tangible: "Cleopatra lived closer to the Moon landing than to the
   building of the pyramids", "For Caesar the pyramids were older than Caesar is for us".
+- Built (`src/lib/distances.ts`, section "Abstände in der Zeit" in the panel). Three kinds, shown as labelled
+  bars instead of sentences, because German needs articles that names in the data do not carry ("näher an der
+  Mondlandung"):
+  - "Was näher liegt": the oldest anchor of the same civilization at least 1,000 years earlier, and the newest
+    very well-known anchor from 1900 on that is closer. Cleopatra: Great Pyramid 2,500 years back, World Wide
+    Web 2,000 years ahead.
+  - "Gleich weit zurück": something at least 100 years older from the same civilization or region, and something
+    just as far back from today (within 3 %). Caesar: Alexander the Great, as far back as George Washington is
+    for us.
+  - "Wie lange" for civilizations (and long events): the duration next to a well-known civilization of the same
+    time that has ended, preferably from the same region (Rome next to Egypt, the Maya next to the Aztecs), and
+    next to "from X until today".
+- Anchors are the own reference points (persons at the middle of their lives) and, from the Wikidata import,
+  very well-known events, buildings and inventions of at most 30 years. Entries without a civilization belong to
+  the nearest civilization of their time within 1,500 km, so Ötzi is not compared with Genghis Khan. Where no
+  fitting anchor exists, nothing is shown (Genghis Khan and the Buddha have none yet with the 145 own entries).
+- Open: whether comparisons should also appear in the documentary captions; a tool to compare any two things
+  chosen by the user.
 
 #### Play as a documentary
 

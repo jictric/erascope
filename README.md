@@ -92,6 +92,11 @@ Erascope opens in the present (2024) and frames the states of that year.
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
   built"), the civilization it belongs to and what else happened at the same time.
+- **Distances in time:** the panel of a reference point or civilization shows comparisons as small bars. "Was
+  näher liegt": Cleopatra lived closer to the World Wide Web than to the Great Pyramid. "Gleich weit zurück":
+  for Caesar, Alexander the Great lay as far back as George Washington does for us. "Wie lange": Rome lasted
+  1,228 years, Ancient Egypt 3,070, as long as from Charlemagne until today. The names are links, and a line
+  says how many generations ago it was.
 - **Watch the changes:** borders crossfade while you scrub; while playing they switch year by year. With
   "reduce motion" switched on in the system, borders switch, the camera jumps and play moves in steps to round
   years (250 years apart early on, 10 in modern times).
@@ -120,6 +125,7 @@ src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year
+src/lib/distances.ts        distances in time: comparisons that make a point in time tangible
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)

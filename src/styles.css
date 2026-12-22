@@ -922,6 +922,88 @@ button {
   color: var(--muted);
 }
 
+/* Abstände in der Zeit: beschriftete Balken, der eigene in Akzentfarbe */
+.dist-ago {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.dist {
+  margin-top: 12px;
+}
+
+.dist-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.dist-bar + .dist-bar {
+  margin-top: 8px;
+}
+
+.dist-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.dist-names {
+  min-width: 0;
+}
+
+.dist-arrow {
+  margin: 0 5px;
+  color: var(--muted);
+}
+
+.dist-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dist-link:hover {
+  text-decoration: underline;
+}
+
+.dist-years {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dist-track {
+  margin-top: 4px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.dist-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #9ca3af;
+}
+
+.dist-track span.is-own {
+  background: var(--accent);
+}
+
 .panel-list {
   margin: 0 -8px;
   padding: 0;

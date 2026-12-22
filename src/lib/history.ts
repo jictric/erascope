@@ -123,7 +123,9 @@ export interface Ref {
   place: Text;
   text: Text;
   civ?: string;
-  wiki: { en: string; de?: string };
+  wiki: { en?: string; de?: string };
+  /** Nur bei Einträgen aus dem Wikidata-Import: Zahl der Sprachausgaben, als Maß für Bekanntheit. */
+  sitelinks?: number;
 }
 
 export interface WikidataEntry {

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
+import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
 import { peakYear } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { momentsAt, type Moment } from '../lib/sametime';
@@ -89,6 +90,81 @@ function Concurrent({
   );
 }
 
+const DISTANCE_TITLES: Record<ComparisonType, string> = {
+  same: 'Gleich weit zurück',
+  closer: 'Was näher liegt',
+  length: 'Wie lange',
+};
+
+/** Ein Name im Vergleich; was es auf der Karte gibt, lässt sich anklicken. */
+function MarkName({ m, current, onSelect }: { m: Mark; current: Selection; onSelect: (s: Selection) => void }) {
+  if (!m.select || JSON.stringify(m.select) === JSON.stringify(current)) return <span>{m.label}</span>;
+  const select = m.select;
+  return (
+    <button type="button" className="dist-link" title={formatYear(m.year)} onClick={() => onSelect(select)}>
+      {m.label}
+    </button>
+  );
+}
+
+/** Abstände in der Zeit: Vergleiche als Balken, der eigene hervorgehoben. */
+function Distances({
+  list,
+  since,
+  current,
+  onSelect,
+}: {
+  list: Comparison[];
+  since?: number;
+  current: Selection;
+  onSelect: (s: Selection) => void;
+}) {
+  if (!list.length && since === undefined) return null;
+  const back = since !== undefined ? ago(since) : undefined;
+  return (
+    <div className="panel-section">
+      <h3 className="panel-h3">Abstände in der Zeit</h3>
+      {back && back.years >= 50 && (
+        <p className="dist-ago">
+          Vor rund {formatNumber(roundYears(back.years))} Jahren, etwa {formatNumber(back.generations)} Generationen.
+        </p>
+      )}
+      {list.map((c) => {
+        const max = Math.max(...c.bars.map((b) => b.years));
+        return (
+          <div className="dist" key={c.type}>
+            <p className="dist-title">
+              {DISTANCE_TITLES[c.type]}
+              {c.type === 'same' && ` · je rund ${formatNumber(roundYears(c.bars[0].years))} Jahre`}
+            </p>
+            {c.bars.map((b, i) => (
+              <div className="dist-bar" key={i}>
+                <div className="dist-label">
+                  <span className="dist-names">
+                    {b.parts.map((m, j) => (
+                      <Fragment key={j}>
+                        {j > 0 && <span className="dist-arrow">→</span>}
+                        <MarkName m={m} current={current} onSelect={onSelect} />
+                      </Fragment>
+                    ))}
+                  </span>
+                  {c.type !== 'same' && (
+                    // Dauern sind Daten und stehen genau da; Abstände zwischen Lebensmitten nur gerundet
+                    <span className="dist-years">{formatNumber(c.type === 'length' ? b.years : roundYears(b.years))} Jahre</span>
+                  )}
+                </div>
+                <div className="dist-track" aria-hidden="true">
+                  <span className={b.own ? 'is-own' : undefined} style={{ width: `${(c.type === 'same' ? 1 : b.years / max) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Facts({ items }: { items: [string, string][] }) {
   return (
     <dl className="panel-facts">
@@ -139,6 +215,7 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   const active = civ.from <= year && year <= civ.to;
   const phase = active ? phaseAt(civ, year) : undefined;
   const jump = peakYear(civ, atlas.rows);
+  const distances = useMemo(() => civDistances(civ), [civ]);
   return (
     <>
       <header className="panel-head">
@@ -182,6 +259,7 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         </button>
       )}
       <Phases civ={civ} year={year} onYear={onYear} />
+      <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
       <WikiBlock refInfo={{ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en }} />
       <Concurrent span={[civ.from, civ.to]} exclude={civ.id} civs={atlas.civs} onSelect={onSelect} />
     </>
@@ -249,6 +327,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   const phase = civ ? phaseAt(civ, mid) : undefined;
   const length = yearsBetween(r.when[0], r.when[1]);
   const inside = r.when[0] <= year && year <= r.when[1];
+  const distances = useMemo(() => refDistances(r), [r]);
   return (
     <>
       <header className="panel-head">
@@ -283,6 +362,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
         </button>
       )}
+      <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
       <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
       <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />
     </>
