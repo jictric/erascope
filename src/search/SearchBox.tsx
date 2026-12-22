@@ -37,7 +37,11 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
         sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), formatWhen(f.ref.when, f.ref.approx)].filter(Boolean).join(' · '),
       };
     case 'polity':
-      return { kind: 'polity', title: f.polity.label, sub: `${tx('Staat', 'State')} · ${formatSpan(f.polity.from, f.polity.to)}` };
+      return {
+        kind: 'polity',
+        title: f.polity.label,
+        sub: `${f.polity.relation ? tx('Beziehung', 'Relation') : tx('Staat', 'State')} · ${formatSpan(f.polity.from, f.polity.to)}`,
+      };
   }
 }
 
