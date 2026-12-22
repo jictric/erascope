@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
 import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
 import { peakYear } from '../lib/find';
@@ -20,6 +20,9 @@ interface Props {
   /** Auswahl aus dem Panel heraus: die Karte fliegt hin. */
   onSelect: (s: Selection) => void;
   onYear: (y: number) => void;
+  /** Handy: Das Panel ist ein Sheet von unten, eingeklappt (nur der Kopf) oder offen. */
+  sheet?: 'peek' | 'full';
+  onSheet?: (s: 'peek' | 'full') => void;
 }
 
 function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: boolean } {
@@ -401,8 +404,36 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
   );
 }
 
+/** Wischen am Sheet: nach oben öffnet, nach unten klappt ein; ein Tippen auf das eingeklappte Sheet öffnet es. */
+function useSheetSwipe(sheet: Props['sheet'], onSheet: Props['onSheet']) {
+  const start = useRef<number | null>(null);
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if ((e.target as HTMLElement).closest('button, a')) return;
+      start.current = e.clientY;
+      // Auch wenn der Finger oder die Maus das Sheet verlässt, kommt das Loslassen hier an
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      if (start.current === null || !sheet) return;
+      const dy = e.clientY - start.current;
+      start.current = null;
+      if (dy < -24) onSheet?.('full');
+      else if (dy > 24) onSheet?.('peek');
+      else if (Math.abs(dy) < 8) onSheet?.(sheet === 'peek' ? 'full' : 'peek');
+    },
+    onPointerCancel: () => (start.current = null),
+  };
+}
+
 export function InfoPanel(props: Props) {
-  const { atlas, selection, onSelect } = props;
+  const { atlas, selection, onSelect, sheet, onSheet } = props;
+  const swipe = useSheetSwipe(sheet, onSheet);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Eingeklappt beginnt das Sheet wieder oben
+  useEffect(() => {
+    if (sheet === 'peek') scroller.current?.scrollTo({ top: 0 });
+  }, [sheet]);
   const civ = selection?.kind === 'civ' ? atlas.civs.find((c) => c.id === selection.id) : undefined;
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
   const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
@@ -410,13 +441,40 @@ export function InfoPanel(props: Props) {
   const title = civ ? t(civ.name) : r ? t(r.name) : (polity?.label ?? '');
 
   return (
-    <aside className="panel card" aria-label={`Details: ${title}`}>
-      <button type="button" className="panel-close" aria-label={tx('Auswahl schließen', 'Close selection')} onClick={() => onSelect(null)}>
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
-      <div className="panel-inner">
+    <aside
+      className={`panel card${sheet ? ` sheet is-${sheet}` : ''}`}
+      aria-label={`Details: ${title}`}
+      {...(sheet === 'peek' ? swipe : {})}
+    >
+      {sheet && <div className="sheet-grip" aria-hidden="true" {...(sheet === 'full' ? swipe : {})} />}
+      <div className={sheet ? 'sheet-actions' : undefined}>
+        {sheet && (
+          <button
+            type="button"
+            className="sheet-toggle"
+            aria-expanded={sheet === 'full'}
+            aria-label={sheet === 'full' ? tx('Details einklappen', 'Collapse details') : tx('Details zeigen', 'Show details')}
+            onClick={() => onSheet?.(sheet === 'full' ? 'peek' : 'full')}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={sheet === 'full' ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+        <button type="button" className="panel-close" aria-label={tx('Auswahl schließen', 'Close selection')} onClick={() => onSelect(null)}>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div className="panel-inner" ref={scroller}>
         {civ ? (
           <CivView civ={civ} {...props} />
         ) : r ? (

@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
-import { LANG, switchLang, tx } from './lib/lang';
+import { tx } from './lib/lang';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
@@ -14,6 +14,8 @@ import { SearchBox } from './search/SearchBox';
 import { Streams } from './streams/Streams';
 import { TimeSlider } from './timeline/TimeSlider';
 import { Caption } from './tour/Caption';
+import { LangSwitch } from './ui/LangSwitch';
+import { PhoneTools } from './ui/PhoneTools';
 import { useTour } from './tour/useTour';
 
 /** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
@@ -27,6 +29,15 @@ const STREAMS_CHROME = 43;
 const streamsHeight = (vh: number) => Math.max(200, Math.min(340, Math.round(vh * 0.32)));
 /** Breite des Panels samt Abstand. */
 const PANEL_INSET = 400;
+
+/** Bis zu dieser Breite gilt die Handy-Ansicht: Panel als Sheet von unten, schmaler Regler, Suche hinter einem Knopf. */
+const PHONE_MAX = 760;
+/** Handy: Jahreskarte oben, schmaler Regler unten (Höhe samt Abstand), eingeklapptes Sheet. */
+const PHONE_TOP = 76;
+const PHONE_SLIDER = 84;
+const SHEET_PEEK = 116;
+/** Das offene Sheet beginnt bei diesem Anteil der Höhe, darüber bleibt die Auswahl auf der Karte sichtbar. */
+const SHEET_TOP = 0.42;
 
 const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
@@ -81,11 +92,12 @@ export default function App() {
   });
   const [streams, setStreams] = useState(false);
   const vp = useViewport();
+  const phone = vp.w <= PHONE_MAX;
   const streamsH = streamsHeight(vp.h);
-  const insets = useMemo<Insets>(
-    () => ({ ...INSETS, bottom: INSETS.bottom + (streams ? streamsH + STREAMS_CHROME : 0) }),
-    [streams, streamsH],
-  );
+  // Handy: Sheet eingeklappt oder offen, Suche und Menü hinter Knöpfen
+  const [sheet, setSheet] = useState<'peek' | 'full'>('peek');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMoments = useCallback(() => {
     setShowMoments((on) => {
@@ -183,6 +195,40 @@ export default function App() {
         (selection?.kind === 'ref' && refById(selection.id))),
   );
 
+  // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
+  const sheetH = phone && panelOpen ? (sheet === 'full' ? Math.round(vp.h * (1 - SHEET_TOP)) : SHEET_PEEK) : 0;
+  const insets = useMemo<Insets>(() => {
+    if (phone) {
+      const bottom = sheet === 'full' && sheetH ? sheetH + 8 : sheetH + PHONE_SLIDER + 4;
+      return { top: PHONE_TOP, right: 8, bottom, left: 8 };
+    }
+    return { ...INSETS, bottom: INSETS.bottom + (streams ? streamsH + STREAMS_CHROME : 0) };
+  }, [phone, sheet, sheetH, streams, streamsH]);
+
+  // Neue Auswahl auf dem Handy: erst eingeklappt, die Karte bleibt sichtbar
+  const selKey = selection ? JSON.stringify(selection) : '';
+  const lastSel = useRef(selKey);
+  useEffect(() => {
+    if (lastSel.current === selKey) return;
+    // Aus dem offenen Sheet heraus gewählt (Zeitgenossen, Vergleiche): offen lassen
+    if (!lastSel.current || !selKey) setSheet('peek');
+    lastSel.current = selKey;
+  }, [selKey]);
+
+  // Sheet auf oder zu: Liegt die Auswahl dann darunter, rückt die Karte sie nach oben
+  const firstSheet = useRef(true);
+  useEffect(() => {
+    if (firstSheet.current) {
+      firstSheet.current = false;
+      return;
+    }
+    if (!phone || !selection) return;
+    const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
+    if (r) fly('point', false, r.at);
+    else fly('selection', false);
+    // Nur beim Umschalten des Sheets
+  }, [sheet]);
+
   // Karten „zur selben Zeit“: die Auswahl (oder das Thema des Halts) immer, die übrigen, wenn eingeschaltet;
   // auf der Fahrt zwischen zwei Halten nur die bekanntesten
   const moments = useMemo<MapMoment[]>(() => {
@@ -226,6 +272,15 @@ export default function App() {
   // Unter diesen Flächen liegen Bedienelemente, dort keine Beschriftung
   const obstacles = useMemo<Rect[]>(() => {
     const { w, h } = vp;
+    if (phone) {
+      const list: Rect[] = [
+        [0, 0, 200, insets.top],
+        [w - 120, 0, w, insets.top],
+        [0, h - insets.bottom, w, h],
+      ];
+      if (chapterStop) list.push([0, h - insets.bottom - CAPTION_H, w, h - insets.bottom]);
+      return list;
+    }
     const list: Rect[] = [
       [0, 0, 340, insets.top],
       SEARCH_BOX,
@@ -236,13 +291,16 @@ export default function App() {
     if (hint) list.push([w - 480, h - insets.bottom - 110, w - 200, h - insets.bottom]);
     if (chapterStop) list.push([0, h - insets.bottom - CAPTION_H, CAPTION_W + 20, h - insets.bottom]);
     return list;
-  }, [vp, panelOpen, hint, insets, chapterStop]);
+  }, [vp, phone, panelOpen, hint, insets, chapterStop]);
 
   const areaCount = active.filter((r) => !r.relation).length;
   const { num, era } = splitYear(year);
 
   return (
-    <div className="app" style={{ '--bottom': `${insets.bottom}px` } as CSSProperties}>
+    <div
+      className={`app${phone ? ' is-phone' : ''}${phone && sheetH && sheet === 'full' ? ' sheet-full' : ''}`}
+      style={{ '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px` } as CSSProperties}
+    >
       {atlas ? (
         <AtlasMap
           land={atlas.land}
@@ -257,10 +315,11 @@ export default function App() {
           onPick={(name) => {
             setSelection(name ? { kind: 'polity', name } : null);
             if (name) fly('selection', false);
+            setMenuOpen(false);
           }}
           ariaLabel={tx(`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`, `World map in ${formatYear(year)} with ${areaCount} states`)}
           insets={insets}
-          panelInset={PANEL_INSET}
+          panelInset={phone ? 0 : PANEL_INSET}
           obstacles={obstacles}
           camera={camera}
           panelOpen={panelOpen}
@@ -276,24 +335,7 @@ export default function App() {
       <header className="year-card" aria-live="polite">
         <div className="brand-row">
           <h1 className="brand">Erascope</h1>
-          <button
-            type="button"
-            className="lang-switch"
-            lang={LANG === 'de' ? 'en' : 'de'}
-            title={tx('Sprache: Deutsch. Auf Englisch umschalten', 'Language: English. Switch to German')}
-            onClick={() => switchLang(LANG === 'de' ? 'en' : 'de')}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path
-                d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-            </svg>
-            {LANG === 'de' ? 'English' : 'Deutsch'}
-          </button>
+          {!phone && <LangSwitch />}
         </div>
         <p className="year-line">
           <span className="year-num">{num}</span>
@@ -303,12 +345,36 @@ export default function App() {
           <p className="year-count">
             {areaCount === 1
               ? tx('1 Staat auf der Karte', '1 state on the map')
-              : tx(`${areaCount} Staaten auf der Karte`, `${areaCount} states on the map`)}
+              : phone
+                ? tx(`${areaCount} Staaten`, `${areaCount} states`)
+                : tx(`${areaCount} Staaten auf der Karte`, `${areaCount} states on the map`)}
           </p>
         )}
       </header>
 
-      {atlas && (
+      {atlas && phone && (
+        <PhoneTools
+          searchOpen={searchOpen}
+          menuOpen={menuOpen}
+          onSearch={setSearchOpen}
+          onMenu={setMenuOpen}
+          search={
+            <SearchBox
+              polities={atlas.polities}
+              onPick={(f) => {
+                setSearchOpen(false);
+                pickFound(f);
+              }}
+              autoFocus
+              onClose={() => setSearchOpen(false)}
+            />
+          }
+          showMoments={showMoments}
+          onToggleMoments={toggleMoments}
+        />
+      )}
+
+      {atlas && !phone && (
         <div className="top-bar">
           <SearchBox polities={atlas.polities} onPick={pickFound} />
           <button
@@ -368,6 +434,8 @@ export default function App() {
             if (s) fly('selection', true);
           }}
           onYear={setYear}
+          sheet={phone ? sheet : undefined}
+          onSheet={setSheet}
         />
       )}
 
@@ -426,11 +494,13 @@ export default function App() {
           }
           onTogglePlay={tour.togglePlay}
           activity={activity}
+          compact={phone}
           marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
           activeMark={tour.chapter}
           onMark={tour.goChapter}
           above={
-            streams && (
+            streams &&
+            !phone && (
               <Streams
                 civs={atlas.civs}
                 rows={atlas.rows}

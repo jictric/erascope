@@ -113,6 +113,12 @@ Erascope opens in the present (2024) and frames the states of that year.
   the year again.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
   `?jahr=-2577&bezug=giza-pyramid`).
+- **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or
+  off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the era
+  below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up
+  opens the full panel from about two fifths of the height, and the map moves the selection above it. Zoom with
+  two fingers. In portrait the world is framed up to 1.4 times closer than the width would allow, towards the
+  middle of the states.
 
 ## Structure
 
@@ -148,8 +154,10 @@ src/search/SearchBox.tsx    search field with results
 src/streams/Streams.tsx     streams view above the time slider
 src/tour/                   playing as a documentary: the loop with stops (useTour) and the caption
 src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
+src/ui/LangSwitch.tsx       button that switches the language
+src/ui/PhoneTools.tsx       phone: search and menu buttons at the top right
 src/timeline/TimeSlider.tsx time slider with era sections
-src/panel/InfoPanel.tsx     details panel on the right
+src/panel/InfoPanel.tsx     details panel on the right, on phones a sheet from the bottom
 src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries as bars
 ```
 

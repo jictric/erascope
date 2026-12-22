@@ -10,6 +10,10 @@ import { KindIcon, type IconKind } from '../ui/KindIcon';
 interface Props {
   polities: Map<string, Polity>;
   onPick: (found: Found) => void;
+  /** Handy: Das Feld öffnet sich auf Knopfdruck und bekommt sofort den Fokus. */
+  autoFocus?: boolean;
+  /** Handy: Escape im leeren Feld schließt die Suche wieder. */
+  onClose?: () => void;
 }
 
 /** Was eine Trefferzeile zeigt. */
@@ -39,7 +43,7 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
 
 const EXAMPLES = [tx('Pyramiden', 'Pyramids'), 'Maya', 'Caesar', '1492'];
 
-export function SearchBox({ polities, onPick }: Props) {
+export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -97,6 +101,7 @@ export function SearchBox({ polities, onPick }: Props) {
           aria-activedescendant={showList && results.length ? optionId(active) : undefined}
           placeholder={tx('Suche: Pyramiden, Maya, Caesar, 1492 …', 'Search: pyramids, Maya, Caesar, 1492 …')}
           value={query}
+          autoFocus={autoFocus}
           autoComplete="off"
           spellCheck={false}
           onChange={(e) => {
@@ -116,6 +121,7 @@ export function SearchBox({ polities, onPick }: Props) {
               if (results[active]) pick(results[active]);
             } else if (e.key === 'Escape') {
               if (query) setQuery('');
+              else if (onClose) onClose();
               else inputRef.current?.blur();
             }
           }}

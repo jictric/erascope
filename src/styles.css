@@ -1312,31 +1312,6 @@ button {
   }
 }
 
-/* Das Handy bekommt später eine eigene Ansicht; bis dahin bleibt es nur benutzbar */
-@media (max-width: 760px) {
-  .slider-side {
-    display: none;
-  }
-
-  .slider-era {
-    font-size: 9.5px;
-    padding: 0 1px;
-  }
-
-  .panel {
-    left: 12px;
-    right: 12px;
-    width: auto;
-    top: auto;
-    bottom: 168px;
-    max-height: 45%;
-  }
-
-  .hint {
-    right: 20px;
-  }
-}
-
 /* ---------- Suche ---------- */
 
 .top-bar {
@@ -1822,4 +1797,412 @@ button {
   line-height: 1;
   color: var(--ink-3);
   white-space: nowrap;
+}
+
+/* ---------- Handy ----------
+   Bis 760 px Breite (PHONE_MAX in App.tsx). Die Klasse setzt App.tsx, so sind Code und Styles sich einig. */
+
+.is-phone .year-card {
+  left: 12px;
+  top: 12px;
+  padding: 7px 14px 8px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  text-shadow: none;
+}
+
+.is-phone .brand-row {
+  display: none;
+}
+
+.is-phone .year-line {
+  gap: 5px;
+}
+
+.is-phone .year-num {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.is-phone .year-era {
+  font-size: 12px;
+}
+
+.is-phone .year-count {
+  margin: 0;
+  font-size: 11px;
+}
+
+/* Zoomen geht mit zwei Fingern */
+.is-phone .map-zoom {
+  display: none;
+}
+
+.phone-tools {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+
+.phone-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.phone-btn[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.phone-search {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 9;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.phone-search .search {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+/* Unter 16 px vergrößert iOS die Seite beim Tippen ins Feld */
+.phone-search .search-field input {
+  font-size: 16px;
+}
+
+.phone-search .search-list {
+  max-height: calc(100vh - 120px);
+}
+
+.phone-cancel {
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-shadow: var(--halo);
+  cursor: pointer;
+}
+
+.phone-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+}
+
+.phone-menu {
+  position: absolute;
+  top: 68px;
+  right: 12px;
+  z-index: 9;
+  width: min(300px, calc(100vw - 24px));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+}
+
+.phone-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.phone-menu-item:hover {
+  background: var(--hover);
+}
+
+.phone-menu-item svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.phone-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--line-strong);
+  transition: background 150ms ease;
+}
+
+.phone-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: transform 150ms ease;
+}
+
+.phone-menu-item[aria-pressed='true'] .phone-switch {
+  background: var(--accent);
+}
+
+.phone-menu-item[aria-pressed='true'] .phone-switch::after {
+  transform: translateX(14px);
+}
+
+.phone-credit {
+  margin: 4px 0 0;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.phone-credit a {
+  color: inherit;
+}
+
+/* Schmaler Regler: 72 px hoch, so wie PHONE_SLIDER in App.tsx ihn samt Abstand annimmt */
+.is-phone .slider {
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--sheet-h, 0px) + 12px);
+  padding: 8px 14px 8px 12px;
+}
+
+.is-phone.sheet-full .slider {
+  visibility: hidden;
+}
+
+.slider.is-compact .slider-row {
+  height: 54px;
+  gap: 12px;
+}
+
+.slider.is-compact .slider-play {
+  width: 44px;
+  height: 44px;
+}
+
+.slider.is-compact .slider-track {
+  padding-top: 24px;
+}
+
+.slider.is-compact .slider-eras {
+  height: 6px;
+  border-top: 0;
+}
+
+/* Abschnitte als Leiste mit kleinen Lücken, die Beschriftung steht darunter */
+.slider.is-compact .slider-era {
+  padding: 0;
+  border-left: 2px solid var(--card);
+  border-radius: 4px;
+  background: var(--line);
+  font-size: 0;
+}
+
+.slider.is-compact .slider-era:first-child {
+  border-left: 0;
+}
+
+.slider.is-compact .slider-era.is-current {
+  background: #93b4d8;
+}
+
+.slider.is-compact .slider-thumb {
+  bottom: 0;
+}
+
+.slider.is-compact .slider-thumb::before {
+  left: -9px;
+  top: 18px;
+  bottom: auto;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+}
+
+.slider.is-compact .slider-bubble {
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.slider-ends-era {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Panel als Sheet von unten: eingeklappt nur der Kopf, offen ab gut zwei Fünfteln der Höhe */
+.panel.sheet {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  width: auto;
+  height: var(--sheet-h);
+  max-height: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.14);
+  animation: sheet-in 200ms ease-out;
+  transition: height 220ms ease;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.panel.sheet.is-peek {
+  touch-action: none;
+  cursor: pointer;
+}
+
+.panel.sheet.is-peek .panel-inner > :not(.panel-head) {
+  display: none;
+}
+
+.sheet-grip {
+  position: relative;
+  flex: none;
+  height: 20px;
+  touch-action: none;
+}
+
+.sheet-grip::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: var(--line-strong);
+}
+
+.panel.sheet .panel-inner {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 16px 24px;
+}
+
+/* Die Knöpfe liegen auf einer weißen Fläche, darunter scrollt der Inhalt durch */
+.sheet-actions {
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.sheet-actions .panel-close,
+.sheet-toggle {
+  position: static;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.panel.sheet .panel-eyebrow {
+  display: block;
+  margin-right: 96px;
+}
+
+.panel.sheet .panel-head h2 {
+  margin-right: 96px;
+  font-size: 19px;
+}
+
+.is-phone .caption {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  bottom: calc(var(--bottom) - 4px);
+  padding: 12px 14px;
+}
+
+.is-phone .hint {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  bottom: calc(var(--bottom) + 4px);
+}
+
+.is-phone .hint::after {
+  right: auto;
+  left: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.sheet {
+    animation: none;
+    transition: none;
+  }
 }

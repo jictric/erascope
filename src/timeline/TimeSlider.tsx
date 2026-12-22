@@ -21,12 +21,14 @@ interface Props {
   marks?: { key: string; year: number; title: string }[];
   activeMark?: number | null;
   onMark?: (i: number) => void;
+  /** Handy: Abschnitte als schmale Leiste, darunter Anfang, aktueller Abschnitt und Ende; ohne Kurve und Eingabefeld. */
+  compact?: boolean;
 }
 
 /** Kurzform für die Marke am Regler: „1250“ oder „500 v. Chr.“. */
 const bubbleText = (y: number) => (y < 0 ? formatYear(y) : String(y));
 
-export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark }: Props) {
+export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark, compact }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   // Solange jemand tippt, gilt der Entwurf, sonst steht das aktuelle Jahr im Feld
   const [draft, setDraft] = useState<string | null>(null);
@@ -80,7 +82,7 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
   const bubbleShift = pos > 0.96 ? '-100%' : pos < 0.04 ? '0%' : '-50%';
 
   return (
-    <section className="slider card" aria-label={tx('Zeitregler', 'Time slider')}>
+    <section className={`slider card${compact ? ' is-compact' : ''}`} aria-label={tx('Zeitregler', 'Time slider')}>
       {above}
       <div className="slider-row">
         <button
@@ -137,9 +139,11 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
             onPointerUp={() => (scrubbing.current = false)}
             onPointerCancel={() => (scrubbing.current = false)}
           >
-            <svg className="slider-curve" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-              <path d={curve} />
-            </svg>
+            {!compact && (
+              <svg className="slider-curve" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d={curve} />
+              </svg>
+            )}
             <div className="slider-eras" aria-hidden="true">
               {ERAS.map((e, i) => (
                 <div key={e.label} className={`slider-era${i === era ? ' is-current' : ''}`} style={{ width: `${e.weight}%` }}>
@@ -153,7 +157,14 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
               </div>
             </div>
           </div>
-          {marks && (
+          {compact && (
+            <div className="slider-ends" aria-hidden="true">
+              <span>{formatYear(MIN_YEAR)}</span>
+              <span className="slider-ends-era">{ERAS[era].label}</span>
+              <span>{tx('heute', 'today')}</span>
+            </div>
+          )}
+          {marks && !compact && (
             <div className="slider-marks" aria-hidden="true">
               {marks.map((m, i) => (
                 <button
@@ -171,35 +182,37 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
           )}
         </div>
 
-        <div className="slider-side">
-          <form className="slider-jump" onSubmit={submit}>
-            <label htmlFor="jahr-eingabe">{tx('Gehe zu Jahr', 'Go to year')}</label>
-            <input
-              id="jahr-eingabe"
-              value={input}
-              onFocus={(e) => e.target.select()}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setInputError(false);
-              }}
-              onBlur={() => {
-                setDraft(null);
-                setInputError(false);
-              }}
-              aria-invalid={inputError}
-              aria-describedby="jahr-hinweis"
-            />
-            <span id="jahr-hinweis" className={inputError ? 'slider-error' : 'sr-only'}>
-              {inputError
-                ? tx('Bitte ein Jahr wie „44 v. Chr.“ oder „1066“', 'Please enter a year like “44 BC” or “1066”')
-                : tx('Jahr wie „44 v. Chr.“ oder „1066“ eingeben', 'Enter a year like “44 BC” or “1066”')}
-            </span>
-          </form>
-          <p className="slider-credit">
-            {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
-            4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth
-          </p>
-        </div>
+        {!compact && (
+          <div className="slider-side">
+            <form className="slider-jump" onSubmit={submit}>
+              <label htmlFor="jahr-eingabe">{tx('Gehe zu Jahr', 'Go to year')}</label>
+              <input
+                id="jahr-eingabe"
+                value={input}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setInputError(false);
+                }}
+                onBlur={() => {
+                  setDraft(null);
+                  setInputError(false);
+                }}
+                aria-invalid={inputError}
+                aria-describedby="jahr-hinweis"
+              />
+              <span id="jahr-hinweis" className={inputError ? 'slider-error' : 'sr-only'}>
+                {inputError
+                  ? tx('Bitte ein Jahr wie „44 v. Chr.“ oder „1066“', 'Please enter a year like “44 BC” or “1066”')
+                  : tx('Jahr wie „44 v. Chr.“ oder „1066“ eingeben', 'Enter a year like “44 BC” or “1066”')}
+              </span>
+            </form>
+            <p className="slider-credit">
+              {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
+              4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

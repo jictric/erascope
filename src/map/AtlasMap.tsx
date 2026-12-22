@@ -352,7 +352,27 @@ export function AtlasMap({
         if (p) boxes.push([p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1]);
       }
       const box = unionBox(boxes);
-      return fitTransform(box ? pad(box, 0.06) : scene.world, freeRect(withPanel), 1, 6);
+      const world = box ? pad(box, 0.06) : scene.world;
+      const free = freeRect(withPanel);
+      const kW = (free[2] - free[0]) / (world[2] - world[0]);
+      const kH = (free[3] - free[1]) / (world[3] - world[1]);
+      // Hochformat (Handy): In die Breite eingepasst wäre die Welt winzig. Dann bis zu 1,4-mal näher, zur Mitte
+      // der Staatsflächen hin; was am Rand fehlt, holt man durch Ziehen
+      if (kH > kW * 1.3) {
+        const k = Math.min(6, kH, kW * 1.4);
+        let sum = 0;
+        let weight = 0;
+        for (const b of boxes) {
+          const a = (b[2] - b[0]) * (b[3] - b[1]);
+          sum += ((b[0] + b[2]) / 2) * a;
+          weight += a;
+        }
+        const half = (free[2] - free[0]) / 2 / k;
+        const cx = Math.max(world[0] + half, Math.min(world[2] - half, weight ? sum / weight : (world[0] + world[2]) / 2));
+        const cy = (world[1] + world[3]) / 2;
+        return centerTransform([cx, cy, cx, cy], free, Math.max(1, k));
+      }
+      return fitTransform(world, free, 1, 6);
     },
     [scene, rows, moments, freeRect],
   );

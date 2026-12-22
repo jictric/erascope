@@ -422,7 +422,22 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
     texts are drafts and want the same check by hand as the German ones.
 - Curated short texts for the most important civilizations and reference points: AI draft, checked by hand.
 - Replace the live fetching of Wikipedia texts (license, see below).
-- Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas).
+- Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas). Built
+  on 22 December 2026, up to 760 px width:
+  - Year in a small card, search and a menu behind two buttons at the top right. Search opens across the full
+    width with "Cancel"; the menu holds the cards switch, the language and the sources (on the desktop they
+    stand next to the slider, which on the phone has no room for them).
+  - Slider as a bar of eras with a round handle; below it the first year, the current era and "today". No
+    curve, no chapter dots and no year field; the chapters are still reachable through the caption.
+  - The panel is a sheet: collapsed it shows kind, name and dates above the slider; a tap, the chevron or a
+    swipe up opens it from 42 % of the height, the slider then hides under it. The map moves the selection
+    into the free part above, for reference points to their place. A new selection starts collapsed; picks from
+    inside the open sheet keep it open.
+  - No zoom buttons (two fingers), no streams (too narrow for the lanes).
+  - In portrait the world is framed up to 1.4 times closer than its width allows, centred on the states'
+    area, so the map is not a thin strip in the middle.
+  - Open: landscape phones get the desktop layout, which is cramped at 390 px height; the streams have no phone
+    version yet.
 - Then: first public version.
 
 ### After that
