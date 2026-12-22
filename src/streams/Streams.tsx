@@ -5,7 +5,8 @@ import { phaseAt, regionName, t } from '../lib/history';
 import { tx } from '../lib/lang';
 import { bandAt, layoutStreams, sampleIndex, type StreamBand, type StreamLayout } from '../lib/streams';
 import { formatYear } from '../lib/year';
-import { FONT, PALE, tint } from '../theme';
+import { FONT, swatchFor, tint } from '../theme';
+import { useMapStyle } from '../ui/useMapStyle';
 
 interface Props {
   civs: Civ[];
@@ -112,6 +113,8 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   const step = width / (n - 1);
   const x = useMemo(() => (i: number) => i * (width / (n - 1)), [width, n]);
 
+  // Die Bänder tragen die Farben der Karte, im gewählten Stil
+  const style = useMapStyle();
   const drawn = useMemo(() => {
     if (!width) return null;
     return layout.bands.map((b) => {
@@ -129,9 +132,10 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
         .filter((i, k, all) => i > b.i0 + 1 && i < b.i1 - 1 && all.indexOf(i) === k)
         .map((i) => `M${x(i).toFixed(1)},${b.top[i].toFixed(1)}V${b.bottom[i].toFixed(1)}`)
         .join('');
-      return { b, fill: tint(PALE[tone], 0.45), peakFill: PALE[tone], path: bandPath(b, x), peak, cuts };
+      const pale = swatchFor(tone, style);
+      return { b, fill: tint(pale, 0.45), peakFill: pale, path: bandPath(b, x), peak, cuts };
     });
-  }, [layout, width, x]);
+  }, [layout, width, x, style]);
 
   const labels = useMemo<Label[]>(() => {
     if (!width) return [];
@@ -245,7 +249,7 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
           {hover && (
             <div className="streams-tip" style={{ left: tipLeft, top: hover.y > height - 70 ? hover.y - 62 : hover.y + 14 }}>
               <span className="tip-head">
-                <span className="tip-dot" style={{ background: PALE[hover.band.civ.tone] }} />
+                <span className="tip-dot" style={{ background: swatchFor(hover.band.civ.tone, style) }} />
                 {t(hover.band.civ.name)}
               </span>
               <span>

@@ -2206,3 +2206,165 @@ button {
     transition: none;
   }
 }
+
+/* ---------- Kartenstile ----------
+   Die Karte zeichnet src/theme.ts. Hier nur, was ein Stil an den Bedienelementen ändert: die Fläche hinter der
+   Karte und die Schrift, die ohne Karte direkt auf der Karte steht (Jahr am Desktop). */
+
+:root[data-style='atlas'] {
+  --sea: #cbdad4;
+}
+
+:root[data-style='night'] {
+  --sea: #0c111c;
+}
+
+:root[data-style='night'] .app:not(.is-phone) .year-card {
+  color: #f9fafb;
+  text-shadow: 0 0 3px #0c111c, 0 0 6px #0c111c, 0 0 10px rgba(12, 17, 28, 0.9);
+}
+
+:root[data-style='night'] .app:not(.is-phone) .brand,
+:root[data-style='night'] .app:not(.is-phone) .year-era,
+:root[data-style='night'] .app:not(.is-phone) .year-count,
+:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch {
+  color: #cbd5e1;
+}
+
+:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch:hover,
+:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+:root[data-style='night'] .phone-cancel {
+  color: #93c5fd;
+  text-shadow: 0 0 3px #0c111c, 0 0 6px #0c111c;
+}
+
+:root[data-style='atlas'] .app:not(.is-phone) .year-card {
+  text-shadow: 0 0 2px #f6eeda, 0 0 3px #f6eeda, 0 0 6px rgba(246, 238, 218, 0.9);
+}
+
+.style-switch {
+  position: relative;
+  pointer-events: auto;
+}
+
+.lang-switch[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+}
+
+.style-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 252px;
+  padding: 10px;
+  text-shadow: none;
+  color: var(--ink);
+}
+
+.style-pop-title {
+  margin: 0 0 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.style-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.style-option:hover {
+  background: var(--hover);
+}
+
+.style-option[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Vorschau: Meer, eine Landmasse, ein großer Staat mit Umriss und ein mittlerer, dazu die Schrift */
+.style-preview {
+  position: relative;
+  width: 64px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+}
+
+.style-land {
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  width: 54px;
+  height: 30px;
+  border-radius: 10px 14px 4px 12px;
+}
+
+.style-big {
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  width: 26px;
+  height: 18px;
+  border: 1.5px solid;
+  border-radius: 6px 9px 4px 7px;
+}
+
+.style-state {
+  position: absolute;
+  left: 36px;
+  top: 16px;
+  width: 18px;
+  height: 14px;
+  border: 1px solid;
+  border-radius: 4px 6px 3px 5px;
+}
+
+.style-label {
+  position: absolute;
+  right: 4px;
+  top: 1px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+}
+
+.phone-menu-styles {
+  padding: 6px 10px 8px;
+}
+
+.phone-menu-label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

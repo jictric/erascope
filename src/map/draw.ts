@@ -1,22 +1,10 @@
-// Zeichnet die Karte im Stil „Clear“ auf ein Canvas: ruhiges Meer, neutrales Land, Staaten mit
+// Zeichnet die Karte im gewählten Stil auf ein Canvas: ruhiges Meer, neutrales Land, Staaten mit
 // Gewichtsausgleich, winzige Staaten als Punkte, Beschriftung und Auswahl.
 import { geoArea, geoNaturalEarth1, geoPath, type GeoContext, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo';
 import type { Feature, MultiPoint, Polygon } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { isCollective } from '../lib/names';
-import {
-  DOT_AREA_PX,
-  DOT_RADIUS,
-  FONT,
-  HALO,
-  INK,
-  INK_SOFT,
-  LAND,
-  OUTLINE,
-  SEA,
-  STRONG,
-  fillFor,
-} from '../theme';
+import { DOT_AREA_PX, DOT_RADIUS, fillFor, mapStyle, strongFor } from '../theme';
 
 /** Rechteck in Bildschirm- oder Kartenpixeln: [links, oben, rechts, unten]. */
 export type Rect = [number, number, number, number];
@@ -158,20 +146,21 @@ const DIM_ALPHA = 0.3;
 export function drawMap(s: DrawState): Dot[] {
   const { ctx, dpr, scene, view } = s;
   const { k } = view;
+  const style = mapStyle();
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = SEA;
+  ctx.fillStyle = style.sea;
   ctx.fillRect(0, 0, scene.width, scene.height);
 
   ctx.save();
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * view.x, dpr * view.y);
   const px = 1 / k; // eine Bildschirm-Einheit im Kartenraum
 
-  ctx.fillStyle = LAND;
+  ctx.fillStyle = style.land;
   ctx.fill(scene.land, 'evenodd');
   // Seen unter den Staaten: Sie zeigen sich nur, wo kein Staat sie bedeckt
-  ctx.fillStyle = SEA;
+  ctx.fillStyle = style.sea;
   ctx.fill(scene.lakes, 'evenodd');
 
   const areas = s.rows.filter((r) => !r.relation);
@@ -183,7 +172,7 @@ export function drawMap(s: DrawState): Dot[] {
   ctx.lineJoin = 'round';
   for (const r of shapes) {
     const g = rowGeo(scene, r);
-    const f = fillFor(r.tone, r.area);
+    const f = fillFor(r.tone, r.area, style);
     const dim = s.dimmed?.(r) ? DIM_ALPHA : 1;
     ctx.globalAlpha = dim;
     ctx.fillStyle = f.fill;
@@ -197,7 +186,7 @@ export function drawMap(s: DrawState): Dot[] {
 
   // Bündnisse und Oberherrschaften (Typ RELATION) nur als gestrichelte Umrisse
   ctx.setLineDash([4 * px, 3 * px]);
-  ctx.strokeStyle = 'rgba(31,41,55,0.45)';
+  ctx.strokeStyle = style.relation;
   ctx.lineWidth = 0.9 * px;
   for (const r of s.rows) if (r.relation) ctx.stroke(rowGeo(scene, r).path);
   ctx.setLineDash([]);
@@ -208,11 +197,11 @@ export function drawMap(s: DrawState): Dot[] {
     if (!sel && r.id !== s.hoverId) continue;
     const g = rowGeo(scene, r);
     if (sel) {
-      ctx.strokeStyle = HALO;
+      ctx.strokeStyle = style.halo;
       ctx.lineWidth = 4.5 * px;
       ctx.stroke(g.path);
     }
-    ctx.strokeStyle = OUTLINE;
+    ctx.strokeStyle = style.outline;
     ctx.lineWidth = (sel ? 2.2 : 1.5) * px;
     ctx.stroke(g.path);
   }
@@ -230,10 +219,10 @@ export function drawMap(s: DrawState): Dot[] {
     ctx.globalAlpha = s.dimmed?.(r) && !strong ? DIM_ALPHA : 1;
     ctx.beginPath();
     ctx.arc(x, y, strong ? DOT_RADIUS + 1.9 : DOT_RADIUS, 0, Math.PI * 2);
-    ctx.fillStyle = STRONG[r.tone];
+    ctx.fillStyle = strongFor(r.tone, style);
     ctx.fill();
     ctx.lineWidth = strong ? 2 : 1.5;
-    ctx.strokeStyle = strong ? OUTLINE : HALO;
+    ctx.strokeStyle = strong ? style.outline : style.halo;
     ctx.stroke();
     ctx.globalAlpha = 1;
     dots.push({ row: r, x, y });
@@ -251,6 +240,7 @@ const CAPS_AREA = 400_000;
 function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
   const { ctx, scene, view } = s;
   const { k } = view;
+  const style = mapStyle();
   const placed: Rect[] = [...s.obstacles];
   const spacing = 'letterSpacing' in ctx;
   ctx.textAlign = 'center';
@@ -281,8 +271,8 @@ function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
     const caps = rank < 8 && r.area >= CAPS_AREA && screenArea > 2500;
     const size = (caps ? 12.5 : rank < 16 ? 11 : 10.5) + (sel ? 1.5 : 0);
     const label = caps ? text.toUpperCase() : text;
-    ctx.font = `${sel ? 700 : caps ? 600 : 500} ${size}px ${FONT}`;
-    if (spacing) (ctx as LetterCtx).letterSpacing = caps ? '1px' : '0px';
+    ctx.font = `${sel ? 700 : caps ? 600 : 500} ${size}px ${style.labelFont}`;
+    if (spacing) (ctx as LetterCtx).letterSpacing = caps ? style.capsSpacing : '0px';
     const w = ctx.measureText(label).width;
     const box: Rect = [cx - w / 2 - 4, cy - size / 2 - 3, cx + w / 2 + 4, cy + size / 2 + 3];
     if (!sel && placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
@@ -291,10 +281,10 @@ function drawLabels(s: DrawState, shapes: PolityRow[], tiny: PolityRow[]) {
     rank++;
 
     ctx.globalAlpha = s.dimmed?.(r) && !sel ? 0.5 : 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = style.labelHalo;
     ctx.lineWidth = 3.5;
     ctx.strokeText(label, cx, cy);
-    ctx.fillStyle = caps || sel ? INK : INK_SOFT;
+    ctx.fillStyle = caps || sel ? style.ink : style.inkSoft;
     ctx.fillText(label, cx, cy);
     ctx.globalAlpha = 1;
   }

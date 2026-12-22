@@ -6,7 +6,7 @@ import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { LANG, tx } from '../lib/lang';
 import { CIRCA, formatArea, formatYear } from '../lib/year';
-import { STRONG } from '../theme';
+import { strongFor } from '../theme';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 import { placeCards, type CardInput } from './cards';
 import { createScene, drawMap, isDot, rowGeo, type Dot, type Rect, type Scene } from './draw';
@@ -72,6 +72,8 @@ interface Props {
   onInteract?: () => void;
   /** Beim Abspielen läuft das Jahr Bild für Bild: dann ohne Überblenden, sonst überlagern sie sich. */
   playing?: boolean;
+  /** Kartenstil; ein Wechsel zeichnet neu. */
+  styleId?: string;
 }
 
 interface Hover {
@@ -135,6 +137,7 @@ export function AtlasMap({
   onPickMoment,
   onInteract,
   playing = false,
+  styleId,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -288,7 +291,7 @@ export function AtlasMap({
 
   useEffect(() => {
     draw();
-  }, [rows, isSelected, dimmed, hover, obstacles, year, moments, draw]);
+  }, [rows, isSelected, dimmed, hover, obstacles, year, moments, draw, styleId]);
 
   useEffect(() => {
     document.fonts?.ready.then(() => {
@@ -526,7 +529,7 @@ export function AtlasMap({
         aria-hidden="true"
       >
         <div className="tip-head">
-          <span className="tip-dot" style={{ background: STRONG[hover.row.tone] }} />
+          <span className="tip-dot" style={{ background: strongFor(hover.row.tone) }} />
           <strong>{labelFor(hover.row)}</strong>
         </div>
         <div className="tip-line">{spanFor(hover.row.name)}</div>

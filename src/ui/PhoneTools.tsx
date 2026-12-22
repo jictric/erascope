@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { tx } from '../lib/lang';
 import { LangSwitch } from './LangSwitch';
+import { StyleOptions } from './StyleSwitch';
 
 interface Props {
   searchOpen: boolean;
@@ -80,6 +81,10 @@ export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, sho
               <span className="phone-switch" aria-hidden="true" />
             </button>
             <LangSwitch className="phone-menu-item" />
+            <div className="phone-menu-styles">
+              <p className="phone-menu-label">{tx('Kartenstil', 'Map style')}</p>
+              <StyleOptions />
+            </div>
             <p className="phone-credit">
               {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
               4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth · {tx('Bezugspunkte', 'Reference points')}: Wikidata

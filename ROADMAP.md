@@ -443,7 +443,12 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
 ### After that
 
 - More reference points and kinds: wars and battles, earthquakes and volcanic eruptions, more people.
-- Map styles to switch between.
+- ~~Map styles to switch between.~~ Built on 22 December 2026: Clear, Atlas and Night in `src/theme.ts`, each
+  with sea, land, label ink and halo, label font, two palettes of eight tones and its own balance of fills
+  (Night turns it around: large states recede dark, small ones glow). Switching redraws without reloading and
+  is remembered. The controls stay light white cards in every style; only the year at the top left changes its
+  ink on the dark map. A test makes sure no style colors a state blue. Open: dark controls for Night (the
+  Night design on the canvas has them), and an atlas with hatched sea or relief.
 - Settle the business model.
 - Deep time (see next section).
 

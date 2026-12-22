@@ -16,7 +16,9 @@ import { TimeSlider } from './timeline/TimeSlider';
 import { Caption } from './tour/Caption';
 import { LangSwitch } from './ui/LangSwitch';
 import { PhoneTools } from './ui/PhoneTools';
+import { StyleSwitch } from './ui/StyleSwitch';
 import { useTour } from './tour/useTour';
+import { useMapStyle } from './ui/useMapStyle';
 
 /** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
 const START_YEAR = MAX_YEAR;
@@ -93,6 +95,7 @@ export default function App() {
   const [streams, setStreams] = useState(false);
   const vp = useViewport();
   const phone = vp.w <= PHONE_MAX;
+  const style = useMapStyle();
   const streamsH = streamsHeight(vp.h);
   // Handy: Sheet eingeklappt oder offen, Suche und Menü hinter Knöpfen
   const [sheet, setSheet] = useState<'peek' | 'full'>('peek');
@@ -327,6 +330,7 @@ export default function App() {
           onPickMoment={pickMoment}
           onInteract={hint ? closeHint : undefined}
           playing={playing && !tour.holding}
+          styleId={style.id}
         />
       ) : (
         <p className="map-status">{error ? `${tx('Fehler', 'Error')}: ${error}` : tx('Lade Atlas …', 'Loading atlas …')}</p>
@@ -336,6 +340,7 @@ export default function App() {
         <div className="brand-row">
           <h1 className="brand">Erascope</h1>
           {!phone && <LangSwitch />}
+          {!phone && <StyleSwitch />}
         </div>
         <p className="year-line">
           <span className="year-num">{num}</span>

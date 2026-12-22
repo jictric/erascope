@@ -7,7 +7,7 @@ import { tx } from '../lib/lang';
 import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type StoryPoint } from '../lib/lifestory';
 import type { Selection } from '../lib/url';
 import { formatArea, formatNumber, formatSpan, formatYear, formatYearShort } from '../lib/year';
-import { STRONG, swatchFor } from '../theme';
+import { strongFor, swatchFor } from '../theme';
 
 /** Höhe der Fläche, Rand oben für die Beschriftung des größten Stands, Rand unten für die Jahre. */
 const PLOT_H = 84;
@@ -86,7 +86,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
 
   // Die Endjahre sind bis zu 50 px breit: Dazwischen beschriftete Jahre halten so viel Abstand
   const ticks = useMemo(() => (width ? yearTicks(story.from, story.to, 3, Math.min(0.3, 68 / width)) : []), [story, width]);
-  const color = STRONG[tone % STRONG.length];
+  const color = strongFor(tone);
   const inSpan = story.from <= year && year <= story.to;
   // Die engsten Zeitgenossen, aber in zeitlicher Folge: So ergeben die Balken eine Treppe
   const shown = useMemo(() => (all ? others : others.slice(0, FIRST)).slice().sort((a, b) => a.from - b.from || a.to - b.to), [others, all]);
