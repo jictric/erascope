@@ -8,7 +8,7 @@ import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory
 import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
-import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
+import { teaser, wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
 import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
@@ -51,13 +51,29 @@ function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: bo
   return state;
 }
 
+/** Der Kurztext aus Wikipedia, lange Texte erst mit ihren ersten Sätzen und „Weiterlesen“. */
 function WikiBlock({ refInfo }: { refInfo: WikiRef | null }) {
   const { summary, loading } = useSummary(refInfo);
+  // Aufgeklappt gilt nur für diesen Artikel: Beim nächsten steht wieder der Anfang da
+  const [openUrl, setOpenUrl] = useState<string | null>(null);
   if (loading) return <p className="panel-muted">{tx('Lade Kurztext aus Wikipedia …', 'Loading extract from Wikipedia …')}</p>;
   if (!summary) return null;
+  const short = teaser(summary.extract);
+  const folds = short !== summary.extract;
+  const open = openUrl === summary.url;
   return (
     <div className="panel-wiki">
-      <p>{summary.extract}</p>
+      <p>
+        {open || !folds ? summary.extract : short}
+        {folds && (
+          <>
+            {' '}
+            <button type="button" className="panel-more" aria-expanded={open} onClick={() => setOpenUrl(open ? null : summary.url)}>
+              {open ? tx('Weniger', 'Less') : tx('Weiterlesen', 'Read more')}
+            </button>
+          </>
+        )}
+      </p>
       <a href={summary.url} target="_blank" rel="noreferrer">
         Wikipedia{summary.lang !== LANG ? tx(' (englisch)', ' (German)') : ''}: {summary.title} ↗
       </a>
@@ -134,6 +150,12 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         </p>
       </header>
       <p className="panel-text">{t(civ.summary)}</p>
+      <Facts
+        items={[
+          ...(civ.capital ? ([[tx('Hauptorte', 'Centres'), t(civ.capital)]] as [string, string][]) : []),
+          ...(civ.peak ? ([[tx('Höhepunkt', 'Peak'), formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
+        ]}
+      />
       <div className="panel-now-box">
         <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
         {phase ? (
@@ -160,6 +182,12 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
           </p>
         )}
       </div>
+      {jump !== undefined && !(civ.peak && civ.peak[0] <= year && year <= civ.peak[1]) && (
+        <button type="button" className="panel-action" onClick={() => onYear(jump)}>
+          {tx('Zum Höhepunkt springen', 'Jump to the peak')}
+        </button>
+      )}
+      <Phases civ={civ} year={year} onYear={onYear} />
       <LifeStory
         story={story}
         tone={civ.tone}
@@ -171,18 +199,6 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         others={others}
         onSelect={onSelect}
       />
-      <Facts
-        items={[
-          ...(civ.capital ? ([[tx('Hauptorte', 'Centres'), t(civ.capital)]] as [string, string][]) : []),
-          ...(civ.peak ? ([[tx('Höhepunkt', 'Peak'), formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
-        ]}
-      />
-      {jump !== undefined && !(civ.peak && civ.peak[0] <= year && year <= civ.peak[1]) && (
-        <button type="button" className="panel-action" onClick={() => onYear(jump)}>
-          {tx('Zum Höhepunkt springen', 'Jump to the peak')}
-        </button>
-      )}
-      <Phases civ={civ} year={year} onYear={onYear} />
       <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
       <WikiBlock refInfo={{ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en }} />
     </>
@@ -299,8 +315,9 @@ function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Pro
       {sides.map((p) => (
         <button key={p.name} type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: p.name })}>
           <span className="swatch" style={{ background: swatchFor(p.tone) }} />
-          {p.label}
-          <span className="panel-chip-phase">· {formatSpan(p.from, p.to)}</span>
+          <span className="panel-chip-text">
+            {p.label} <span className="panel-chip-phase">· {formatSpan(p.from, p.to)}</span>
+          </span>
         </button>
       ))}
       <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
@@ -320,6 +337,9 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   const length = yearsBetween(r.when[0], r.when[1]);
   const inside = r.when[0] <= year && year <= r.when[1];
   const distances = useMemo(() => refDistances(r), [r]);
+  const wiki = <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />;
+  // Aus Wikidata kommt nur eine Zeile Beschreibung: Dann erklärt Wikipedia gleich darunter, was es ist
+  const lead = r.sitelinks !== undefined || !t(r.text);
   return (
     <>
       <header className="panel-head">
@@ -339,6 +359,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
         </p>
       </header>
       {t(r.text) && <p className="panel-text">{t(r.text)}</p>}
+      {lead && wiki}
       <div className="panel-now-box">
         <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
         <p>{refNow(r, year)}</p>
@@ -351,14 +372,17 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          {partOf}: {t(civ.name)}
-          {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
+          <span className="panel-chip-text">
+            {partOf}: {t(civ.name)} {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
+          </span>
         </button>
       )}
       {state && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: state.name })}>
           <span className="swatch" style={{ background: swatchFor(state.tone) }} />
-          {partOf}: {state.label}
+          <span className="panel-chip-text">
+            {partOf}: {state.label}
+          </span>
         </button>
       )}
       <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'place', at: r.at, ref: r.id })}>
@@ -369,7 +393,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
       </button>
       <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
       <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
-      <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />
+      {!lead && wiki}
     </>
   );
 }
@@ -406,10 +430,13 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          {tx('Gehört zu', 'Part of')}: {t(civ.name)}
-          {phaseAt(civ, year) && <span className="panel-chip-phase">· {t(phaseAt(civ, year)!.name)}</span>}
+          <span className="panel-chip-text">
+            {tx('Gehört zu', 'Part of')}: {t(civ.name)}{' '}
+            {phaseAt(civ, year) && <span className="panel-chip-phase">· {t(phaseAt(civ, year)!.name)}</span>}
+          </span>
         </button>
       )}
+      <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
       <Facts
         items={[
           [
@@ -429,7 +456,6 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         onSelect={onSelect}
       />
       <Ties polity={polity} atlas={atlas} onSelect={onSelect} />
-      <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
     </>
   );
 }

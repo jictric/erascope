@@ -445,6 +445,12 @@ Built so far:
   trade, Luther's 95 theses, the founding of the German Empire, Hitler becoming chancellor, the founding of the
   two German states and reunification. The Battle of the Teutoburg Forest is also found as "Germanen" and
   "Arminius".
+- Simpler panels: a civilization shows its key facts under the text, then the year, the phases and only then
+  the chart, the contemporaries and the distances. The chart and the contemporaries each get one line on how
+  to read them ("Die Zahl sagt, wie viele Jahre beide zur gleichen Zeit bestanden"), "1.228 J." became
+  "1.228 Jahre". Wikipedia extracts are folded to their first whole sentences with "Weiterlesen"; for states
+  and imported points, which have no own text, the extract moved up under the title. Long chips ("Damals in:
+  Deutschland · Geteiltes Deutschland") wrap as one text instead of splitting into two columns.
 
 #### Unit: civilizations
 

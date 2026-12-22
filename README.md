@@ -101,16 +101,21 @@ Erascope opens in the present (2024) and frames the states of that year.
   as dots and can still be hovered and clicked.
 - **Click a state:** the panel on the right shows its time span, its area in the selected year, the
   civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
-  its life story (see below) and a short Wikipedia extract. Picking a civilization there flies the map to it.
+  a short Wikipedia extract and its life story (see below). Picking a civilization there flies the map to it.
+- **Wikipedia extracts** show their first whole sentences, about four lines, with "Weiterlesen" for the rest
+  (`teaser` in `src/lib/wiki.ts`, which does not end a sentence at "bzw.", "8." or "Osman I."). Where there is
+  no own text, for states and imported reference points, the extract stands right under the title; for
+  civilizations and curated points it closes the panel.
 - **Life story:** the panel of a civilization or state shows its area over time from Cliopatria, with the
   largest extent marked ("Am größten 117: 5,3 Mio. km²"), a civilization's curated peak as a light band and the
-  selected year as a blue line. Hovering reads
-  off area, year and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase.
-  Below, on the same time axis, the best-known contemporaries as bars (share of the shared time times fame),
-  in order of their start; "Alle zeigen" lists the rest. A bar is rounded where a contemporary really begins or
-  ends and cut off square where it goes on beyond the axis. When the first six civilizations all span a state's
-  whole time (South Africa, 92 years), the bars show its neighbours instead: states whose borders came within
-  about 100 km of its own while both existed, those with the longest common border first.
+  selected year as a blue line. A line under the heading says how to read it. Hovering reads off area, year
+  and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase. Below, on the
+  same time axis, the best-known contemporaries as bars (share of the shared time times fame), in order of their
+  start, each with the years both existed at once and a line explaining bar and number; "Alle zeigen" lists the
+  rest. A bar is rounded where a contemporary really begins or ends and cut off square where it goes on beyond
+  the axis. When the first six civilizations all span a state's whole time (South Africa, 92 years), the bars
+  show its neighbours instead: states whose borders came within about 100 km of its own while both existed,
+  those with the longest common border first.
 - **Alliances and dependencies:** Cliopatria records 50 relations between two states as entries of their own
   (12 alliances, 20 nominal and 6 real dependencies, 12 personal unions). The panel of a state lists its
   relations ("Nominell abhängig von Ming-Dynastie, 1395 – 1571"); clicking one opens the other state. The

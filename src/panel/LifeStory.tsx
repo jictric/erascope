@@ -167,6 +167,14 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
   return (
     <div className="panel-section story" ref={box}>
       <h3 className="panel-h3">{tx('Lebenslauf', 'Life story')}</h3>
+      {peak && (
+        <p className="story-hint">
+          {tx(
+            'Wie groß das Gebiet im Lauf der Zeit war. Ein Klick in die Fläche springt zu dem Jahr.',
+            'How large the territory was over time. Click the chart to jump to that year.',
+          )}
+        </p>
+      )}
       {width > 0 && (
         <div className="story-chart">
           {peak ? (
@@ -244,6 +252,12 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
       {width > 0 && others.length > 0 && (
         <>
           <h4 className="story-h4">{othersTitle ?? tx('Zeitgenossen', 'Contemporaries')}</h4>
+          <p className="story-hint">
+            {tx(
+              'Der Balken zeigt, wann es sie gab. Die Zahl sagt, wie viele Jahre beide zur gleichen Zeit bestanden.',
+              'The bar shows when each existed. The number says for how many years both existed at the same time.',
+            )}
+          </p>
           <ul className="story-others">
             {shown.map((o) => {
               const from = Math.max(o.from, story.from);
@@ -259,7 +273,7 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
                       <span className="swatch" style={{ background: swatchFor(o.tone) }} />
                       <span className="grow">{o.name}</span>
                       <span className="num">
-                        {formatNumber(o.shared)} {tx('J.', 'yrs')}
+                        {formatNumber(o.shared)} {tx('Jahre', 'years')}
                       </span>
                     </span>
                     <span className="story-track" aria-hidden="true">

@@ -961,6 +961,12 @@ button {
   color: var(--muted);
 }
 
+/* Ein langer Name samt Phase bricht als ein Text um, nicht in zwei Spalten */
+.panel-chip-text {
+  text-align: left;
+  line-height: 1.35;
+}
+
 .panel-wiki p {
   margin: 0 0 6px;
   font-size: 13px;
@@ -976,6 +982,21 @@ button {
 }
 
 .panel-wiki a:hover {
+  text-decoration: underline;
+}
+
+/* „Weiterlesen“ am Ende des eingeklappten Kurztexts, im Fluss des Satzes */
+.panel-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.panel-more:hover {
   text-decoration: underline;
 }
 
@@ -1233,6 +1254,14 @@ button {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-3);
+}
+
+/* Ein Satz, wie man das Diagramm liest: für Schüler, die so etwas zum ersten Mal sehen */
+.story-hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .story-others {

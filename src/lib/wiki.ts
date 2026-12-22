@@ -70,6 +70,40 @@ async function resolve(ref: WikiRef, lang: Lang): Promise<Summary | null> {
   return null;
 }
 
+/** Abkürzungen, nach deren Punkt kein Satz endet. Ordnungszahlen, einzelne Buchstaben und römische Zahlen fängt
+ * `sentenceEnds` schon so ab. */
+const ABBR = new Set([
+  ...'bzw ca etc usw Jh Jhd Jhdt sog vgl evtl inkl Mio Mrd St Dr Nr Prof geb gest ggf bspw Hl hl ehem'.split(' '),
+  ...'Mr Mrs Ms vs approx'.split(' '),
+]);
+
+/** Die Stellen hinter einem Satzende: Punkt, Ausrufe- oder Fragezeichen, dann Leerzeichen und ein Großbuchstabe. */
+function sentenceEnds(text: string): number[] {
+  const ends: number[] = [];
+  const re = /[.!?](?=\s+["„“'(]?\p{Lu})/gu;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const i = m.index;
+    if (text[i] === '.') {
+      const word = /[^\s(„"]*$/.exec(text.slice(0, i))![0];
+      // „5. Jahrhundert“, „v. Chr.“ davor, „Osman I.“, „U.S.“, „bzw.“: kein Satzende
+      if (/^\d{1,2}$/.test(word) || word.length < 2 || /^[IVXLCDM]+$/.test(word) || word.includes('.')) continue;
+      if (ABBR.has(word)) continue;
+    }
+    ends.push(i + 1);
+  }
+  return ends;
+}
+
+/**
+ * Der Anfang eines Kurztexts für Schüler: ganze Sätze, bis mindestens `min` Zeichen dastehen. Bleibt danach weniger
+ * als `rest` übrig, lohnt das Einklappen nicht, dann kommt der ganze Text zurück.
+ */
+export function teaser(text: string, min = 200, rest = 120): string {
+  const end = sentenceEnds(text).find((i) => i >= min);
+  if (end === undefined || text.length - end < rest) return text;
+  return text.slice(0, end);
+}
+
 export function wikiSummary(ref: WikiRef, lang: Lang = LANG): Promise<Summary | null> {
   const key = `${lang}|${ref.deTitle ?? ''}|${ref.wikidata ?? ''}|${ref.enTitle ?? ''}`;
   let p = cache.get(key);
