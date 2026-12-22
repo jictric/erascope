@@ -199,7 +199,7 @@ Everything that is simply wrong or looks careless. No new design needed.
       over word beginnings. (M)
 - [ ] **Places with names:** "Wer herrschte hier?" names the nearest well-known place (Jerusalem, not "Ort in
       Israel"), from the imported places and a small list of cities. (S)
-- [ ] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
+- [x] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
       address parameters in English (`year`, `civ`, `state`, `ref`, `place`, `born`, `epoch`), the German
       ones keep working; a smoke test for Back. (M)
 - [x] **Keys:** Escape always closes the topmost thing (lightbox, menu, panel), also after clicking a button. (S)

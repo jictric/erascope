@@ -186,9 +186,11 @@ Erascope opens in the present (2024) and frames the states of that year.
   muted states, light labels). The map redraws at once and the choice is remembered; swatches, the life story
   and the streams take the colors of the chosen style. Night also darkens the controls: cards, slider, panel
   and streams.
-- **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
-  `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`, a lifetime as
-  `?jahr=1990&geboren=1990`, an epoch as `?jahr=1200&epoche=mittelalter`).
+- **Share:** year and selection are kept in the address (`?year=117&civ=maya`,
+  `?year=-2577&ref=giza-pyramid`, a state as `?year=800&state=Frankish%20Kingdom`, a place as
+  `?year=1500&place=35.23,31.78`, a lifetime as `?year=1990&born=1990`, an epoch as `?year=1200&epoch=mittelalter`).
+  Links with the earlier German names (`jahr`, `zivi`, `reich`, `bezug`, `ort`, `geboren`, `epoche`) still work. A
+  new selection is a step in the browser history, so Back returns to the previous one; moving the year is not.
 - **Tablets and small laptops:** below 1,260 px the panel starts under the search bar instead of beside it, so
   its head and close button stay free; below 1,000 px the two switches show only their icons and the search
   gets the room.

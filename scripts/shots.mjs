@@ -24,16 +24,16 @@ const SIZES = {
 const VIEWS = [
   { id: 'start', query: '' },
   { id: 'search', query: '', steps: [['search', 'Rom']] },
-  { id: 'civ', query: 'jahr=117&zivi=rome', panel: true },
-  { id: 'civ-time', query: 'jahr=117&zivi=rome', panel: true, steps: [['tab', 'time']] },
-  { id: 'polity', query: 'jahr=800&reich=Frankish%20Kingdom', panel: true },
-  { id: 'ref', query: 'jahr=1815&bezug=Q48314', panel: true },
-  { id: 'epoch', query: 'jahr=1200&epoche=mittelalter', panel: true },
-  { id: 'life', query: 'jahr=1990&geboren=1990', panel: true },
-  { id: 'place', query: 'jahr=1200&ort=35.23,31.78', panel: true },
-  { id: 'pyramids', query: 'jahr=-2560' },
-  { id: 'streams', query: 'jahr=1500', steps: [['streams']] },
-  { id: 'night', query: 'jahr=117', style: 'night' },
+  { id: 'civ', query: 'year=117&civ=rome', panel: true },
+  { id: 'civ-time', query: 'year=117&civ=rome', panel: true, steps: [['tab', 'time']] },
+  { id: 'polity', query: 'year=800&state=Frankish%20Kingdom', panel: true },
+  { id: 'ref', query: 'year=1815&ref=Q48314', panel: true },
+  { id: 'epoch', query: 'year=1200&epoch=mittelalter', panel: true },
+  { id: 'life', query: 'year=1990&born=1990', panel: true },
+  { id: 'place', query: 'year=1200&place=35.23,31.78', panel: true },
+  { id: 'pyramids', query: 'year=-2560' },
+  { id: 'streams', query: 'year=1500', steps: [['streams']] },
+  { id: 'night', query: 'year=117', style: 'night' },
 ];
 
 const only = list('only');

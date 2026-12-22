@@ -34,17 +34,37 @@ export interface UrlState {
   selection: Selection;
 }
 
-export function readUrl(fallbackYear: number): UrlState {
-  const q = new URLSearchParams(window.location.search);
-  const y = Number(q.get('jahr'));
-  const year = q.has('jahr') && Number.isFinite(y) ? normalizeYear(y) : fallbackYear;
-  const civ = q.get('zivi');
-  const polity = q.get('reich');
-  const ref = q.get('bezug');
-  const place = parsePlace(q.get('ort'));
-  const near = q.get('bei');
-  const born = parseBorn(q.get('geboren'));
-  const epoch = q.get('epoche');
+/** Die Namen in der Adresse; die deutschen aus der ersten Zeit gelten weiter, damit alte Links funktionieren. */
+const PARAMS = {
+  year: ['year', 'jahr'],
+  civ: ['civ', 'zivi'],
+  polity: ['state', 'reich'],
+  ref: ['ref', 'bezug'],
+  place: ['place', 'ort'],
+  near: ['near', 'bei'],
+  born: ['born', 'geboren'],
+  epoch: ['epoch', 'epoche'],
+} as const;
+
+/** Ob die Adresse schon ein Jahr oder eine Auswahl nennt, also ein geteilter Link ist. */
+export function isSharedLink(search = window.location.search): boolean {
+  const q = new URLSearchParams(search);
+  return Object.values(PARAMS).some((names) => names.some((n) => q.has(n)));
+}
+
+export function readUrl(fallbackYear: number, search = window.location.search): UrlState {
+  const q = new URLSearchParams(search);
+  const get = (key: keyof typeof PARAMS) => PARAMS[key].map((n) => q.get(n)).find((v) => v !== null) ?? null;
+  const rawYear = get('year');
+  const y = Number(rawYear);
+  const year = rawYear !== null && rawYear !== '' && Number.isFinite(y) ? normalizeYear(y) : fallbackYear;
+  const civ = get('civ');
+  const polity = get('polity');
+  const ref = get('ref');
+  const place = parsePlace(get('place'));
+  const near = get('near');
+  const born = parseBorn(get('born'));
+  const epoch = get('epoch');
   const selection: Selection = civ
     ? { kind: 'civ', id: civ }
     : polity
@@ -61,20 +81,29 @@ export function readUrl(fallbackYear: number): UrlState {
   return { year, selection };
 }
 
-export function writeUrl({ year, selection }: UrlState): void {
+/** Die Adresse zu Jahr und Auswahl, ohne Pfad: „?year=117&civ=rome“. */
+export function urlQuery({ year, selection }: UrlState): string {
   const q = new URLSearchParams();
-  q.set('jahr', String(year));
-  if (selection?.kind === 'civ') q.set('zivi', selection.id);
-  if (selection?.kind === 'polity') q.set('reich', selection.name);
-  if (selection?.kind === 'ref') q.set('bezug', selection.id);
+  q.set('year', String(year));
+  if (selection?.kind === 'civ') q.set('civ', selection.id);
+  if (selection?.kind === 'polity') q.set('state', selection.name);
+  if (selection?.kind === 'ref') q.set('ref', selection.id);
   if (selection?.kind === 'place') {
-    q.set('ort', selection.at.join(','));
-    if (selection.ref) q.set('bei', selection.ref);
+    q.set('place', selection.at.join(','));
+    if (selection.ref) q.set('near', selection.ref);
   }
-  if (selection?.kind === 'life') q.set('geboren', String(selection.born));
-  if (selection?.kind === 'epoch') q.set('epoche', selection.id);
-  const next = `${window.location.pathname}?${q.toString()}`;
-  if (next !== `${window.location.pathname}${window.location.search}`) {
-    window.history.replaceState(null, '', next);
-  }
+  if (selection?.kind === 'life') q.set('born', String(selection.born));
+  if (selection?.kind === 'epoch') q.set('epoch', selection.id);
+  return `?${q.toString()}`;
+}
+
+/**
+ * Schreibt Jahr und Auswahl in die Adresse. Eine neue Auswahl wird ein neuer Eintrag im Verlauf, damit „Zurück“ zur
+ * vorigen führt; ein anderes Jahr ersetzt nur den aktuellen, sonst hinterließe jedes Ziehen am Regler Hunderte.
+ */
+export function writeUrl(state: UrlState, push = false): void {
+  const next = `${window.location.pathname}${urlQuery(state)}`;
+  if (next === `${window.location.pathname}${window.location.search}`) return;
+  if (push) window.history.pushState(null, '', next);
+  else window.history.replaceState(null, '', next);
 }

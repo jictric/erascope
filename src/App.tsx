@@ -8,7 +8,7 @@ import { tx } from './lib/lang';
 import { eventIn, lifeEvents } from './lib/lifetime';
 import { placeRulers, rulerIn } from './lib/place';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
-import { readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
+import { isSharedLink, readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
 import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map/AtlasMap';
 import type { Rect } from './map/draw';
@@ -119,7 +119,7 @@ export default function App() {
   const [hint, setHint] = useState(() => {
     try {
       // Ein geteilter Link zeigt schon, wohin es geht
-      const shared = initial.selection || new URLSearchParams(window.location.search).has('jahr');
+      const shared = initial.selection || isSharedLink();
       return !localStorage.getItem(HINT_KEY) && !shared;
     } catch {
       return false;
@@ -170,6 +170,20 @@ export default function App() {
       setCamera((c) => ({ seq: c.seq + 1, target, fit, at })),
     [],
   );
+  /** Die Kamera zu einer Auswahl, je nach Art: ein Ort, die Welt für eine Lebenszeit, eine Epoche in ihrer Gegend. */
+  const focusOn = useCallback(
+    (s: Selection) => {
+      if (!s) return;
+      if (s.kind === 'place') fly('point', false, s.at);
+      else if (s.kind === 'life') fly('world');
+      else if (s.kind === 'epoch') {
+        const at = epochById(s.id)?.at;
+        if (at) fly('point', true, at);
+        else fly('world');
+      } else fly('selection', true);
+    },
+    [fly],
+  );
   const tour = useTour({ atlas, year, setYear, selection, setSelection, fly });
   const { playing, stop: stopTour } = tour;
   const chapterStop = tour.chapter !== null ? tour.stops[tour.chapter] : undefined;
@@ -193,10 +207,33 @@ export default function App() {
     };
   }, [attempt]);
 
+  // Die Adresse folgt Jahr und Auswahl; eine neue Auswahl ist ein Schritt im Verlauf, außer beim Abspielen
+  const urlSelection = useRef(initial.selection ? JSON.stringify(initial.selection) : '');
+  const syncUrl = useEffectEvent(() => {
+    const key = selection ? JSON.stringify(selection) : '';
+    const push = key !== urlSelection.current && !playing;
+    urlSelection.current = key;
+    writeUrl({ year, selection }, push);
+  });
   useEffect(() => {
-    const t = setTimeout(() => writeUrl({ year, selection }), 150);
+    const t = setTimeout(syncUrl, 150);
     return () => clearTimeout(t);
   }, [year, selection]);
+
+  // Zurück und Vor im Browser: Jahr und Auswahl aus der Adresse, die Kamera dorthin
+  const followHistory = useEffectEvent(() => {
+    const next = readUrl(year);
+    urlSelection.current = next.selection ? JSON.stringify(next.selection) : '';
+    stopTour();
+    setYear(next.year);
+    setSelection(next.selection);
+    focusOn(next.selection);
+  });
+  useEffect(() => {
+    const onPop = () => followHistory();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Wer das Jahr bewegt oder etwas auswählt, braucht den Hinweis nicht mehr
   useEffect(() => {
@@ -592,15 +629,12 @@ export default function App() {
             selection={selection}
             onSelect={(s) => {
               setSelection(s);
-              if (s?.kind === 'place') fly('point', false, s.at);
-              else if (s?.kind === 'life') fly('world');
-              else if (s?.kind === 'epoch') {
-                // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr und ihre Gegend
+              // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr
+              if (s?.kind === 'epoch') {
                 const e = epochById(s.id);
                 if (e) setYear(e.show);
-                if (e?.at) fly('point', true, e.at);
-                else fly('world');
-              } else if (s) fly('selection', true);
+              }
+              focusOn(s);
             }}
             back={back}
             onYear={setYear}
