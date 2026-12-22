@@ -55,6 +55,8 @@ interface Props {
   labelFor: (row: PolityRow) => string;
   spanFor: (name: string) => string;
   onPick: (name: string | null) => void;
+  /** Rechtsklick oder langes Drücken: wer an diesem Ort herrschte. */
+  onPlace?: (at: [number, number]) => void;
   ariaLabel: string;
   /** Freie Fläche zwischen den Bedienelementen, ohne Panel. */
   insets: Insets;
@@ -84,6 +86,9 @@ interface Hover {
 }
 
 const FADE_MS = 220;
+/** So lange ruht ein Finger auf der Karte, bis ein Ort gewählt ist; wer weiter als SLOP zieht, verschiebt. */
+const LONG_PRESS_MS = 550;
+const LONG_PRESS_SLOP = 8;
 const MAX_ZOOM = 32;
 /** So viele Karten „zur selben Zeit“ stehen höchstens auf der Karte. */
 const MAX_CARDS = 12;
@@ -127,6 +132,7 @@ export function AtlasMap({
   labelFor,
   spanFor,
   onPick,
+  onPlace,
   ariaLabel,
   insets,
   panelInset,
@@ -436,7 +442,13 @@ export function AtlasMap({
     const free = freeRect(panelOpen);
     if (camera.target === 'point') {
       const p = camera.at && scene.projection(camera.at);
-      if (p) glide(centerTransform([p[0], p[1], p[0], p[1]], free, Math.min(POINT_ZOOM[1], Math.max(POINT_ZOOM[0], t.k))));
+      if (!p) return;
+      // Ohne Einpassen bleibt die Kamera stehen, solange der Ort frei zu sehen ist (Rechtsklick auf die Karte)
+      const sx = p[0] * t.k + t.x;
+      const sy = p[1] * t.k + t.y;
+      const m = 40;
+      if (!camera.fit && sx >= free[0] + m && sx <= free[2] - m && sy >= free[1] + m && sy <= free[3] - m) return;
+      glide(centerTransform([p[0], p[1], p[0], p[1]], free, Math.min(POINT_ZOOM[1], Math.max(POINT_ZOOM[0], t.k))));
       return;
     }
     const target = selectionBox();
@@ -485,6 +497,36 @@ export function AtlasMap({
     },
     [rows, scene, hitCtx],
   );
+
+  /** Ort unter dem Zeiger, oder null außerhalb der Erde. */
+  const placeAt = useCallback(
+    (clientX: number, clientY: number): [number, number] | null => {
+      const canvas = canvasRef.current;
+      if (!canvas || !scene) return null;
+      const rect = canvas.getBoundingClientRect();
+      const t = transformRef.current;
+      const p = scene.projection.invert?.([(clientX - rect.left - t.x) / t.k, (clientY - rect.top - t.y) / t.k]);
+      return p && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? [p[0], p[1]] : null;
+    },
+    [scene],
+  );
+
+  // Langes Drücken mit einem Finger; ein zweiter Finger, Ziehen oder Loslassen bricht ab
+  const press = useRef<{ id: number; x: number; y: number; timer: number } | null>(null);
+  const pressedAt = useRef(0);
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const choosePlace = (clientX: number, clientY: number) => {
+    // Android meldet langes Drücken zusätzlich als Kontextmenü: nur einmal wählen
+    if (!onPlace || performance.now() - pressedAt.current < 800) return;
+    const at = placeAt(clientX, clientY);
+    if (!at) return;
+    pressedAt.current = performance.now();
+    setHover(null);
+    onPlace(at);
+  };
 
   const zoomBy = (factor: number) => {
     const canvas = canvasRef.current;
@@ -540,6 +582,7 @@ export function AtlasMap({
         <div className="tip-note">
           {hover.dot ? tx('Bei diesem Zoom zu klein, darum als Punkt gezeigt. ', 'Too small at this zoom, so shown as a dot. ') : ''}
           {tx('Klicken für Details.', 'Click for details.')}
+          {onPlace && tx(' Rechtsklick: Wer herrschte hier?', ' Right-click: who ruled here?')}
         </div>
       </div>
     );
@@ -553,19 +596,41 @@ export function AtlasMap({
         role="img"
         aria-label={ariaLabel}
         style={{ cursor: hover ? 'pointer' : 'grab' }}
-        onMouseMove={(e) => {
+        onMouseLeave={() => setHover(null)}
+        onClick={(e) => {
+          // Der Klick, mit dem ein langes Drücken endet, wählt keinen Staat
+          if (performance.now() - pressedAt.current < 800) return;
+          onPick(hit(e.clientX, e.clientY)?.row.name ?? null);
+        }}
+        onContextMenu={(e) => {
+          if (!onPlace) return;
+          e.preventDefault();
+          choosePlace(e.clientX, e.clientY);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'touch' || !onPlace) return;
+          if (press.current) {
+            cancelPress();
+            return;
+          }
+          const { pointerId: id, clientX: x, clientY: y } = e;
+          press.current = { id, x, y, timer: window.setTimeout(() => {
+            press.current = null;
+            choosePlace(x, y);
+          }, LONG_PRESS_MS) };
+        }}
+        onPointerMove={(e) => {
+          const p = press.current;
+          if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) > LONG_PRESS_SLOP) cancelPress();
+          // Der Hinweis nur für einen Mauszeiger: Nach dem Tippen schiebt der Browser eine Mausbewegung nach,
+          // dann bliebe er stehen
+          if (e.pointerType !== 'mouse') return;
           const h = hit(e.clientX, e.clientY);
           const rect = e.currentTarget.getBoundingClientRect();
-          setHover((old) =>
-            h
-              ? { ...h, x: e.clientX - rect.left, y: e.clientY - rect.top }
-              : old === null
-                ? old
-                : null,
-          );
+          setHover((old) => (h ? { ...h, x: e.clientX - rect.left, y: e.clientY - rect.top } : old === null ? old : null));
         }}
-        onMouseLeave={() => setHover(null)}
-        onClick={(e) => onPick(hit(e.clientX, e.clientY)?.row.name ?? null)}
+        onPointerUp={cancelPress}
+        onPointerCancel={cancelPress}
       />
       <div className="moments" aria-label={tx('Zur selben Zeit', 'At the same time')}>
         {moments.map((m) => (

@@ -105,7 +105,7 @@ export function foundSelection(f: Found): Selection {
 }
 
 /** Abstände in Grad, in denen um einen Ort gesucht wird, der knapp neben jeder Fläche liegt. */
-const AROUND = [0.15, 0.35];
+export const AROUND = [0.15, 0.35];
 
 const boxes = new WeakMap<PolityRow, [number, number, number, number]>();
 

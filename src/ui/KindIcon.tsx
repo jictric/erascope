@@ -1,7 +1,7 @@
 // Ein Symbol je Art: Die Art zeigt sich an Form und Farbe, nie an der Größe (ROADMAP, „Big and small“).
 import type { RefKind } from '../lib/history';
 
-export type IconKind = RefKind | 'civ' | 'polity' | 'year';
+export type IconKind = RefKind | 'civ' | 'polity' | 'year' | 'place';
 
 const PATHS: Record<IconKind, string> = {
   // Tempel mit Säulen
@@ -17,6 +17,8 @@ const PATHS: Record<IconKind, string> = {
   polity: 'M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.5v13M15 6.5v13',
   // Uhr
   year: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7.5V12l3 2',
+  // Stecknadel
+  place: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
 };
 
 export function KindIcon({ kind, size = 14 }: { kind: IconKind; size?: number }) {

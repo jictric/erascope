@@ -51,7 +51,7 @@ export const neighborOthers = (list: Neighbor[]): Other[] =>
     select: { kind: 'polity', name: n.polity.name },
   }));
 
-function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
+export function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -282,7 +282,7 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
   );
 }
 
-function Axis({ story, ticks, x, y, width }: { story: Story; ticks: number[]; x: (y: number) => number; y: number; width: number }) {
+export function Axis({ story, ticks, x, y, width }: { story: Story; ticks: number[]; x: (y: number) => number; y: number; width: number }) {
   return (
     <g className="story-axis">
       <text x={0} y={y} textAnchor="start">

@@ -338,10 +338,24 @@ Reasons to come back:
 
 Things to do in one visit:
 
-4. **Who ruled here?** Long-press or right-click any place: a strip of all states that covered it over time
+4. ~~**Who ruled here?** Long-press or right-click any place: a strip of all states that covered it over time
    (Jerusalem: Egypt, Assyria, Babylon, Persia, Alexander, the Seleucids, Rome, …), each a link. `polityAt`
    from the imported entries already finds the state at a place and year; sampling it over the years is
-   enough. Small to medium, and it uses the map as the way in.
+   enough. Small to medium, and it uses the map as the way in.~~ Built on 22 December 2026, chosen as the
+   first idea (`src/lib/place.ts`, `src/panel/PlaceView.tsx`):
+   - Right-click on the map, long-press on a phone (0.55 s, a finger that moves pans instead), or "Wer
+     herrschte hier?" in the panel of every reference point. The place goes into the address (`ort=`).
+   - Not sampled year by year but read from the snapshots: every snapshot that contains the place, cut at
+     each start and end, the smallest state per stretch, the same state in a row merged. Gaps of ten years
+     or more stay as their own line. A point-in-polygon test on the plane with a box per part instead of
+     `geoContains` on the sphere: Istanbul went from 1.1 s to 0.15 s, most places take under 20 ms.
+   - Seen while building: Cliopatria has a 7 by 7 km piece of "Nazi Germany" in the middle of Istanbul from
+     1936 to 1944 (Turkey has a hole there); parts under 100 km² of states over 10,000 km² no longer count.
+     West Berlin is drawn as part of France from 1945 to 1990 and, simplified, reaches into Mitte, so a click
+     on Alexanderplatz names France for those years; that is the data, not fixed.
+   - The panel: a strip of the rulers in their colours with the year line (click or drag sets the year), the
+     rulers as bars below on the same axis, the state of the selected year as a link, and on the map a card
+     at the place with that state and how long it held the place.
 5. **Compare any two things.** Two civilizations, states or people side by side on one time axis, with the
    distances between them (already listed as open under distances in time). Medium.
 6. **Journeys.** Follow a person across the map: Alexander's campaign, Marco Polo, Zheng He, Ibn Battuta. The

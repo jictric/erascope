@@ -1,12 +1,28 @@
 // Jahr und Auswahl stehen in der Adresse, damit sich Links teilen lassen:
 //   ?jahr=-44&zivi=rome   oder   ?jahr=117&reich=Roman%20Empire   oder   ?jahr=-2580&bezug=giza-pyramid
+//   oder ein Ort: ?jahr=1500&ort=35.23,31.78 (Länge, Breite), aus einem Bezugspunkt heraus mit &bei=colosseum
+import type { LonLat } from './history';
 import { normalizeYear } from './year';
 
 export type Selection =
   | { kind: 'civ'; id: string }
   | { kind: 'polity'; name: string }
   | { kind: 'ref'; id: string }
+  /** Ein Ort: wer dort herrschte. `ref` nennt den Bezugspunkt, von dem aus er gewählt wurde. */
+  | { kind: 'place'; at: LonLat; ref?: string }
   | null;
+
+/** Ort aus „35.23,31.78“, oder null. */
+export function parsePlace(s: string | null): LonLat | null {
+  const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(s ?? '');
+  if (!m) return null;
+  const lon = Number(m[1]);
+  const lat = Number(m[2]);
+  return Math.abs(lon) <= 180 && Math.abs(lat) <= 90 ? [lon, lat] : null;
+}
+
+/** Auf zwei Nachkommastellen, etwa einen Kilometer: genug für einen Ort und kurz in der Adresse. */
+export const roundPlace = ([lon, lat]: LonLat): LonLat => [Math.round(lon * 100) / 100, Math.round(lat * 100) / 100];
 
 export interface UrlState {
   year: number;
@@ -20,13 +36,17 @@ export function readUrl(fallbackYear: number): UrlState {
   const civ = q.get('zivi');
   const polity = q.get('reich');
   const ref = q.get('bezug');
+  const place = parsePlace(q.get('ort'));
+  const near = q.get('bei');
   const selection: Selection = civ
     ? { kind: 'civ', id: civ }
     : polity
       ? { kind: 'polity', name: polity }
       : ref
         ? { kind: 'ref', id: ref }
-        : null;
+        : place
+          ? { kind: 'place', at: place, ...(near ? { ref: near } : {}) }
+          : null;
   return { year, selection };
 }
 
@@ -36,6 +56,10 @@ export function writeUrl({ year, selection }: UrlState): void {
   if (selection?.kind === 'civ') q.set('zivi', selection.id);
   if (selection?.kind === 'polity') q.set('reich', selection.name);
   if (selection?.kind === 'ref') q.set('bezug', selection.id);
+  if (selection?.kind === 'place') {
+    q.set('ort', selection.at.join(','));
+    if (selection.ref) q.set('bei', selection.ref);
+  }
   const next = `${window.location.pathname}?${q.toString()}`;
   if (next !== `${window.location.pathname}${window.location.search}`) {
     window.history.replaceState(null, '', next);

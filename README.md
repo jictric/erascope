@@ -119,6 +119,14 @@ Erascope opens in the present (2024) and frames the states of that year.
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
   built"), the civilization it belongs to and what else happened at the same time.
+- **Who ruled here?** Right-click any place on the map (long-press on a phone), or "Wer herrschte hier?" in a
+  reference point's panel: the panel lists every state that covered the place, one after the other until
+  today, as a coloured strip and as a staircase of bars on the same time axis (Jerusalem: 36 states since 1800
+  BC, from the Hyksos through Babylon, Rome, the caliphates and the crusaders to Israel). Clicking the strip
+  or a ruler sets the year, so the map shows the place under that ruler; the state of the selected year is a
+  link, and a card on the map names it ("Ayyubid Sultanate, here 1177 – 1249"). Where states overlap the
+  smaller one counts, a port that falls just into the sea through Cliopatria's coarse coasts takes the state
+  around it, and gaps of ten years or more show as "Kein Staat verzeichnet".
 - **Distances in time:** the panel of a reference point or civilization shows comparisons as small bars. "Was
   näher liegt": Cleopatra lived closer to the World Wide Web than to the Great Pyramid. "Gleich weit zurück":
   for Caesar, Alexander the Great lay as far back as George Washington does for us. "Wie lange": Rome lasted
@@ -135,7 +143,7 @@ Erascope opens in the present (2024) and frames the states of that year.
   and the streams take the colors of the chosen style. Night also darkens the controls: cards, slider, panel
   and streams.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
-  `?jahr=-2577&bezug=giza-pyramid`).
+  `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`).
 - **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or
   off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the era
   below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up
@@ -171,6 +179,7 @@ src/lib/find.ts             one search for everything (adds years and Cliopatria
 src/lib/sametime.ts         what counts as "at the same time" around a year, mixing kinds
 src/lib/distances.ts        distances in time: comparisons that make a point in time tangible
 src/lib/lifestory.ts        life story: area over time, largest extent, contemporaries, neighbours, axis years
+src/lib/place.ts            who ruled here: all states that covered a place over time, in order
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (interface language first, the other as fallback)
@@ -187,6 +196,7 @@ src/ui/PhoneTools.tsx       phone: search and menu buttons at the top right
 src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right, on phones a sheet from the bottom
 src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries as bars
+src/panel/PlaceView.tsx     a place in the panel: its rulers as a strip and as bars
 ```
 
 ## Civilizations and reference points

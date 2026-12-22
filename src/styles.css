@@ -93,6 +93,9 @@ button {
   width: 100%;
   height: 100%;
   touch-action: none;
+  /* Langes Drücken wählt einen Ort, statt ein Menü zum Bild zu öffnen */
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .map-status {
@@ -1303,6 +1306,67 @@ button {
   background: var(--hover);
 }
 
+/* Wer herrschte hier: die Herrscher eines Orts als Leiste und als Treppe von Balken */
+.place-strip-bg {
+  fill: var(--line);
+}
+
+.place-now {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.place-hover {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.place-rulers .num {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.place-rulers li.is-now button {
+  background: var(--accent-soft);
+}
+
+.place-rulers li.is-now .grow {
+  font-weight: 600;
+}
+
+.place-rulers .is-gap {
+  color: var(--muted);
+}
+
+.swatch.is-gap {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.story-bar.is-gap {
+  background: transparent;
+  outline: 1px dashed var(--line-strong);
+}
+
+.panel-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Beziehungen: ein gestricheltes Feld, wie die Beziehung auf der Karte */
 .swatch.tie {
   outline: 1.5px dashed var(--ink-3);
@@ -1515,6 +1579,9 @@ button {
 }
 [data-kind='year'] {
   --k: #374151;
+}
+[data-kind='place'] {
+  --k: #0f766e;
 }
 
 .kind-badge {

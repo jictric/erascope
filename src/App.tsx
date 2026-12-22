@@ -4,8 +4,9 @@ import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
 import { tx } from './lib/lang';
+import { placeRulers, rulerIn } from './lib/place';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
-import { readUrl, writeUrl, type Selection } from './lib/url';
+import { readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
 import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map/AtlasMap';
 import type { Rect } from './map/draw';
@@ -205,7 +206,8 @@ export default function App() {
     atlas &&
       ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
         (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
-        (selection?.kind === 'ref' && refById(selection.id))),
+        (selection?.kind === 'ref' && refById(selection.id)) ||
+        selection?.kind === 'place'),
   );
 
   // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
@@ -239,6 +241,7 @@ export default function App() {
     if (!phone || land || !selection) return;
     const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
     if (r) fly('point', false, r.at);
+    else if (selection.kind === 'place') fly('point', false, selection.at);
     else fly('selection', false);
     // Nur beim Umschalten des Sheets
   }, [sheet]);
@@ -254,13 +257,30 @@ export default function App() {
     const pinned = r ? refMoment(r) : c && c.from <= year && year <= c.to ? civMoment(c, year) : undefined;
     const n = !playing || tour.holding ? MOMENT_CANDIDATES : TRAVEL_CANDIDATES;
     const rest = showMoments ? momentsAt(year).slice(0, n) : [];
+    // Ein gewählter Ort trägt den Staat, der dort im Jahr herrschte
+    let place: MapMoment | undefined;
+    if (selection?.kind === 'place' && !chapterStop) {
+      const now = rulerIn(placeRulers(atlas.rows, selection.at), year);
+      const p = now?.name ? atlas.polities.get(now.name) : undefined;
+      place = {
+        key: 'place',
+        at: selection.at,
+        kind: 'place',
+        title: p ? p.label : tx('Kein Staat verzeichnet', 'No state recorded'),
+        sub: now ? `${tx('Hier', 'Here')} ${formatSpan(now.from, now.to)}` : formatYear(year),
+        selected: true,
+      };
+    }
     return [
+      ...(place ? [place] : []),
       ...(pinned ? [toMapMoment(pinned, true)] : []),
       ...rest.filter((m) => m.key !== pinned?.key).map((m) => toMapMoment(m, false)),
     ];
   }, [atlas, year, selection, showMoments, playing, tour.holding, chapterStop]);
 
   const pickMoment = useCallback((key: string) => {
+    // Der gewählte Ort ist schon ausgewählt
+    if (key === 'place') return;
     const [kind, id] = key.split(':');
     setSelection(kind === 'ref' ? { kind: 'ref', id } : { kind: 'civ', id });
   }, []);
@@ -332,6 +352,12 @@ export default function App() {
           onPick={(name) => {
             setSelection(name ? { kind: 'polity', name } : null);
             if (name) fly('selection', false);
+            setMenuOpen(false);
+          }}
+          onPlace={(at) => {
+            stopTour();
+            setSelection({ kind: 'place', at: roundPlace(at) });
+            fly('point', false, at);
             setMenuOpen(false);
           }}
           ariaLabel={tx(`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`, `World map in ${formatYear(year)} with ${areaCount} states`)}
@@ -474,7 +500,8 @@ export default function App() {
           selection={selection}
           onSelect={(s) => {
             setSelection(s);
-            if (s) fly('selection', true);
+            if (s?.kind === 'place') fly('point', false, s.at);
+            else if (s) fly('selection', true);
           }}
           onYear={setYear}
           sheet={phone && !land ? sheet : undefined}

@@ -13,6 +13,7 @@ import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
 import { civOthers, LifeStory, neighborOthers } from './LifeStory';
+import { PlaceView } from './PlaceView';
 
 interface Props {
   atlas: Atlas;
@@ -433,6 +434,12 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {partOf}: {state.label}
         </button>
       )}
+      <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'place', at: r.at, ref: r.id })}>
+        <span className="kind-badge" data-kind="place">
+          <KindIcon kind="place" size={12} />
+        </span>
+        {tx('Wer herrschte hier?', 'Who ruled here?')}
+      </button>
       <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
       <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
       <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />
@@ -533,8 +540,9 @@ export function InfoPanel(props: Props) {
   const civ = selection?.kind === 'civ' ? atlas.civs.find((c) => c.id === selection.id) : undefined;
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
   const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
-  if (!civ && !polity && !r) return null;
-  const title = civ ? t(civ.name) : r ? t(r.name) : (polity?.label ?? '');
+  const place = selection?.kind === 'place' ? selection : undefined;
+  if (!civ && !polity && !r && !place) return null;
+  const title = civ ? t(civ.name) : r ? t(r.name) : polity ? polity.label : tx('Wer herrschte hier?', 'Who ruled here?');
 
   return (
     <aside
@@ -579,6 +587,8 @@ export function InfoPanel(props: Props) {
           <RelationView polity={polity} {...props} />
         ) : polity ? (
           <PolityView polity={polity} {...props} />
+        ) : place ? (
+          <PlaceView at={place.at} refId={place.ref} {...props} />
         ) : null}
       </div>
     </aside>
