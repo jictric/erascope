@@ -37,7 +37,7 @@ describe('Epochen-Abschnitte', () => {
   it('finden den Abschnitt eines Jahres', () => {
     expect(ERAS[eraIndex(1250)].label).toBe('1000–1500');
     expect(ERAS[eraIndex(1500)].label).toBe('1500–1800');
-    expect(ERAS[eraIndex(MAX_YEAR)].label).toBe('1900–heute');
+    expect(ERAS[eraIndex(MAX_YEAR)].label).toBe('1900–2024');
     expect(ERAS[eraIndex(-44)].label).toBe('1000–1 v. Chr.');
   });
 });

@@ -244,7 +244,7 @@ export function TimeSlider({
               ) : (
                 <span className="slider-ends-era">{t(epoch.name)}</span>
               )}
-              <span>{tx('heute', 'today')}</span>
+              <span>{formatYearShort(MAX_YEAR)}</span>
             </div>
           )}
           {marks && !compact && (

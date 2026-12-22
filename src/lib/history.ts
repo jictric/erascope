@@ -4,8 +4,8 @@
 import civsJson from '../data/civilizations.json';
 import refsJson from '../data/references.json';
 import wikidataJson from '../data/wikidata.json';
-import { LANG, type Lang } from './lang';
-import { yearsBetween } from './year';
+import { LANG, tx, type Lang } from './lang';
+import { formatSpan, formatWhen, yearsBetween } from './year';
 
 /** Text in mehreren Sprachen. Deutsch ist Pflicht, fehlt Englisch, steht dort der deutsche Text; ein leerer englischer Text heißt „keiner“. */
 export interface Text {
@@ -125,6 +125,17 @@ export interface Ref {
   wiki: { en?: string; de?: string };
   /** Nur bei Einträgen aus dem Wikidata-Import: Zahl der Sprachausgaben, als Maß für Bekanntheit. */
   sitelinks?: number;
+  /** Personen, die noch leben: when endet dann mit dem letzten Jahr der Karte. */
+  alive?: boolean;
+  /** Personen, die nach dem letzten Jahr der Karte starben: ihr Todesjahr, when endet mit der Karte. */
+  died?: number;
+}
+
+/** Zeit eines Bezugspunkts zum Anzeigen: „geb. 1955“ für Lebende, sonst Spanne oder Zeitpunkt. */
+export function refWhen(r: Ref): string {
+  if (r.alive) return `${tx('geb.', 'born')} ${r.when[0]}`;
+  if (r.died) return formatSpan(r.when[0], r.died, r.approx);
+  return formatWhen(r.when, r.approx);
 }
 
 export interface WikidataEntry {

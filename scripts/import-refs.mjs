@@ -476,6 +476,8 @@ function toRef(kind, row, curated) {
   if (kind === 'person' && !row.end && start < 1900) return null;
   let end = kind === 'person' ? (yearOf(row.end) ?? MAX_YEAR) : (yearOf(row.end) ?? start);
   if (end < start) end = start;
+  // Die Karte endet MAX_YEAR; wer danach starb, behält sein Todesjahr für die Anzeige
+  const died = kind === 'person' ? yearOf(row.end) : null;
   end = Math.min(end, MAX_YEAR);
   const where = firstPlace(row, PLACES[kind]);
   if (!where) return null;
@@ -494,6 +496,8 @@ function toRef(kind, row, curated) {
     name: enName && enName !== name ? { de: name, en: enName } : { de: name },
     ...(aka.length ? { aka } : {}),
     when: [start, end],
+    ...(kind === 'person' && !row.end ? { alive: true } : {}),
+    ...(died !== null && died > MAX_YEAR ? { died } : {}),
     ...(precision < 9 ? { approx: true } : {}),
     at: where.at,
     place: { de: where.name ?? '' },

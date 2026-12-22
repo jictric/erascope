@@ -3,9 +3,9 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Polity } from '../lib/data';
 import { epochKind, epochSpan } from '../lib/epochs';
 import { find, type Found } from '../lib/find';
-import { KIND_NAMES, t } from '../lib/history';
+import { KIND_NAMES, refWhen, t } from '../lib/history';
 import { tx } from '../lib/lang';
-import { formatSpan, formatWhen, formatYear } from '../lib/year';
+import { formatSpan, formatYear } from '../lib/year';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 
 interface Props {
@@ -47,9 +47,7 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
         kind: f.ref.kind,
         title: t(f.ref.name),
         // Aus Wikidata übernommene Einträge haben nicht immer einen Ortsnamen
-        sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), formatWhen(f.ref.when, f.ref.approx)]
-          .filter(Boolean)
-          .join(' · '),
+        sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), refWhen(f.ref)].filter(Boolean).join(' · '),
       };
     case 'polity':
       return {

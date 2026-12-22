@@ -3,13 +3,13 @@ import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { epoch as epochById, epochHighlights } from './lib/epochs';
 import { foundSelection, foundYear, type Found } from './lib/find';
-import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
+import { civ as civById, ref as refById, refWhen, t, type LonLat } from './lib/history';
 import { tx } from './lib/lang';
 import { eventIn, lifeEvents } from './lib/lifetime';
 import { placeRulers, rulerIn } from './lib/place';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
-import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
+import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
 import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map/AtlasMap';
 import type { Rect } from './map/draw';
 import { InfoPanel } from './panel/InfoPanel';
@@ -70,7 +70,7 @@ function toMapMoment(m: Moment, selected: boolean): MapMoment {
         at: m.at,
         kind: m.ref.kind,
         title: t(m.ref.name),
-        sub: formatWhen(m.ref.when, m.ref.approx),
+        sub: refWhen(m.ref),
         selected,
       }
     : {

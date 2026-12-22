@@ -12,10 +12,10 @@ import {
   partsOf,
   type Epoch,
 } from '../lib/epochs';
-import { midYear, t, type Ref } from '../lib/history';
+import { midYear, refWhen, t, type Ref } from '../lib/history';
 import { tx } from '../lib/lang';
 import type { Selection } from '../lib/url';
-import { formatNumber, formatWhen, formatYear, MAX_YEAR, yearsBetween } from '../lib/year';
+import { formatNumber, formatYear, MAX_YEAR, yearsBetween } from '../lib/year';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
 
@@ -157,7 +157,7 @@ export function EpochView({ epoch: e, atlas, year, onSelect, onYear }: Props) {
                     </span>
                     <span className="grow">
                       {t(r.name)}
-                      <small>{formatWhen(r.when, r.approx)}</small>
+                      <small>{refWhen(r)}</small>
                     </span>
                   </button>
                 </li>
@@ -177,7 +177,7 @@ export function EpochView({ epoch: e, atlas, year, onSelect, onYear }: Props) {
                   <KindIcon kind="person" size={12} />
                 </span>
                 {t(r.name)}
-                <span className="panel-chip-phase">· {formatWhen(r.when, r.approx)}</span>
+                <span className="panel-chip-phase">· {refWhen(r)}</span>
               </button>
             ))}
           </div>

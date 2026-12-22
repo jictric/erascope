@@ -184,7 +184,7 @@ Done when `npm run check` is green locally and in CI, and the screenshot script 
 
 Everything that is simply wrong or looks careless. No new design needed.
 
-- [ ] **Living people:** keep "alive" from Wikidata in the import; show "geb. 1955" / "born 1955"; the
+- [x] **Living people:** keep "alive" from Wikidata in the import; show "geb. 1955" / "born 1955"; the
       lifetime and distances count living people to the present. (S)
 - [ ] **Present:** one constant for the present (the current year) and one for the last map year (2024).
       The slider ends at "2024", not "heute"; ages and "years until today" count to the present; texts that

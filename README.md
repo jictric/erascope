@@ -297,7 +297,8 @@ Wikipedia languages:
 - natural events (earthquakes, volcanic eruptions, tsunamis, floods, tropical cyclones, famines) from 30
   languages, and spaceflights from 40 at their launch pad, plus five milestones by hand (Challenger,
   Columbia, the first Shuttle flight, Shenzhou 5, Voskhod 2); coordinates on the Moon or Mars do not count;
-- people from 100 languages, born before 1961;
+- people from 100 languages, born before 1961; living people are marked and show "geb. 1955" / "born 1955",
+  people who died after 2024, where the map ends, keep their year of death;
 - buildings from 40 languages with a construction date and coordinates, without stadiums, airports and today's
   cities (ancient cities such as Troy or Carthage stay);
 - inventions from 40 languages with a date of invention, without celestial bodies, chemical elements,

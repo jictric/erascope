@@ -11,6 +11,7 @@ import {
   midYear,
   phaseAt,
   ref as refById,
+  refWhen,
   regionName,
   t,
   type Phase,
@@ -20,16 +21,7 @@ import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory
 import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
-import {
-  CIRCA,
-  formatArea,
-  formatNumber,
-  formatSpan,
-  formatWhen,
-  formatYear,
-  formatYearShort,
-  yearsBetween,
-} from '../lib/year';
+import { CIRCA, formatArea, formatNumber, formatSpan, formatYear, formatYearShort, yearsBetween } from '../lib/year';
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
@@ -225,11 +217,7 @@ function refNow(r: Ref, year: number): string {
 
 const momentTitle = (m: Moment) => (m.type === 'ref' ? t(m.ref.name) : t(m.civ.short ?? m.civ.name));
 const momentSub = (m: Moment) =>
-  m.type === 'ref'
-    ? formatWhen(m.ref.when, m.ref.approx)
-    : m.phase
-      ? t(m.phase.name)
-      : tx('Zivilisation', 'Civilization');
+  m.type === 'ref' ? refWhen(m.ref) : m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization');
 
 /** Was sonst zur selben Zeit bekannt ist, die bekanntesten zuerst. */
 function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; onSelect: (s: Selection) => void }) {
@@ -344,7 +332,8 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   const state = !civ && home ? atlas.polities.get(home.name) : undefined;
   const partOf = r.civ ? tx('Gehört zu', 'Part of') : tx('Damals in', 'Then in');
   const phase = civ ? phaseAt(civ, mid) : undefined;
-  const length = yearsBetween(r.when[0], r.when[1]);
+  // Bei Lebenden keine Dauer: when endet nur mit der Karte
+  const length = r.alive ? 0 : yearsBetween(r.when[0], r.died ?? r.when[1]);
   const inside = r.when[0] <= year && year <= r.when[1];
   const distances = useMemo(() => refDistances(r), [r]);
   const qid = qidOf('ref', r.id);
@@ -413,7 +402,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {t(r.name)}
         </h2>
         <p className="panel-span">
-          {formatWhen(r.when, r.approx)}
+          {refWhen(r)}
           {length > 0 && ` · ${r.approx ? CIRCA[LANG] : ''}${formatNumber(length)} ${tx('Jahre', 'years')}`}
         </p>
       </header>

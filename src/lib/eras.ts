@@ -20,7 +20,7 @@ export const ERAS: Era[] = [
   { from: 1000, to: 1500, weight: 15, label: '1000–1500' },
   { from: 1500, to: 1800, weight: 14, label: '1500–1800' },
   { from: 1800, to: 1900, weight: 10, label: '1800–1900' },
-  { from: 1900, to: MAX_YEAR, weight: 14, label: tx('1900–heute', '1900–today') },
+  { from: 1900, to: MAX_YEAR, weight: 14, label: `1900–${MAX_YEAR}` },
 ];
 
 const TOTAL = ERAS.reduce((s, e) => s + e.weight, 0);

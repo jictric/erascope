@@ -10,6 +10,7 @@ import {
   matchScore,
   midYear,
   normalize,
+  refWhen,
   phaseAt,
   ref,
   refs,
@@ -281,5 +282,39 @@ describe('Hilfen', () => {
     expect(midYear([-100, -44])).toBe(-72);
     expect(yearsApart(-44, 1969)).toBe(2012);
     expect(yearsApart(1969, -44)).toBe(2012);
+  });
+});
+
+describe('refWhen', () => {
+  const person = (when: [number, number], extra: Partial<Ref> = {}): Ref => ({
+    id: 'x',
+    kind: 'person',
+    name: { de: 'X' },
+    when,
+    at: [0, 0],
+    place: { de: '' },
+    text: { de: '' },
+    wiki: {},
+    ...extra,
+  });
+
+  it('nennt bei Lebenden nur das Geburtsjahr, nicht das Ende der Karte', () => {
+    expect(refWhen(person([1955, 2024], { alive: true }))).toBe('geb. 1955');
+  });
+
+  it('nennt bei nach der Karte Gestorbenen das echte Todesjahr', () => {
+    expect(refWhen(person([1936, 2024], { died: 2025 }))).toBe('1936 – 2025');
+  });
+
+  it('bleibt sonst bei Spanne oder Zeitpunkt', () => {
+    expect(refWhen(person([-100, -44]))).toBe('100 v. Chr. – 44 v. Chr.');
+    expect(refWhen(person([1066, 1066], { kind: 'event', approx: true }))).toBe('ca. 1066 n. Chr.');
+  });
+
+  it('kennt Bill Gates als lebend', () => {
+    const file = 'public/data/references-wikidata.json';
+    if (!existsSync(file)) return;
+    const gates = (JSON.parse(readFileSync(file, 'utf8')) as Ref[]).find((r) => r.id === 'Q5284');
+    expect(gates?.alive).toBe(true);
   });
 });
