@@ -4,6 +4,7 @@ import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
 import { assignTones, type ToneNode } from './tones';
 import { addRefs, civs as civData, type CivData, type Ref } from './history';
+import { tx } from './lang';
 import { displayName } from './names';
 import { anyToFeatures } from './topo';
 import { overlap } from './year';
@@ -258,10 +259,10 @@ export async function loadAtlas(): Promise<Atlas> {
     fetchJson(`${base}data/references-wikidata.json`).catch(() => null),
   ]);
   if (Array.isArray(imported)) addRefs(imported as Ref[]);
-  if (!land) throw new Error('Küstenlinien (world-atlas) konnten nicht geladen werden.');
+  if (!land) throw new Error(tx('Küstenlinien (world-atlas) konnten nicht geladen werden.', 'Coastlines (world-atlas) could not be loaded.'));
   if (real) return buildAtlas(real, land, false, lakes);
   const sample = await fetchJson(`${base}data/sample-polities.json`);
-  if (!sample) throw new Error('Weder echte Daten noch Beispieldaten gefunden.');
+  if (!sample) throw new Error(tx('Weder echte Daten noch Beispieldaten gefunden.', 'Found neither real data nor sample data.'));
   return buildAtlas(sample, land, true, lakes);
 }
 

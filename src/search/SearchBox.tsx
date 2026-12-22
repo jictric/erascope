@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Polity } from '../lib/data';
 import { find, type Found } from '../lib/find';
 import { KIND_NAMES, t } from '../lib/history';
+import { tx } from '../lib/lang';
 import { formatSpan, formatWhen, formatYear } from '../lib/year';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 
@@ -15,9 +16,9 @@ interface Props {
 export function describeFound(f: Found): { kind: IconKind; title: string; sub: string } {
   switch (f.type) {
     case 'year':
-      return { kind: 'year', title: formatYear(f.year), sub: 'Zu diesem Jahr springen' };
+      return { kind: 'year', title: formatYear(f.year), sub: tx('Zu diesem Jahr springen', 'Jump to this year') };
     case 'civ':
-      return { kind: 'civ', title: t(f.civ.name), sub: `Zivilisation · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}` };
+      return { kind: 'civ', title: t(f.civ.name), sub: `${tx('Zivilisation', 'Civilization')} · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}` };
     case 'phase':
       return {
         kind: 'civ',
@@ -28,14 +29,15 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
       return {
         kind: f.ref.kind,
         title: t(f.ref.name),
-        sub: `${t(KIND_NAMES[f.ref.kind])} · ${t(f.ref.place)} · ${formatWhen(f.ref.when, f.ref.approx)}`,
+        // Aus Wikidata übernommene Einträge haben nicht immer einen Ortsnamen
+        sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), formatWhen(f.ref.when, f.ref.approx)].filter(Boolean).join(' · '),
       };
     case 'polity':
-      return { kind: 'polity', title: f.polity.label, sub: `Staat · ${formatSpan(f.polity.from, f.polity.to)}` };
+      return { kind: 'polity', title: f.polity.label, sub: `${tx('Staat', 'State')} · ${formatSpan(f.polity.from, f.polity.to)}` };
   }
 }
 
-const EXAMPLES = ['Pyramiden', 'Maya', 'Caesar', '1492'];
+const EXAMPLES = [tx('Pyramiden', 'Pyramids'), 'Maya', 'Caesar', '1492'];
 
 export function SearchBox({ polities, onPick }: Props) {
   const [query, setQuery] = useState('');
@@ -85,12 +87,15 @@ export function SearchBox({ polities, onPick }: Props) {
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-label="Suche nach Zivilisationen, Reichen, Bauwerken, Personen, Ereignissen oder Jahren"
+          aria-label={tx(
+            'Suche nach Zivilisationen, Reichen, Bauwerken, Personen, Ereignissen oder Jahren',
+            'Search for civilizations, empires, buildings, people, events or years',
+          )}
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showList && results.length ? optionId(active) : undefined}
-          placeholder="Suche: Pyramiden, Maya, Caesar, 1492 …"
+          placeholder={tx('Suche: Pyramiden, Maya, Caesar, 1492 …', 'Search: pyramids, Maya, Caesar, 1492 …')}
           value={query}
           autoComplete="off"
           spellCheck={false}
@@ -119,7 +124,7 @@ export function SearchBox({ polities, onPick }: Props) {
           <button
             type="button"
             className="search-clear"
-            aria-label="Suche leeren"
+            aria-label={tx('Suche leeren', 'Clear search')}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setQuery('');
@@ -135,7 +140,7 @@ export function SearchBox({ polities, onPick }: Props) {
 
       {open && !query.trim() && (
         <div className="search-drop card search-examples">
-          <span>Zum Beispiel</span>
+          <span>{tx('Zum Beispiel', 'For example')}</span>
           {EXAMPLES.map((x) => (
             <button
               key={x}
@@ -154,7 +159,11 @@ export function SearchBox({ polities, onPick }: Props) {
       )}
 
       <ul id={listId} role="listbox" className="search-drop card search-list" hidden={!showList}>
-        {showList && !results.length && <li className="search-none">Nichts gefunden. Versuch einen anderen Namen oder ein Jahr.</li>}
+        {showList && !results.length && (
+          <li className="search-none">
+            {tx('Nichts gefunden. Versuch einen anderen Namen oder ein Jahr.', 'Nothing found. Try another name or a year.')}
+          </li>
+        )}
         {showList &&
           results.map((f, i) => {
             const d = describeFound(f);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Civ, PolityRow } from '../lib/data';
 import { ERAS, posToYear, yearToPos } from '../lib/eras';
 import { phaseAt, regionName, t } from '../lib/history';
+import { tx } from '../lib/lang';
 import { bandAt, layoutStreams, sampleIndex, type StreamBand, type StreamLayout } from '../lib/streams';
 import { formatYear } from '../lib/year';
 import { FONT, PALE, tint } from '../theme';
@@ -183,9 +184,14 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   return (
     <div className="streams">
       <div className="streams-head">
-        <h2 className="streams-title">Ströme</h2>
-        <p className="streams-note">Jede Region eine Bahn, die Breite zeigt die Fläche. Kräftig: die Blütezeit.</p>
-        <button type="button" className="streams-close" aria-label="Ströme schließen" onClick={onClose}>
+        <h2 className="streams-title">{tx('Ströme', 'Streams')}</h2>
+        <p className="streams-note">
+          {tx(
+            'Jede Region eine Bahn, die Breite zeigt die Fläche. Kräftig: die Blütezeit.',
+            'One lane per region, the width shows the area. Darker: the heyday.',
+          )}
+        </p>
+        <button type="button" className="streams-close" aria-label={tx('Ströme schließen', 'Close streams')} onClick={onClose}>
           <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
@@ -197,7 +203,10 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
           ref={plotRef}
           className="streams-plot"
           role="img"
-          aria-label={`Ströme der Zivilisationen, ${layout.lanes.length} Regionen von ${formatYear(layout.years[0])} bis ${layout.years[n - 1]}`}
+          aria-label={tx(
+            `Ströme der Zivilisationen, ${layout.lanes.length} Regionen von ${formatYear(layout.years[0])} bis ${layout.years[n - 1]}`,
+            `Streams of civilizations, ${layout.lanes.length} regions from ${formatYear(layout.years[0])} to ${layout.years[n - 1]}`,
+          )}
           onPointerDown={(e) => {
             drag.current = { x: e.clientX, scrub: false };
             e.currentTarget.setPointerCapture(e.pointerId);

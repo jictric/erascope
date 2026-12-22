@@ -3,6 +3,7 @@ import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
+import { LANG, switchLang, tx } from './lib/lang';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
@@ -40,7 +41,7 @@ const TRAVEL_CANDIDATES = 5;
 function toMapMoment(m: Moment, selected: boolean): MapMoment {
   return m.type === 'ref'
     ? { key: m.key, at: m.at, kind: m.ref.kind, title: t(m.ref.name), sub: formatWhen(m.ref.when, m.ref.approx), selected }
-    : { key: m.key, at: m.at, kind: 'civ', title: t(m.civ.short ?? m.civ.name), sub: m.phase ? t(m.phase.name) : 'Zivilisation', selected };
+    : { key: m.key, at: m.at, kind: 'civ', title: t(m.civ.short ?? m.civ.name), sub: m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization'), selected };
 }
 
 /** Untertitel beim Abspielen, unten links über dem Regler. */
@@ -257,7 +258,7 @@ export default function App() {
             setSelection(name ? { kind: 'polity', name } : null);
             if (name) fly('selection', false);
           }}
-          ariaLabel={`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`}
+          ariaLabel={tx(`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`, `World map in ${formatYear(year)} with ${areaCount} states`)}
           insets={insets}
           panelInset={PANEL_INSET}
           obstacles={obstacles}
@@ -269,18 +270,40 @@ export default function App() {
           playing={playing && !tour.holding}
         />
       ) : (
-        <p className="map-status">{error ? `Fehler: ${error}` : 'Lade Atlas …'}</p>
+        <p className="map-status">{error ? `${tx('Fehler', 'Error')}: ${error}` : tx('Lade Atlas …', 'Loading atlas …')}</p>
       )}
 
       <header className="year-card" aria-live="polite">
-        <h1 className="brand">Erascope</h1>
+        <div className="brand-row">
+          <h1 className="brand">Erascope</h1>
+          <button
+            type="button"
+            className="lang-switch"
+            lang={LANG === 'de' ? 'en' : 'de'}
+            title={tx('Sprache: Deutsch. Auf Englisch umschalten', 'Language: English. Switch to German')}
+            onClick={() => switchLang(LANG === 'de' ? 'en' : 'de')}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path
+                d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+            </svg>
+            {LANG === 'de' ? 'English' : 'Deutsch'}
+          </button>
+        </div>
         <p className="year-line">
           <span className="year-num">{num}</span>
           <span className="year-era">{era}</span>
         </p>
         {atlas && (
           <p className="year-count">
-            {areaCount} {areaCount === 1 ? 'Staat' : 'Staaten'} auf der Karte
+            {areaCount === 1
+              ? tx('1 Staat auf der Karte', '1 state on the map')
+              : tx(`${areaCount} Staaten auf der Karte`, `${areaCount} states on the map`)}
           </p>
         )}
       </header>
@@ -292,7 +315,7 @@ export default function App() {
             type="button"
             className="moments-toggle card"
             aria-pressed={showMoments}
-            title="Karten mit dem, was zur selben Zeit geschah"
+            title={tx('Karten mit dem, was zur selben Zeit geschah', 'Cards with what happened at the same time')}
             onClick={toggleMoments}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -305,13 +328,13 @@ export default function App() {
                 strokeLinejoin="round"
               />
             </svg>
-            Zur selben Zeit
+            {tx('Zur selben Zeit', 'At the same time')}
           </button>
           <button
             type="button"
             className="moments-toggle card"
             aria-pressed={streams}
-            title="Alle Zivilisationen nebeneinander durch die Zeit"
+            title={tx('Alle Zivilisationen nebeneinander durch die Zeit', 'All civilizations side by side through time')}
             onClick={toggleStreams}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -323,7 +346,7 @@ export default function App() {
                 strokeLinecap="round"
               />
             </svg>
-            Ströme
+            {tx('Ströme', 'Streams')}
           </button>
         </div>
       )}
@@ -374,11 +397,14 @@ export default function App() {
 
       {atlas && hint && !panelOpen && !chapterStop && (
         <div className="hint" role="note">
-          <p className="hint-title">Du startest in der Gegenwart</p>
+          <p className="hint-title">{tx('Du startest in der Gegenwart', 'You start in the present')}</p>
           <p className="hint-text">
-            Such nach etwas, das du kennst, etwa den Pyramiden. Oder zieh das Jahr zurück und klick einen Staat an.
+            {tx(
+              'Such nach etwas, das du kennst, etwa den Pyramiden. Oder zieh das Jahr zurück und klick einen Staat an.',
+              'Search for something you know, like the pyramids. Or drag the year back and click a state.',
+            )}
           </p>
-          <button type="button" className="hint-close" aria-label="Hinweis schließen" onClick={closeHint}>
+          <button type="button" className="hint-close" aria-label={tx('Hinweis schließen', 'Close hint')} onClick={closeHint}>
             <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>

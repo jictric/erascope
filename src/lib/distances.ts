@@ -3,6 +3,7 @@
 // Mondlandung als an der Cheops-Pyramide“, „Rom hielt halb so lange wie das Alte Ägypten“.
 // Das Panel zeigt sie als beschriftete Balken; hier stehen nur Punkte und Längen, keine Sätze.
 import { civ as civById, civAt, civs, fame, midYear, refs, t, type CivData, type LonLat, type Ref } from './history';
+import { tx } from './lang';
 import type { Selection } from './url';
 import { MAX_YEAR, MIN_YEAR, stepYear, yearsBetween } from './year';
 
@@ -92,13 +93,13 @@ function homeOf(r: Ref): string | undefined {
 
 const refMark = (r: Ref, year = midYear(r.when)): Mark => ({ label: t(r.name), year, select: { kind: 'ref', id: r.id } });
 const civMark = (c: CivData): Mark => ({ label: t(c.short ?? c.name), year: c.from, select: { kind: 'civ', id: c.id } });
-const today = (now: number): Mark => ({ label: 'heute', year: now });
+const today = (now: number): Mark => ({ label: tx('heute', 'today'), year: now });
 
 let cache: { n: number; list: Anchor[] } | null = null;
 
 /**
  * Punkte, an denen man sich festhalten kann: Ereignisse, Bauwerke und Erfindungen von kurzer Dauer,
- * dazu die eigenen Personen. Die bekanntesten zuerst.
+ * dazu die eigenen Personen; aus dem Wikidata-Import nur Ereignisse und Bauwerke. Die bekanntesten zuerst.
  */
 function anchors(): Anchor[] {
   if (cache?.n === refs.length) return cache.list;

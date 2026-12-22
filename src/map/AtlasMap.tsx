@@ -4,7 +4,8 @@ import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zo
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
-import { formatArea, formatYear } from '../lib/year';
+import { LANG, tx } from '../lib/lang';
+import { CIRCA, formatArea, formatYear } from '../lib/year';
 import { STRONG } from '../theme';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 import { placeCards, type CardInput } from './cards';
@@ -510,10 +511,12 @@ export function AtlasMap({
         </div>
         <div className="tip-line">{spanFor(hover.row.name)}</div>
         <div className="tip-line">
-          ca. {formatArea(hover.row.area)} im Jahr {formatYear(year)}
+          {CIRCA[LANG]}
+          {formatArea(hover.row.area)} {tx('im Jahr', 'in')} {formatYear(year)}
         </div>
         <div className="tip-note">
-          {hover.dot ? 'Bei diesem Zoom zu klein, darum als Punkt gezeigt. ' : ''}Klicken für Details.
+          {hover.dot ? tx('Bei diesem Zoom zu klein, darum als Punkt gezeigt. ', 'Too small at this zoom, so shown as a dot. ') : ''}
+          {tx('Klicken für Details.', 'Click for details.')}
         </div>
       </div>
     );
@@ -541,7 +544,7 @@ export function AtlasMap({
         onMouseLeave={() => setHover(null)}
         onClick={(e) => onPick(hit(e.clientX, e.clientY)?.row.name ?? null)}
       />
-      <div className="moments" aria-label="Zur selben Zeit">
+      <div className="moments" aria-label={tx('Zur selben Zeit', 'At the same time')}>
         {moments.map((m) => (
           <div
             key={m.key}
@@ -573,17 +576,19 @@ export function AtlasMap({
       </div>
       {tip}
       <div className="map-zoom card" style={{ right: 20 + (panelOpen ? panelInset : 0), bottom: bottom + 12 }}>
-        <button type="button" aria-label="Vergrößern" onClick={() => zoomBy(1.6)}>
+        <button type="button" aria-label={tx('Vergrößern', 'Zoom in')} onClick={() => zoomBy(1.6)}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <button type="button" aria-label="Verkleinern" onClick={() => zoomBy(1 / 1.6)}>
+        <button type="button" aria-label={tx('Verkleinern', 'Zoom out')} onClick={() => zoomBy(1 / 1.6)}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <button type="button" aria-label="Auf die Staaten dieses Jahres einpassen" title="Einpassen" onClick={fitWorld}>
+        <button type="button" aria-label={tx('Auf die Staaten dieses Jahres einpassen', "Fit this year's states")}
+          title={tx('Einpassen', 'Fit')}
+          onClick={fitWorld}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"

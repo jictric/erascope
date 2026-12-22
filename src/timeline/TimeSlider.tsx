@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ERAS, eraIndex, yearToPos, posToYear } from '../lib/eras';
+import { tx } from '../lib/lang';
 import { formatYear, MAX_YEAR, MIN_YEAR, parseYear, stepYear } from '../lib/year';
 
 interface Props {
@@ -79,15 +80,15 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
   const bubbleShift = pos > 0.96 ? '-100%' : pos < 0.04 ? '0%' : '-50%';
 
   return (
-    <section className="slider card" aria-label="Zeitregler">
+    <section className="slider card" aria-label={tx('Zeitregler', 'Time slider')}>
       {above}
       <div className="slider-row">
         <button
           type="button"
           className="slider-play"
           onClick={onTogglePlay}
-          aria-label={hold ? 'Weiter' : playing ? 'Anhalten' : 'Abspielen'}
-          title={hold ? 'Weiter, ohne zu warten' : undefined}
+          aria-label={hold ? tx('Weiter', 'Continue') : playing ? tx('Anhalten', 'Pause') : tx('Abspielen', 'Play')}
+          title={hold ? tx('Weiter, ohne zu warten', 'Continue without waiting') : undefined}
         >
           {playing && !hold ? (
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -121,11 +122,11 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
             className="slider-track"
             role="slider"
             tabIndex={0}
-            aria-label="Jahr"
+            aria-label={tx('Jahr', 'Year')}
             aria-valuemin={MIN_YEAR}
             aria-valuemax={MAX_YEAR}
             aria-valuenow={year}
-            aria-valuetext={`${formatYear(year)}, Abschnitt ${ERAS[era].label}`}
+            aria-valuetext={`${formatYear(year)}, ${tx('Abschnitt', 'section')} ${ERAS[era].label}`}
             onKeyDown={onKey}
             onPointerDown={(e) => {
               scrubbing.current = true;
@@ -172,7 +173,7 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
 
         <div className="slider-side">
           <form className="slider-jump" onSubmit={submit}>
-            <label htmlFor="jahr-eingabe">Gehe zu Jahr</label>
+            <label htmlFor="jahr-eingabe">{tx('Gehe zu Jahr', 'Go to year')}</label>
             <input
               id="jahr-eingabe"
               value={input}
@@ -189,12 +190,14 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
               aria-describedby="jahr-hinweis"
             />
             <span id="jahr-hinweis" className={inputError ? 'slider-error' : 'sr-only'}>
-              {inputError ? 'Bitte ein Jahr wie „44 v. Chr.“ oder „1066“' : 'Jahr wie „44 v. Chr.“ oder „1066“ eingeben'}
+              {inputError
+                ? tx('Bitte ein Jahr wie „44 v. Chr.“ oder „1066“', 'Please enter a year like “44 BC” or “1066”')
+                : tx('Jahr wie „44 v. Chr.“ oder „1066“ eingeben', 'Enter a year like “44 BC” or “1066”')}
             </span>
           </form>
           <p className="slider-credit">
-            Grenzen: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY 4.0 ·
-            Küsten: Natural Earth
+            {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
+            4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth
           </p>
         </div>
       </div>

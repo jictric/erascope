@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatArea,
+  formatNumber,
   formatSpan,
+  formatWhen,
   formatYear,
   normalizeYear,
   overlap,
@@ -27,6 +30,18 @@ describe('Jahreslogik', () => {
     expect(formatYear(-44)).toBe('44 v. Chr.');
     expect(formatYear(117)).toBe('117 n. Chr.');
     expect(formatSpan(-2000, 1697, true)).toBe('ca. 2000 v. Chr. – 1697');
+    expect(formatNumber(1228)).toBe('1.228');
+    expect(formatArea(5_300_000)).toBe('5,3 Mio. km²');
+  });
+
+  it('formatiert englisch', () => {
+    expect(formatYear(-44, 'en')).toBe('44 BC');
+    expect(formatYear(117, 'en')).toBe('117 AD');
+    expect(formatSpan(-2000, 1697, true, 'en')).toBe('c. 2000 BC – 1697');
+    expect(formatWhen([-2560, -2560], true, 'en')).toBe('c. 2560 BC');
+    expect(formatNumber(1228, 'en')).toBe('1,228');
+    expect(formatArea(5_300_000, 'en')).toBe('5.3 million km²');
+    expect(formatArea(55_400, 'en')).toBe('55,000 km²');
   });
 
   it('liest Jahreseingaben', () => {

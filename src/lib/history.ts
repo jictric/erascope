@@ -4,19 +4,18 @@
 import civsJson from '../data/civilizations.json';
 import refsJson from '../data/references.json';
 import wikidataJson from '../data/wikidata.json';
+import { LANG, type Lang } from './lang';
 import { yearsBetween } from './year';
 
-/** Text in mehreren Sprachen. Deutsch ist vorerst Pflicht, Englisch folgt. */
+/** Text in mehreren Sprachen. Deutsch ist Pflicht, fehlt Englisch, steht dort der deutsche Text; ein leerer englischer Text heißt „keiner“. */
 export interface Text {
   de: string;
   en?: string;
 }
 
-export type Lang = 'de' | 'en';
-export const LANG: Lang = 'de';
-
 export function t(text: Text | undefined, lang: Lang = LANG): string {
   if (!text) return '';
+  // Ein leerer Text heißt: In dieser Sprache gibt es keinen, etwa bei einer fehlenden Wikidata-Beschreibung
   return text[lang] ?? text.de;
 }
 
@@ -242,7 +241,11 @@ function matchScore(name: string, q: string): number {
   if (!name) return 0;
   if (name === q) return 100;
   if (name.startsWith(q)) return 80;
-  if (name.split(' ').some((w) => w.startsWith(q))) return 60;
+  const words = name.split(' ');
+  if (words.some((w) => w.startsWith(q))) return 60;
+  // Mehrere Wörter in beliebiger Reihenfolge, jedes als Wortanfang: „battle hastings“, „tang dynast“
+  const parts = q.split(' ');
+  if (parts.length > 1 && parts.every((p) => words.some((w) => w.startsWith(p)))) return 50;
   if (q.length >= 3 && name.includes(q)) return 40;
   return 0;
 }
@@ -265,7 +268,11 @@ function buildIndex(): Entry[] {
   for (const c of civs) {
     list.push({ hit: { type: 'civ', civ: c }, names: names(c.name, c.aka), fame: fame('civ', c.id) });
     for (const p of c.phases)
-      list.push({ hit: { type: 'phase', civ: c, phase: p }, names: [[normalize(p.name.de), 0.85]], fame: fame('civ', c.id) });
+      list.push({
+        hit: { type: 'phase', civ: c, phase: p },
+        names: names(p.name).map(([n]): [string, number] => [n, 0.85]),
+        fame: fame('civ', c.id),
+      });
   }
   for (const r of refs) list.push({ hit: { type: 'ref', ref: r }, names: names(r.name, r.aka), fame: fame('ref', r.id) });
   return list;

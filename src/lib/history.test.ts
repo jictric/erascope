@@ -132,6 +132,20 @@ describe('Suche', () => {
     expect(hits[0].type === 'phase' && hits[0].civ.id).toBe('china');
   });
 
+  it('findet auch englische Namen', () => {
+    const top = (q: string) => {
+      const h = search(q)[0];
+      return h.type === 'ref' ? h.ref.id : h.type === 'phase' ? `${h.civ.id}/${h.phase.name.en}` : h.civ.id;
+    };
+    expect(top('pyramids')).toBe('giza-pyramid');
+    expect(top('Columbus')).toBe('columbus');
+    expect(top('Black Death')).toBe('black-death');
+    expect(top('Egypt')).toBe('egypt');
+    expect(top('Tang dynast')).toBe('china/Sui and Tang dynasties');
+    expect(top('battle hastings')).toBe('hastings');
+    expect(top('Old Kingdom')).toBe('egypt/Old Kingdom');
+  });
+
   it('liefert für Unsinn nichts', () => {
     expect(search('')).toEqual([]);
     expect(search('xqzv')).toEqual([]);

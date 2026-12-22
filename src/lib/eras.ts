@@ -1,6 +1,7 @@
 // Zeitregler in Epochen-Abschnitten: Jeder Abschnitt hat eine feste Breite, innerhalb eines
 // Abschnitts läuft die Zeit linear. Die Breiten folgen der Datendichte, abgemildert, damit die
 // frühe Geschichte nicht verschwindet (siehe ROADMAP.md, „Time slider in era sections“).
+import { tx } from './lang';
 import { MAX_YEAR, MIN_YEAR, normalizeYear } from './year';
 
 export interface Era {
@@ -12,14 +13,14 @@ export interface Era {
 }
 
 export const ERAS: Era[] = [
-  { from: MIN_YEAR, to: -1000, weight: 10, label: '3400–1000 v. Chr.' },
-  { from: -1000, to: 1, weight: 15, label: '1000–1 v. Chr.' },
+  { from: MIN_YEAR, to: -1000, weight: 10, label: tx('3400–1000 v. Chr.', '3400–1000 BC') },
+  { from: -1000, to: 1, weight: 15, label: tx('1000–1 v. Chr.', '1000–1 BC') },
   { from: 1, to: 500, weight: 10, label: '1–500' },
   { from: 500, to: 1000, weight: 12, label: '500–1000' },
   { from: 1000, to: 1500, weight: 15, label: '1000–1500' },
   { from: 1500, to: 1800, weight: 14, label: '1500–1800' },
   { from: 1800, to: 1900, weight: 10, label: '1800–1900' },
-  { from: 1900, to: MAX_YEAR, weight: 14, label: '1900–heute' },
+  { from: 1900, to: MAX_YEAR, weight: 14, label: tx('1900–heute', '1900–today') },
 ];
 
 const TOTAL = ERAS.reduce((s, e) => s + e.weight, 0);

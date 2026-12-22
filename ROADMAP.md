@@ -406,7 +406,20 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
 
 ### Phase 4: English, own texts, phone
 
-- Make the interface translatable, English as default.
+- Make the interface translatable, English as default. Built on 22 December 2026:
+  - `src/lib/lang.ts` picks the language: `?lang=` in the address, then the last choice, then the browser's
+    languages, English otherwise. The button next to the name switches and reloads, so nothing on the page is
+    half in one language. Short interface texts sit next to each other in the code (`tx('Suche', 'Search')`);
+    data texts are `{ de, en }`.
+  - Years, numbers and areas follow the language: "44 BC", "117 AD", "5.3 million km²", "1,228 yrs".
+  - English for every curated text: 47 civilizations (summary, capital, short name), their 190 phases, 145
+    reference points (text and place) and the 33 chapters. AI drafts in the tone of the German ones.
+  - Wikipedia extracts come in the interface language first, the other one as fallback, with a note when the
+    language differs.
+  - The search also knows the English names of phases, and several words in any order ("battle hastings").
+  - Tests run in German (`src/test-setup.ts`), so the existing test questions keep their wording.
+  - Open: the search terms (`aka`) are mostly German; the English names cover the main cases. The English
+    texts are drafts and want the same check by hand as the German ones.
 - Curated short texts for the most important civilizations and reference points: AI draft, checked by hand.
 - Replace the live fetching of Wikipedia texts (license, see below).
 - Phone view: info panel as a bottom sheet, compact slider (see the phone mockups on the design canvas).
@@ -466,8 +479,8 @@ Important because Erascope should earn money at some point:
 ## Open points: data
 
 - Cliopatria stores BC years as negative numbers. Whether `-1` means 1 BC there still has to be checked.
-- Empire names come from Cliopatria in English. That fits English as the default, but the curated
-  civilizations have German names; on the map the two mix ("Ägypten" next to "Sumerian City-States").
+- Empire names come from Cliopatria in English. In the English interface that fits; in the German one the
+  curated civilizations have German names and the two mix on the map ("Ägypten" next to "Sumerian City-States").
 - Fame counts Wikipedia language editions. General concepts get high numbers through their concept article
   ("Wheel" 167, "Chess" 203), and countries more than their history ("France" 339, "Ancient Rome" 150). For
   civilizations that reach the present, the "History of …" article is used instead. Good enough for ranking

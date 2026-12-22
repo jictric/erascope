@@ -7,7 +7,8 @@ import { civStory, contemporaries, lifeStory } from '../lib/lifestory';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
-import { formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
+import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
+import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
 import { LifeStory } from './LifeStory';
@@ -41,22 +42,22 @@ function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: bo
 
 function WikiBlock({ refInfo }: { refInfo: WikiRef | null }) {
   const { summary, loading } = useSummary(refInfo);
-  if (loading) return <p className="panel-muted">Lade Kurztext aus Wikipedia …</p>;
+  if (loading) return <p className="panel-muted">{tx('Lade Kurztext aus Wikipedia …', 'Loading extract from Wikipedia …')}</p>;
   if (!summary) return null;
   return (
     <div className="panel-wiki">
       <p>{summary.extract}</p>
       <a href={summary.url} target="_blank" rel="noreferrer">
-        Wikipedia{summary.lang === 'en' ? ' (englisch)' : ''}: {summary.title} ↗
+        Wikipedia{summary.lang !== LANG ? tx(' (englisch)', ' (German)') : ''}: {summary.title} ↗
       </a>
     </div>
   );
 }
 
 const DISTANCE_TITLES: Record<ComparisonType, string> = {
-  same: 'Gleich weit zurück',
-  closer: 'Was näher liegt',
-  length: 'Wie lange',
+  same: tx('Gleich weit zurück', 'As far back'),
+  closer: tx('Was näher liegt', 'What lies closer'),
+  length: tx('Wie lange', 'How long'),
 };
 
 /** Ein Name im Vergleich; was es auf der Karte gibt, lässt sich anklicken. */
@@ -86,10 +87,13 @@ function Distances({
   const back = since !== undefined ? ago(since) : undefined;
   return (
     <div className="panel-section">
-      <h3 className="panel-h3">Abstände in der Zeit</h3>
+      <h3 className="panel-h3">{tx('Abstände in der Zeit', 'Distances in time')}</h3>
       {back && back.years >= 50 && (
         <p className="dist-ago">
-          Vor rund {formatNumber(roundYears(back.years))} Jahren, etwa {formatNumber(back.generations)} Generationen.
+          {tx(
+            `Vor rund ${formatNumber(roundYears(back.years))} Jahren, etwa ${formatNumber(back.generations)} Generationen.`,
+            `About ${formatNumber(roundYears(back.years))} years ago, some ${formatNumber(back.generations)} generations.`,
+          )}
         </p>
       )}
       {list.map((c) => {
@@ -98,7 +102,8 @@ function Distances({
           <div className="dist" key={c.type}>
             <p className="dist-title">
               {DISTANCE_TITLES[c.type]}
-              {c.type === 'same' && ` · je rund ${formatNumber(roundYears(c.bars[0].years))} Jahre`}
+              {c.type === 'same' &&
+                tx(` · je rund ${formatNumber(roundYears(c.bars[0].years))} Jahre`, ` · about ${formatNumber(roundYears(c.bars[0].years))} years each`)}
             </p>
             {c.bars.map((b, i) => (
               <div className="dist-bar" key={i}>
@@ -147,7 +152,7 @@ function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: num
   const now = phaseAt(civ, year);
   return (
     <div className="panel-section">
-      <h3 className="panel-h3">Phasen</h3>
+      <h3 className="panel-h3">{tx('Phasen', 'Phases')}</h3>
       <ol className="panel-list panel-phases">
         {civ.phases.map((p) => {
           const current = p === now;
@@ -164,7 +169,7 @@ function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: num
                   {t(p.name)}
                   <small>{phaseSpan(p)}</small>
                 </span>
-                {current && <span className="panel-now">jetzt</span>}
+                {current && <span className="panel-now">{tx('jetzt', 'now')}</span>}
               </button>
             </li>
           );
@@ -184,19 +189,21 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   return (
     <>
       <header className="panel-head">
-        <span className="panel-eyebrow">Zivilisation · {regionName(civ.region)}</span>
+        <span className="panel-eyebrow">
+          {tx('Zivilisation', 'Civilization')} · {regionName(civ.region)}
+        </span>
         <h2>
           <span className="swatch lg" style={{ background: swatchFor(civ.tone) }} />
           {t(civ.name)}
         </h2>
         <p className="panel-span">
-          {formatSpan(civ.from, civ.to, civ.approx)} · {civ.approx ? 'ca. ' : ''}
-          {formatNumber(duration(civ))} Jahre
+          {formatSpan(civ.from, civ.to, civ.approx)} · {civ.approx ? CIRCA[LANG] : ''}
+          {formatNumber(duration(civ))} {tx('Jahre', 'years')}
         </p>
       </header>
       <p className="panel-text">{t(civ.summary)}</p>
       <div className="panel-now-box">
-        <span className="panel-now-label">Im Jahr {formatYear(year)}</span>
+        <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
         {phase ? (
           <>
             <strong>{t(phase.name)}</strong>
@@ -205,10 +212,19 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         ) : (
           <p>
             {active
-              ? `Besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren.`
+              ? tx(
+                  `Besteht seit ${formatNumber(yearsBetween(civ.from, year))} Jahren.`,
+                  `Has existed for ${formatNumber(yearsBetween(civ.from, year))} years.`,
+                )
               : year < civ.from
-                ? `Noch nicht entstanden, das dauert noch ${formatNumber(yearsBetween(year, civ.from))} Jahre.`
-                : `Schon vergangen, seit ${formatNumber(yearsBetween(civ.to, year))} Jahren.`}
+                ? tx(
+                    `Noch nicht entstanden, das dauert noch ${formatNumber(yearsBetween(year, civ.from))} Jahre.`,
+                    `Not yet founded; that takes another ${formatNumber(yearsBetween(year, civ.from))} years.`,
+                  )
+                : tx(
+                    `Schon vergangen, seit ${formatNumber(yearsBetween(civ.to, year))} Jahren.`,
+                    `Already gone, for ${formatNumber(yearsBetween(civ.to, year))} years.`,
+                  )}
           </p>
         )}
       </div>
@@ -224,13 +240,13 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
       />
       <Facts
         items={[
-          ...(civ.capital ? ([['Hauptorte', t(civ.capital)]] as [string, string][]) : []),
-          ...(civ.peak ? ([['Höhepunkt', formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
+          ...(civ.capital ? ([[tx('Hauptorte', 'Centres'), t(civ.capital)]] as [string, string][]) : []),
+          ...(civ.peak ? ([[tx('Höhepunkt', 'Peak'), formatSpan(civ.peak[0], civ.peak[1])]] as [string, string][]) : []),
         ]}
       />
       {jump !== undefined && !(civ.peak && civ.peak[0] <= year && year <= civ.peak[1]) && (
         <button type="button" className="panel-action" onClick={() => onYear(jump)}>
-          Zum Höhepunkt springen
+          {tx('Zum Höhepunkt springen', 'Jump to the peak')}
         </button>
       )}
       <Phases civ={civ} year={year} onYear={onYear} />
@@ -243,26 +259,27 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
 /** Wie der Bezugspunkt im gewählten Jahr dasteht: gebaut, geboren, vorbei. */
 function refNow(r: Ref, year: number): string {
   const [a, b] = r.when;
-  const ca = r.approx ? 'etwa ' : '';
+  const ca = r.approx ? tx('etwa ', 'about ') : '';
   const n = (from: number, to: number) => `${ca}${formatNumber(yearsBetween(from, to))}`;
   if (year < a) {
-    if (r.kind === 'person') return `Wird in ${n(year, a)} Jahren geboren.`;
-    if (r.kind === 'building') return `Baubeginn in ${n(year, a)} Jahren.`;
-    return `In ${n(year, a)} Jahren.`;
+    if (r.kind === 'person') return tx(`Wird in ${n(year, a)} Jahren geboren.`, `Will be born in ${n(year, a)} years.`);
+    if (r.kind === 'building') return tx(`Baubeginn in ${n(year, a)} Jahren.`, `Building starts in ${n(year, a)} years.`);
+    return tx(`In ${n(year, a)} Jahren.`, `In ${n(year, a)} years.`);
   }
   if (year > b) {
-    if (r.kind === 'person') return `Gestorben vor ${n(b, year)} Jahren.`;
-    if (r.kind === 'building') return `Fertig seit ${n(b, year)} Jahren.`;
-    return `Vor ${n(b, year)} Jahren.`;
+    if (r.kind === 'person') return tx(`Gestorben vor ${n(b, year)} Jahren.`, `Died ${n(b, year)} years ago.`);
+    if (r.kind === 'building') return tx(`Fertig seit ${n(b, year)} Jahren.`, `Finished ${n(b, year)} years ago.`);
+    return tx(`Vor ${n(b, year)} Jahren.`, `${n(b, year)} years ago.`);
   }
-  if (r.kind === 'person') return `Lebt, ist ${n(a, year)} Jahre alt.`;
-  if (r.kind === 'building') return a === b ? 'Wird in diesem Jahr gebaut.' : 'Wird gerade gebaut.';
-  return a === b ? 'Geschieht in diesem Jahr.' : 'Ist im Gange.';
+  if (r.kind === 'person') return tx(`Lebt, ist ${n(a, year)} Jahre alt.`, `Alive, ${n(a, year)} years old.`);
+  if (r.kind === 'building')
+    return a === b ? tx('Wird in diesem Jahr gebaut.', 'Being built this year.') : tx('Wird gerade gebaut.', 'Being built.');
+  return a === b ? tx('Geschieht in diesem Jahr.', 'Happens this year.') : tx('Ist im Gange.', 'Under way.');
 }
 
 const momentTitle = (m: Moment) => (m.type === 'ref' ? t(m.ref.name) : t(m.civ.short ?? m.civ.name));
 const momentSub = (m: Moment) =>
-  m.type === 'ref' ? formatWhen(m.ref.when, m.ref.approx) : m.phase ? t(m.phase.name) : 'Zivilisation';
+  m.type === 'ref' ? formatWhen(m.ref.when, m.ref.approx) : m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization');
 
 /** Was sonst zur selben Zeit bekannt ist, die bekanntesten zuerst. */
 function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; onSelect: (s: Selection) => void }) {
@@ -272,7 +289,7 @@ function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; 
   if (!list.length) return null;
   return (
     <div className="panel-section">
-      <h3 className="panel-h3">Zur selben Zeit</h3>
+      <h3 className="panel-h3">{tx('Zur selben Zeit', 'At the same time')}</h3>
       <ul className="panel-list">
         {list.map((m) => (
           <li key={m.key}>
@@ -317,23 +334,23 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
         </h2>
         <p className="panel-span">
           {formatWhen(r.when, r.approx)}
-          {length > 0 && ` · ${r.approx ? 'ca. ' : ''}${formatNumber(length)} Jahre`}
+          {length > 0 && ` · ${r.approx ? CIRCA[LANG] : ''}${formatNumber(length)} ${tx('Jahre', 'years')}`}
         </p>
       </header>
       {t(r.text) && <p className="panel-text">{t(r.text)}</p>}
       <div className="panel-now-box">
-        <span className="panel-now-label">Im Jahr {formatYear(year)}</span>
+        <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
         <p>{refNow(r, year)}</p>
       </div>
       {!inside && (
         <button type="button" className="panel-action" onClick={() => onYear(mid)}>
-          Zu {formatYear(mid)} springen
+          {tx(`Zu ${formatYear(mid)} springen`, `Jump to ${formatYear(mid)}`)}
         </button>
       )}
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          Gehört zu: {t(civ.name)}
+          {tx('Gehört zu', 'Part of')}: {t(civ.name)}
           {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
         </button>
       )}
@@ -353,28 +370,28 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
   return (
     <>
       <header className="panel-head">
-        <span className="panel-eyebrow">Staat</span>
+        <span className="panel-eyebrow">{tx('Staat', 'State')}</span>
         <h2>
           <span className="swatch lg" style={{ background: swatchFor(polity.tone) }} />
           {polity.label}
         </h2>
         <p className="panel-span">
-          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} Jahre
+          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} {tx('Jahre', 'years')}
         </p>
         {polity.label !== polity.name.replace(/^\((.*)\)$/, '$1') && <p className="panel-formal">{polity.name}</p>}
       </header>
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          Gehört zu: {t(civ.name)}
+          {tx('Gehört zu', 'Part of')}: {t(civ.name)}
           {phaseAt(civ, year) && <span className="panel-chip-phase">· {t(phaseAt(civ, year)!.name)}</span>}
         </button>
       )}
       <Facts
         items={[
           [
-            `Fläche ${formatYear(year)}`,
-            now ? `ca. ${formatArea(now.area)}` : exists ? 'besteht' : 'nicht auf der Karte',
+            tx(`Fläche ${formatYear(year)}`, `Area in ${formatYear(year)}`),
+            now ? `${CIRCA[LANG]}${formatArea(now.area)}` : exists ? tx('besteht', 'exists') : tx('nicht auf der Karte', 'not on the map'),
           ],
         ]}
       />
@@ -394,7 +411,7 @@ export function InfoPanel(props: Props) {
 
   return (
     <aside className="panel card" aria-label={`Details: ${title}`}>
-      <button type="button" className="panel-close" aria-label="Auswahl schließen" onClick={() => onSelect(null)}>
+      <button type="button" className="panel-close" aria-label={tx('Auswahl schließen', 'Close selection')} onClick={() => onSelect(null)}>
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>

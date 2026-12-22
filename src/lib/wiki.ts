@@ -1,4 +1,5 @@
-// Kurztexte aus Wikipedia: bevorzugt der deutsche Artikel, sonst der englische.
+// Kurztexte aus Wikipedia: bevorzugt der Artikel in der Sprache der Oberfläche, sonst der in der anderen.
+import { LANG, type Lang } from './lang';
 
 export interface Summary {
   title: string;
@@ -30,14 +31,15 @@ async function fetchSummary(lang: 'de' | 'en', title: string): Promise<Summary |
   };
 }
 
-async function germanTitle(qid: string): Promise<string | null> {
+/** Artikeltitel in einer Sprache über die Wikidata-ID. */
+async function titleFor(qid: string, lang: Lang): Promise<string | null> {
   const res = await fetch(
     `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}` +
-      '&props=sitelinks&sitefilter=dewiki&format=json&origin=*',
+      `&props=sitelinks&sitefilter=${lang}wiki&format=json&origin=*`,
   );
   if (!res.ok) return null;
   const j = await res.json();
-  return j.entities?.[qid]?.sitelinks?.dewiki?.title ?? null;
+  return j.entities?.[qid]?.sitelinks?.[`${lang}wiki`]?.title ?? null;
 }
 
 /** Cliopatria speichert den englischen Artikel teils mit „wiki/“-Präfix oder als URL. */
@@ -45,31 +47,34 @@ function cleanEnTitle(t: string): string {
   return decodeURIComponent(t.replace(/^https?:\/\/[^/]+\//, '').replace(/^wiki\//, ''));
 }
 
-async function resolve(ref: WikiRef): Promise<Summary | null> {
+/** Ein Artikel in einer Sprache: der bekannte Titel oder der über Wikidata. */
+async function inLang(ref: WikiRef, lang: Lang): Promise<Summary | null> {
+  const known = lang === 'de' ? ref.deTitle : ref.enTitle && cleanEnTitle(ref.enTitle);
+  if (known) {
+    const s = await fetchSummary(lang, known);
+    if (s) return s;
+  }
+  if (ref.wikidata && /^Q\d+$/.test(ref.wikidata)) {
+    const title = await titleFor(ref.wikidata, lang);
+    if (title && title !== known) return fetchSummary(lang, title);
+  }
+  return null;
+}
+
+async function resolve(ref: WikiRef, lang: Lang): Promise<Summary | null> {
   try {
-    if (ref.deTitle) {
-      const s = await fetchSummary('de', ref.deTitle);
-      if (s) return s;
-    }
-    if (ref.wikidata && /^Q\d+$/.test(ref.wikidata)) {
-      const de = await germanTitle(ref.wikidata);
-      if (de) {
-        const s = await fetchSummary('de', de);
-        if (s) return s;
-      }
-    }
-    if (ref.enTitle) return await fetchSummary('en', cleanEnTitle(ref.enTitle));
+    return (await inLang(ref, lang)) ?? (await inLang(ref, lang === 'de' ? 'en' : 'de'));
   } catch {
     // offline oder blockiert: das Panel zeigt dann einfach keinen Kurztext
   }
   return null;
 }
 
-export function wikiSummary(ref: WikiRef): Promise<Summary | null> {
-  const key = `${ref.deTitle ?? ''}|${ref.wikidata ?? ''}|${ref.enTitle ?? ''}`;
+export function wikiSummary(ref: WikiRef, lang: Lang = LANG): Promise<Summary | null> {
+  const key = `${lang}|${ref.deTitle ?? ''}|${ref.wikidata ?? ''}|${ref.enTitle ?? ''}`;
   let p = cache.get(key);
   if (!p) {
-    p = resolve(ref);
+    p = resolve(ref, lang);
     cache.set(key, p);
   }
   return p;

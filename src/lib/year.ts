@@ -1,5 +1,6 @@
 // Jahreslogik. Jahre vor Christus sind negativ, ein Jahr 0 gibt es nicht:
 // auf -1 (1 v. Chr.) folgt direkt 1 (1 n. Chr.).
+import { LANG, type Lang } from './lang';
 
 export const MIN_YEAR = -3400;
 export const MAX_YEAR = 2024;
@@ -23,24 +24,29 @@ export function yearsBetween(from: number, to: number): number {
   return to - from - (from < 0 && to > 0 ? 1 : 0);
 }
 
-export function formatYear(year: number): string {
-  return year < 0 ? `${-year} v. Chr.` : `${year} n. Chr.`;
+const BC = { de: 'v. Chr.', en: 'BC' };
+const AD = { de: 'n. Chr.', en: 'AD' };
+/** „ca.“ vor ungefähren Jahren. */
+export const CIRCA = { de: 'ca. ', en: 'c. ' };
+
+export function formatYear(year: number, lang: Lang = LANG): string {
+  return year < 0 ? `${-year} ${BC[lang]}` : `${year} ${AD[lang]}`;
 }
 
-/** Kurzform für Achsen: „500 v.“ bzw. „500“. */
-export function formatYearShort(year: number): string {
-  return year < 0 ? `${-year} v.` : String(year);
+/** Kurzform für Achsen: „500 v.“ bzw. „500“ (englisch „500 BC“). */
+export function formatYearShort(year: number, lang: Lang = LANG): string {
+  return year < 0 ? `${-year} ${lang === 'en' ? 'BC' : 'v.'}` : String(year);
 }
 
-export function formatSpan(from: number, to: number, fromApprox = false): string {
-  const a = (fromApprox ? 'ca. ' : '') + (from < 0 ? `${-from} v. Chr.` : String(from));
-  const b = to < 0 ? `${-to} v. Chr.` : String(to);
+export function formatSpan(from: number, to: number, fromApprox = false, lang: Lang = LANG): string {
+  const a = (fromApprox ? CIRCA[lang] : '') + (from < 0 ? `${-from} ${BC[lang]}` : String(from));
+  const b = to < 0 ? `${-to} ${BC[lang]}` : String(to);
   return `${a} – ${b}`;
 }
 
 /** Zeitpunkt oder Zeitspanne eines Bezugspunkts: „ca. 2560 v. Chr.“ oder „100 – 44 v. Chr.“. */
-export function formatWhen([from, to]: readonly [number, number], approx = false): string {
-  return from === to ? (approx ? 'ca. ' : '') + formatYear(from) : formatSpan(from, to, approx);
+export function formatWhen([from, to]: readonly [number, number], approx = false, lang: Lang = LANG): string {
+  return from === to ? (approx ? CIRCA[lang] : '') + formatYear(from, lang) : formatSpan(from, to, approx, lang);
 }
 
 /**
@@ -70,19 +76,24 @@ export function overlap(
   return from <= to ? [from, to] : null;
 }
 
-/** Ganzzahlen mit deutschem Tausenderpunkt. */
-export function formatNumber(n: number): string {
-  return Math.round(n).toLocaleString('de-DE');
+const locale = (lang: Lang) => (lang === 'en' ? 'en-US' : 'de-DE');
+
+/** Ganzzahlen mit Tausendertrennung der Sprache: „1.228“, englisch „1,228“. */
+export function formatNumber(n: number, lang: Lang = LANG): string {
+  return Math.round(n).toLocaleString(locale(lang));
 }
 
-/** Fläche gerundet, wie man sie liest: „1.400 km²“, „55.000 km²“, „24,0 Mio. km²“. */
-export function formatArea(km2: number): string {
-  if (km2 >= 1_000_000) return `${(km2 / 1_000_000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. km²`;
+/** Fläche gerundet, wie man sie liest: „1.400 km²“, „55.000 km²“, „24,0 Mio. km²“ (englisch „24.0 million km²“). */
+export function formatArea(km2: number, lang: Lang = LANG): string {
+  if (km2 >= 1_000_000) {
+    const m = (km2 / 1_000_000).toLocaleString(locale(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return `${m} ${lang === 'en' ? 'million' : 'Mio.'} km²`;
+  }
   const step = km2 >= 10_000 ? 1000 : 100;
-  return `${formatNumber(Math.max(step, Math.round(km2 / step) * step))} km²`;
+  return `${formatNumber(Math.max(step, Math.round(km2 / step) * step), lang)} km²`;
 }
 
 /** Jahreszahl ohne Zusatz für die große Anzeige, der Zusatz kommt getrennt. */
-export function splitYear(year: number): { num: string; era: string } {
-  return year < 0 ? { num: String(-year), era: 'v. Chr.' } : { num: String(year), era: 'n. Chr.' };
+export function splitYear(year: number, lang: Lang = LANG): { num: string; era: string } {
+  return year < 0 ? { num: String(-year), era: BC[lang] } : { num: String(year), era: AD[lang] };
 }

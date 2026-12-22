@@ -3,6 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Civ } from '../lib/data';
 import { t, type Phase } from '../lib/history';
+import { tx } from '../lib/lang';
 import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type StoryPoint } from '../lib/lifestory';
 import type { Selection } from '../lib/url';
 import { formatArea, formatNumber, formatSpan, formatYear, formatYearShort } from '../lib/year';
@@ -107,8 +108,11 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
   const hp = hover !== null && peak ? pointAt(story.points, hover) : null;
   const hoverPhase = hover !== null ? phaseIn(phases, hover) : undefined;
   const summary = peak
-    ? `Fläche von ${name} im Lauf der Zeit, am größten ${formatYear(peak.year)} mit ${formatArea(peak.area)}.`
-    : `${name}: keine bekannten Grenzen, darum keine Fläche.`;
+    ? tx(
+        `Fläche von ${name} im Lauf der Zeit, am größten ${formatYear(peak.year)} mit ${formatArea(peak.area)}.`,
+        `Area of ${name} over time, largest in ${formatYear(peak.year)} with ${formatArea(peak.area)}.`,
+      )
+    : tx(`${name}: keine bekannten Grenzen, darum keine Fläche.`, `${name}: no known borders, so no area.`);
 
   // Beschriftung des größten Stands: über dem Punkt, an den Rändern bündig statt mittig
   const px = peak ? x(peak.year) : 0;
@@ -116,7 +120,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
 
   return (
     <div className="panel-section story" ref={box}>
-      <h3 className="panel-h3">Lebenslauf</h3>
+      <h3 className="panel-h3">{tx('Lebenslauf', 'Life story')}</h3>
       {width > 0 && (
         <div className="story-chart">
           {peak ? (
@@ -139,7 +143,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
                 </>
               )}
               <text className="story-peak" x={px} y={TOP - 8} textAnchor={anchor}>
-                Am größten {formatYearShort(peak.year)}: {formatArea(peak.area)}
+                {tx('Am größten', 'Largest in')} {formatYearShort(peak.year)}: {formatArea(peak.area)}
               </text>
               <circle cx={px} cy={yv(peak.area)} r={4} fill={color} className="story-dot" />
               {inSpan && hover === null && (
@@ -158,7 +162,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
             </svg>
           ) : (
             <>
-              <p className="story-none">Keine bekannten Grenzen, darum keine Fläche.</p>
+              <p className="story-none">{tx('Keine bekannten Grenzen, darum keine Fläche.', 'No known borders, so no area.')}</p>
               <svg width={width} height={AXIS_H} aria-hidden="true">
                 <Axis story={story} ticks={ticks} x={x} y={14} width={width} />
               </svg>
@@ -166,7 +170,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
           )}
           {hp && hover !== null && (
             <div className="story-tip" style={{ left: Math.min(width - 70, Math.max(70, x(hover))) }}>
-              <strong>{hp.area > 0 ? formatArea(hp.area) : 'keine Grenzen bekannt'}</strong>
+              <strong>{hp.area > 0 ? formatArea(hp.area) : tx('keine Grenzen bekannt', 'no known borders')}</strong>
               <span>
                 {formatYear(hover)}
                 {hoverPhase && ` · ${t(hoverPhase.name)}`}
@@ -179,7 +183,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
 
       {width > 0 && others.length > 0 && (
         <>
-          <h4 className="story-h4">Zeitgenossen</h4>
+          <h4 className="story-h4">{tx('Zeitgenossen', 'Contemporaries')}</h4>
           <ul className="story-others">
             {shown.map((o) => {
               const from = Math.max(o.from, story.from);
@@ -198,7 +202,9 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
                     <span className="story-row">
                       <span className="swatch" style={{ background: swatchFor(o.civ.tone) }} />
                       <span className="grow">{t(o.civ.name)}</span>
-                      <span className="num">{formatNumber(o.shared)} J.</span>
+                      <span className="num">
+                        {formatNumber(o.shared)} {tx('J.', 'yrs')}
+                      </span>
                     </span>
                     <span className="story-track" aria-hidden="true">
                       <span className="story-bar" style={{ left, width: w, borderRadius: radius }} />
@@ -211,7 +217,7 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
           </ul>
           {others.length > FIRST && (
             <button type="button" className="story-more" onClick={() => setAll(!all)}>
-              {all ? 'Weniger zeigen' : `Alle ${others.length} zeigen`}
+              {all ? tx('Weniger zeigen', 'Show fewer') : tx(`Alle ${others.length} zeigen`, `Show all ${others.length}`)}
             </button>
           )}
         </>
@@ -247,12 +253,12 @@ function PhaseTable({ story, phases }: { story: Story; phases: Phase[] }) {
   });
   return (
     <details className="story-table">
-      <summary>Als Tabelle</summary>
+      <summary>{tx('Als Tabelle', 'As a table')}</summary>
       <table>
         <thead>
           <tr>
-            <th scope="col">Phase</th>
-            <th scope="col">Größte Fläche</th>
+            <th scope="col">{tx('Phase', 'Phase')}</th>
+            <th scope="col">{tx('Größte Fläche', 'Largest area')}</th>
           </tr>
         </thead>
         <tbody>
