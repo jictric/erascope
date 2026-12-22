@@ -350,6 +350,11 @@ const FIXES = {
   Q122962941: { when: [2023, MAX_YEAR], at: [34.45, 31.45], place: { de: 'Gazastreifen', en: 'Gaza Strip' } },
 };
 
+/** Stichwörter aus dem Schulunterricht, unter denen ein Eintrag auch zu finden sein soll. */
+const AKA = {
+  Q87779: ['Germanen', 'Arminius'],
+};
+
 /** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
 const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 
@@ -475,6 +480,7 @@ for (const r of out) {
     Object.assign(r, FIXES[r.id]);
     delete r.approx;
   }
+  if (AKA[r.id]) r.aka = [...(r.aka ?? []), ...AKA[r.id]];
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);
 writeFileSync(OUT, JSON.stringify(out));

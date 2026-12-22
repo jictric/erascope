@@ -681,6 +681,11 @@
   "sitelinks": 128,
   "de": "Schwarzer Tod"
  },
+ "ref:hanse": {
+  "qid": "Q42908",
+  "sitelinks": 98,
+  "de": "Hanse"
+ },
  "ref:zheng-he": {
   "qid": "Q7333",
   "sitelinks": 148,
@@ -751,10 +756,20 @@
   "sitelinks": 136,
   "de": "Süleyman I."
  },
+ "ref:atlantic-slave-trade": {
+  "qid": "Q10701282",
+  "sitelinks": 57,
+  "de": "Atlantischer Sklavenhandel"
+ },
  "ref:st-peters": {
   "qid": "Q12512",
   "sitelinks": 131,
   "de": "Petersdom"
+ },
+ "ref:luther-theses": {
+  "qid": "Q157506",
+  "sitelinks": 60,
+  "de": "95 Thesen"
  },
  "ref:aztec-conquest": {
   "qid": "Q828435",
@@ -891,6 +906,11 @@
   "sitelinks": 153,
   "de": "Victoria (Vereinigtes Königreich)"
  },
+ "ref:german-empire": {
+  "qid": "Q154705",
+  "sitelinks": 74,
+  "de": "Deutsche Einigung"
+ },
  "ref:telephone": {
   "qid": "Q11035",
   "sitelinks": 189,
@@ -931,6 +951,10 @@
   "sitelinks": 122,
   "de": "Russische Revolution"
  },
+ "ref:nazi-seizure": {
+  "qid": "Q4684105",
+  "sitelinks": 20
+ },
  "ref:ww2": {
   "qid": "Q362",
   "sitelinks": 243,
@@ -939,6 +963,11 @@
  "ref:prc": {
   "qid": "Q32993",
   "sitelinks": 34
+ },
+ "ref:two-germanies": {
+  "qid": "Q1204290",
+  "sitelinks": 22,
+  "de": "Nachkriegszeit in Deutschland"
  },
  "ref:moon-landing": {
   "qid": "Q43653",
@@ -954,5 +983,10 @@
   "qid": "Q466",
   "sitelinks": 154,
   "de": "World Wide Web"
+ },
+ "ref:reunification": {
+  "qid": "Q56039",
+  "sitelinks": 83,
+  "de": "Deutsche Wiedervereinigung"
  }
 }

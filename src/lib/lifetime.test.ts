@@ -64,7 +64,10 @@ describe.skipIf(!existsSync(imported))('Was in einem Leben geschah', () => {
   it('das Ereignis eines Jahrs ist das bekannteste, das dann geschieht', () => {
     const list = lifeEvents(1990);
     expect(t(eventIn(list, 2001)!.name, 'en')).toBe('September 11 attacks');
-    expect(eventIn(list, 1993)).toBeUndefined();
+    // Ein Jahr, in dem keins der Ereignisse der Liste geschieht, hat keins
+    const quiet = Array.from({ length: 35 }, (_, i) => 1990 + i).find((y) => !list.some((r) => r.when[0] <= y && y <= r.when[1]));
+    expect(quiet).toBeDefined();
+    expect(eventIn(list, quiet!)).toBeUndefined();
   });
 
   it('nennt Menschen, die bei der Geburt schon über 60 waren und noch lebten', () => {
