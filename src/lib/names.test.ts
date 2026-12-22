@@ -1,4 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { buildAtlas } from './data';
 import { displayName, isCollective } from './names';
 
 describe('Anzeigenamen', () => {
@@ -28,5 +30,45 @@ describe('Anzeigenamen', () => {
     expect(isCollective('(British Empire)')).toBe(true);
     expect(isCollective('United Kingdom')).toBe(false);
     expect(isCollective('Kingdom of Hawaii (Kamehameha)')).toBe(false);
+  });
+});
+
+const DE = 'public/data/polity-names-de.json';
+
+describe('Deutsche Staatsnamen', () => {
+  it.skipIf(!existsSync(DE))('nimmt Wikidata-Namen nur, wo die ID zum Staat passt', () => {
+    const de = JSON.parse(readFileSync(DE, 'utf8')) as Record<string, string>;
+    expect(de['Roman Empire']).toBe('Römisches Kaiserreich');
+    expect(de['Sumerian City-States']).toBeUndefined();
+    // Die ID zeigt auf das Alte Reich, nicht auf Unterägypten
+    expect(de['Lower Egypt']).toBeUndefined();
+    // Die ID zeigt auf den Wettlauf um Afrika: Der Name steht von Hand im Skript
+    expect(de['British Africa']).toBe('Britisch-Afrika');
+    // Heutige Staaten kurz wie im Englischen, die Republik China nicht. Gleiche Namen stehen nicht in der Liste
+    expect(de["People's Republic of China"]).toBeUndefined();
+    expect(de['Republic of Poland']).toBe('Polen');
+    expect(de['Republic of China']).toBe('Republik China');
+    expect(de['Democratic Republic of the Congo']).toBe('DR Kongo');
+    expect(de['Union of Soviet Socialist Republics']).toBe('Sowjetunion');
+    for (const [name, label] of Object.entries(de)) {
+      expect(isCollective(name)).toBe(false);
+      expect(label[0]).toBe(label[0].toUpperCase());
+      expect(label).not.toMatch(/\(/);
+    }
+  });
+
+  it('gelten auch für Sammelgebilde mit gleichem Kern', () => {
+    const square = (name: string) => ({
+      type: 'Feature',
+      properties: { Name: name, FromYear: 1900, ToYear: 1910, Type: 'POLITY', Area: 1 },
+      geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]] },
+    });
+    const data = { type: 'FeatureCollection', features: [square('British Empire'), square('(British Empire)'), square('Elam')] };
+    const atlas = buildAtlas(data, { type: 'FeatureCollection', features: [] }, true, null, {
+      'British Empire': 'Britisches Weltreich',
+    });
+    expect(atlas.polities.get('British Empire')?.label).toBe('Britisches Weltreich');
+    expect(atlas.polities.get('(British Empire)')?.label).toBe('Britisches Weltreich');
+    expect(atlas.polities.get('Elam')?.label).toBe('Elam');
   });
 });

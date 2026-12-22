@@ -4,7 +4,7 @@ import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
 import { assignTones, type ToneNode } from './tones';
 import { addRefs, civs as civData, type CivData, type Ref } from './history';
-import { tx } from './lang';
+import { LANG, tx } from './lang';
 import { displayName } from './names';
 import { anyToFeatures } from './topo';
 import { overlap } from './year';
@@ -141,7 +141,17 @@ export function civMatcher(civs: CivData[]) {
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-export function buildAtlas(polityData: unknown, landData: unknown, sample: boolean, lakesData?: unknown): Atlas {
+/**
+ * `names`: Anzeigenamen in der Sprache der Oberfläche, je Cliopatria-Name (`npm run names`). Ein Sammelgebilde
+ * in Klammern heißt wie sein Kern, wenn der einen hat: „(British Empire)“ wie „British Empire“.
+ */
+export function buildAtlas(
+  polityData: unknown,
+  landData: unknown,
+  sample: boolean,
+  lakesData?: unknown,
+  names?: Record<string, string> | null,
+): Atlas {
   const matchCiv = civMatcher(civData);
   const civMode = new Map(civData.map((c) => [c.id, c.map ?? 'states']));
   const rows: PolityRow[] = [];
@@ -224,7 +234,8 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
       p.wikidata ??= r.wikidata;
     }
   }
-  for (const p of polities.values()) p.label = displayName(p.name, p.to);
+  for (const p of polities.values())
+    p.label = names?.[p.name] ?? names?.[p.name.replace(/^\((.*)\)$/, '$1')] ?? displayName(p.name, p.to);
 
   const changeYears = rows.filter((r) => !r.relation).flatMap((r) => [r.from, r.to]);
 
@@ -250,20 +261,23 @@ async function fetchJson(url: string): Promise<unknown | null> {
 
 export async function loadAtlas(): Promise<Atlas> {
   const base = import.meta.env.BASE_URL;
-  const [real, land, lakes, imported] = await Promise.all([
+  const [real, land, lakes, imported, names] = await Promise.all([
     fetchJson(`${base}data/polities.json`),
     fetchJson(landUrl),
     // Ohne Seen geht es auch: Dann liegen dort graue Flecken
     fetchJson(`${base}data/lakes.json`).catch(() => null),
     // Ohne Import gibt es nur die eigenen Bezugspunkte
     fetchJson(`${base}data/references-wikidata.json`).catch(() => null),
+    // Deutsche Namen der Staaten; ohne sie bleiben die englischen aus Cliopatria
+    LANG === 'de' ? fetchJson(`${base}data/polity-names-de.json`).catch(() => null) : null,
   ]);
+  const labels = names && typeof names === 'object' ? (names as Record<string, string>) : null;
   if (Array.isArray(imported)) addRefs(imported as Ref[]);
   if (!land) throw new Error(tx('Küstenlinien (world-atlas) konnten nicht geladen werden.', 'Coastlines (world-atlas) could not be loaded.'));
-  if (real) return buildAtlas(real, land, false, lakes);
+  if (real) return buildAtlas(real, land, false, lakes, labels);
   const sample = await fetchJson(`${base}data/sample-polities.json`);
   if (!sample) throw new Error(tx('Weder echte Daten noch Beispieldaten gefunden.', 'Found neither real data nor sample data.'));
-  return buildAtlas(sample, land, true, lakes);
+  return buildAtlas(sample, land, true, lakes, labels);
 }
 
 /** Einträge, die im gegebenen Jahr gelten; große Flächen zuerst. */

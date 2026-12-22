@@ -11,6 +11,7 @@
     "data": "node --max-old-space-size=8192 scripts/build-data.mjs",
     "wikidata": "node scripts/wikidata.mjs",
     "refs": "node scripts/import-refs.mjs",
+    "names": "node scripts/polity-names.mjs",
     "test": "vitest run"
   },
   "dependencies": {

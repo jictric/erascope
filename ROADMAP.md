@@ -509,8 +509,13 @@ Important because Erascope should earn money at some point:
   snapshot at -27 (Augustus, 27 BC). Snapshots that run into the turn of the era end at 0 and the next starts
   at 1 (five such cases, e.g. Roman Empire -14 to 0, then 1 to 5); no state begins or ends at 0. Erascope reads
   -1 as 1 BC, so a snapshot ending at 0 simply lasts through 1 BC.
-- Empire names come from Cliopatria in English. In the English interface that fits; in the German one the
-  curated civilizations have German names and the two mix on the map ("Ägypten" next to "Sumerian City-States").
+- ~~Empire names come from Cliopatria in English. In the English interface that fits; in the German one the
+  curated civilizations have German names and the two mix on the map ("Ägypten" next to "Sumerian City-States").~~
+  Done on 22 December 2026: 942 of the 1,644 state names get a German form (`npm run names`), from Wikidata
+  where the ID's English label matches the Cliopatria name, and 65 by hand for large states whose ID points
+  elsewhere. The rest keep the English name: 228 because the ID does not fit (mostly small states), others
+  because Wikidata has no German label or the name is the same in both languages. Collective entities in
+  parentheses take the name of their core.
 - Fame counts Wikipedia language editions. General concepts get high numbers through their concept article
   ("Wheel" 167, "Chess" 203), and countries more than their history ("France" 339, "Ancient Rome" 150). For
   civilizations that reach the present, the "History of …" article is used instead. Good enough for ranking
