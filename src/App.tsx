@@ -40,6 +40,12 @@ const PHONE_SLIDER = 84;
 const SHEET_PEEK = 116;
 /** Das offene Sheet beginnt bei diesem Anteil der Höhe, darüber bleibt die Auswahl auf der Karte sichtbar. */
 const SHEET_TOP = 0.42;
+/**
+ * Handy quer: Bis zu dieser Höhe gilt im Querformat die Handy-Bedienung, das Panel steht aber als Spalte
+ * rechts über die volle Höhe statt als Sheet von unten, das dort kaum Platz hätte.
+ */
+const LAND_MAX_H = 500;
+const landPanelWidth = (vw: number) => Math.min(360, Math.round(vw * 0.46));
 
 const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
@@ -94,7 +100,9 @@ export default function App() {
   });
   const [streams, setStreams] = useState(false);
   const vp = useViewport();
-  const phone = vp.w <= PHONE_MAX;
+  const land = vp.h <= LAND_MAX_H && vp.w > vp.h;
+  const phone = vp.w <= PHONE_MAX || land;
+  const landPanel = land ? landPanelWidth(vp.w) : 0;
   const style = useMapStyle();
   const streamsH = streamsHeight(vp.h);
   // Handy: Sheet eingeklappt oder offen, Suche und Menü hinter Knöpfen
@@ -199,14 +207,15 @@ export default function App() {
   );
 
   // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
-  const sheetH = phone && panelOpen ? (sheet === 'full' ? Math.round(vp.h * (1 - SHEET_TOP)) : SHEET_PEEK) : 0;
+  const sheetH = phone && !land && panelOpen ? (sheet === 'full' ? Math.round(vp.h * (1 - SHEET_TOP)) : SHEET_PEEK) : 0;
   const insets = useMemo<Insets>(() => {
+    if (land) return { top: PHONE_TOP, right: panelOpen ? landPanel + 16 : 8, bottom: PHONE_SLIDER + 4, left: 8 };
     if (phone) {
       const bottom = sheet === 'full' && sheetH ? sheetH + 8 : sheetH + PHONE_SLIDER + 4;
       return { top: PHONE_TOP, right: 8, bottom, left: 8 };
     }
     return { ...INSETS, bottom: INSETS.bottom + (streams ? streamsH + STREAMS_CHROME : 0) };
-  }, [phone, sheet, sheetH, streams, streamsH]);
+  }, [phone, land, landPanel, panelOpen, sheet, sheetH, streams, streamsH]);
 
   // Neue Auswahl auf dem Handy: erst eingeklappt, die Karte bleibt sichtbar
   const selKey = selection ? JSON.stringify(selection) : '';
@@ -225,7 +234,7 @@ export default function App() {
       firstSheet.current = false;
       return;
     }
-    if (!phone || !selection) return;
+    if (!phone || land || !selection) return;
     const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
     if (r) fly('point', false, r.at);
     else fly('selection', false);
@@ -282,6 +291,7 @@ export default function App() {
         [0, h - insets.bottom, w, h],
       ];
       if (chapterStop) list.push([0, h - insets.bottom - CAPTION_H, w, h - insets.bottom]);
+      if (land && panelOpen) list.push([w - landPanel - 16, 0, w, h]);
       return list;
     }
     const list: Rect[] = [
@@ -294,15 +304,17 @@ export default function App() {
     if (hint) list.push([w - 480, h - insets.bottom - 110, w - 200, h - insets.bottom]);
     if (chapterStop) list.push([0, h - insets.bottom - CAPTION_H, CAPTION_W + 20, h - insets.bottom]);
     return list;
-  }, [vp, phone, panelOpen, hint, insets, chapterStop]);
+  }, [vp, phone, land, landPanel, panelOpen, hint, insets, chapterStop]);
 
   const areaCount = active.filter((r) => !r.relation).length;
   const { num, era } = splitYear(year);
 
   return (
     <div
-      className={`app${phone ? ' is-phone' : ''}${phone && sheetH && sheet === 'full' ? ' sheet-full' : ''}`}
-      style={{ '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px` } as CSSProperties}
+      className={`app${phone ? ' is-phone' : ''}${land ? ' is-land' : ''}${land && panelOpen ? ' panel-open' : ''}${
+        phone && sheetH && sheet === 'full' ? ' sheet-full' : ''
+      }`}
+      style={{ '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px`, '--panel-w': `${landPanel}px` } as CSSProperties}
     >
       {atlas ? (
         <AtlasMap
@@ -439,7 +451,7 @@ export default function App() {
             if (s) fly('selection', true);
           }}
           onYear={setYear}
-          sheet={phone ? sheet : undefined}
+          sheet={phone && !land ? sheet : undefined}
           onSheet={setSheet}
         />
       )}

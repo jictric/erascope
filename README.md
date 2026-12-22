@@ -134,7 +134,8 @@ Erascope opens in the present (2024) and frames the states of that year.
   below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up
   opens the full panel from about two fifths of the height, and the map moves the selection above it. Zoom with
   two fingers. In portrait the world is framed up to 1.4 times closer than the width would allow, towards the
-  middle of the states.
+  middle of the states. In landscape up to 500 px height the same controls apply, but the panel stands as a
+  column on the right over the full height, and the slider and buttons move to its left.
 
 ## Structure
 

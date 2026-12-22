@@ -2218,6 +2218,43 @@ button {
   left: 34px;
 }
 
+/* Handy quer (LAND_MAX_H in App.tsx): das Panel als Spalte rechts über die volle Höhe, Regler, Werkzeuge,
+   Hinweis und Kapitelkarte rücken links daneben */
+.is-land .panel {
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: var(--panel-w);
+  max-height: none;
+  padding: 14px 16px;
+  overscroll-behavior: contain;
+}
+
+.is-land .panel-close {
+  top: 10px;
+  right: 10px;
+}
+
+.is-land .panel-head h2 {
+  font-size: 19px;
+  margin-right: 36px;
+}
+
+.is-land.panel-open .slider,
+.is-land.panel-open .caption,
+.is-land.panel-open .hint {
+  right: calc(var(--panel-w) + 16px);
+}
+
+.is-land.panel-open .phone-tools {
+  right: calc(var(--panel-w) + 20px);
+}
+
+.is-land .caption {
+  max-height: calc(100% - var(--bottom) - 76px);
+  overflow-y: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel.sheet {
     animation: none;

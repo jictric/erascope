@@ -449,8 +449,12 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
   - No zoom buttons (two fingers), no streams (too narrow for the lanes).
   - In portrait the world is framed up to 1.4 times closer than its width allows, centred on the states'
     area, so the map is not a thin strip in the middle.
-  - Open: landscape phones get the desktop layout, which is cramped at 390 px height; the streams have no phone
-    version yet.
+  - Landscape, built on 22 December 2026: up to 500 px height in landscape the phone controls apply as well
+    (year card, search and menu behind buttons, slim slider), because the desktop layout left the map a strip
+    of 150 px at 390 px height. A bottom sheet would have no room there, so the panel is a column on the right
+    over the full height (at most 360 px or 46 % of the width) and scrolls; slider, buttons, hint and chapter
+    card sit to its left.
+  - Open: the streams have no phone version yet.
 - Then: first public version.
 
 ### After that
