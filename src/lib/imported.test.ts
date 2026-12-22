@@ -26,7 +26,8 @@ describe.skipIf(!imported.length)('Bezugspunkte aus Wikidata', () => {
       const [lon, lat] = r.at;
       expect(Math.abs(lon), r.id).toBeLessThanOrEqual(180);
       expect(Math.abs(lat), r.id).toBeLessThanOrEqual(90);
-      expect(r.sitelinks, r.id).toBeGreaterThanOrEqual(40);
+      // Naturereignisse und Raumflüge ab 30 Sprachen, alle übrigen ab 40
+      expect(r.sitelinks, r.id).toBeGreaterThanOrEqual(30);
       expect(r, r.id).not.toHaveProperty('classes');
     }
   });
@@ -46,6 +47,18 @@ describe.skipIf(!imported.length)('Bezugspunkte aus Wikidata', () => {
     expect(when('Schlacht bei Actium')).toBe(-31);
     expect(when('Schlacht von Cannae')).toBe(-216);
     expect(when('Westfälischer Friede')).toBe(1648);
+  });
+
+  it('haben Naturereignisse und Raumflüge, diese an ihrem Startplatz', () => {
+    const find = (de: string) => imported.find((r) => r.name.de === de);
+    expect(find('Erdbeben von Lissabon 1755')?.when[0]).toBe(1755);
+    expect(find('Ausbruch des Vesuvs 79 n. Chr.')?.when[0]).toBe(79);
+    // Wostok 1 startete in Baikonur, nicht in der Mitte der Sowjetunion
+    const [lon, lat] = find('Wostok 1')!.at;
+    expect(lon).toBeCloseTo(63.3, 0);
+    expect(lat).toBeCloseTo(45.9, 0);
+    // Ab 30 Sprachen kämen gut 50 Flüge des Space Shuttle; es bleiben nur die Meilensteine
+    expect(imported.filter((r) => /^STS-/.test(r.name.de)).length).toBeLessThanOrEqual(3);
   });
 
   it('lassen Himmelskörper, Elemente, Länder und Stadien weg', () => {

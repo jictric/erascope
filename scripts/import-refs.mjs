@@ -83,12 +83,28 @@ const EVENT_ROOTS = {
 };
 
 /**
+ * Naturereignisse und Raumflüge: Sie hängen in Wikidata nicht unter „Katastrophe“ oder „historisches
+ * Ereignis“, darum fehlten das Erdbeben von Lissabon und die Mondlandung. Als eigene, kleine Abfrage ab 30
+ * Sprachen, weil sie in der großen das Budget von QLever sprengten. Im Ergebnis sind es Ereignisse.
+ */
+const NATURE_ROOTS = {
+  Q7944: 'Erdbeben',
+  Q7692360: 'Vulkanausbruch',
+  Q8070: 'Tsunami',
+  Q8068: 'Überschwemmung',
+  Q8092: 'tropischer Wirbelsturm',
+  Q168247: 'Hungersnot',
+  Q5916: 'Raumflug',
+};
+
+/**
  * Oberklassen, die bei einer Art aussortiert werden (oder bei Siedlungen nur unter Bedingungen bleiben).
  * Die Abfrage meldet je Eintrag, unter welche davon er fällt; entschieden wird erst in toRef, so lässt sich
  * die Auswahl ändern, ohne neu abzufragen.
  */
 const FLAGS = {
   event: {},
+  nature: { Q5916: 'Raumflug' },
   person: {},
   building: {
     Q486972: 'Siedlung',
@@ -139,6 +155,24 @@ WHERE {
   OPTIONAL { ?i wdt:P625 ?c0 }
   ${place('P276', 'loc')}
   ${place('P17', 'cty')}
+  ${COMMON_WHERE}
+} GROUP BY ?i`,
+
+  // Raumflüge haben oft nur ein Startdatum (P619) und als Ort den Startplatz (P1427, Startpunkt)
+  nature: `SELECT ?i ${COMMON_SELECT}
+  (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp) (MAX(?e0) AS ?end)
+  (SAMPLE(?c0) AS ?c) ${placeSelect('loc')} ${placeSelect('site')} ${placeSelect('cty')}
+WHERE {
+  VALUES ?root { ${Object.keys(NATURE_ROOTS).map((q) => `wd:${q}`).join(' ')} }
+  ?i wdt:P31/wdt:P279* ?root .
+  ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 30)
+  { ${dated('P585', 't')} } UNION { ${dated('P580', 't')} } UNION { ${dated('P619', 't')} }
+  OPTIONAL { ?i wdt:P582 ?e0 }
+  OPTIONAL { ?i wdt:P625 ?c0 }
+  ${place('P276', 'loc')}
+  ${place('P1427', 'site')}
+  ${place('P17', 'cty')}
+  ${flagWhere('nature')}
   ${COMMON_WHERE}
 } GROUP BY ?i`,
 
@@ -228,8 +262,13 @@ export function yearOf(value) {
   return astro <= 0 ? astro - 1 : astro;
 }
 
-/** „Point(13.4 52.5)“ → [13.4, 52.5], auf zwei Nachkommastellen. */
+/**
+ * „Point(13.4 52.5)“ → [13.4, 52.5], auf zwei Nachkommastellen. Koordinaten auf anderen Himmelskörpern tragen
+ * ihren Himmelskörper vorneweg („<…/Q405> Point(…)“ für den Mond): Sie zählen nicht, sonst stünde der
+ * Landeplatz einer Mondsonde irgendwo auf der Erde.
+ */
 function lonLat(wkt) {
+  if (wkt?.startsWith('<') && !wkt.startsWith('<http://www.wikidata.org/entity/Q2>')) return null;
   const m = /Point\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/i.exec(wkt ?? '');
   if (!m) return null;
   return [Math.round(Number(m[1]) * 100) / 100, Math.round(Number(m[2]) * 100) / 100];
@@ -237,6 +276,12 @@ function lonLat(wkt) {
 
 const qid = (uri) => uri.slice(uri.lastIndexOf('/') + 1);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** Kurzbeschreibung ohne doppelte Leerzeichen; Verwaltungstexte von Wikidata („Index of lists …“) zählen nicht. */
+const describe = (s) => {
+  const t = (s ?? '').replace(/\s+/g, ' ').trim();
+  return /^(Index of lists|Wikimedia)/i.test(t) ? '' : cap(t);
+};
 
 /** Der erste Ort mit Koordinaten; als Name der erste deutsche Ortsname, etwa der des Landes. */
 function firstPlace(row, keys) {
@@ -249,6 +294,9 @@ function firstPlace(row, keys) {
 
 const PLACES = {
   event: ['', 'loc', 'cty'],
+  // Erst die eigene Koordinate (Epizentrum, Vulkan). Der genannte Ort zuerst wäre für Lissabon 1755 besser,
+  // dessen Epizentrum zwei Grad draußen im Atlantik liegt, setzte aber andere falsch (Shaanxi 1556 nach Henan)
+  nature: ['', 'loc', 'site', 'cty'],
   person: ['born', 'died', 'cit'],
   building: ['', 'adm', 'cty'],
   invention: ['', 'by', 'orig'],
@@ -281,6 +329,19 @@ const NOT_INVENTIONS = new Set([
   'Q188215', 'Q188566', 'Q194506',
 ]);
 
+/**
+ * Raumflüge brauchen mehr Sprachen als Naturereignisse: Ab 30 kämen gut 50 Flüge des Space Shuttle, fast alle
+ * ohne Ortsnamen, und füllten die Jahre 1981 bis 2011. Darunter bleiben nur Meilensteine.
+ */
+const SPACE_MIN = 40;
+const SPACE_KEEP = new Set([
+  'Q19050', // STS-51-L, Challenger
+  'Q178836', // STS-107, Columbia
+  'Q217543', // STS-1, erster Flug des Space Shuttle
+  'Q378417', // Shenzhou 5, erster bemannter Flug Chinas
+  'Q722791', // Woschod 2, erster Weltraumausstieg
+]);
+
 /** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
 const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 
@@ -288,6 +349,7 @@ const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 function fits(kind, row, start) {
   const flags = new Set((row.flags ?? '').split('|').filter(Boolean).map(qid));
   if (kind === 'invention') return flags.size === 0 && !NOT_INVENTIONS.has(qid(row.i));
+  if (kind === 'nature' && flags.has('Q5916')) return Number(row.sl) >= SPACE_MIN || SPACE_KEEP.has(qid(row.i));
   if (kind === 'building') {
     // Über Unterklassen gilt fast jede Stadt irgendwie als Ausgrabungsstätte, darum zählen hier nur die
     // direkten Klassen: Antike Städte (Troja, Karthago, Alexandria) bleiben, heutige Städte nicht
@@ -326,14 +388,14 @@ function toRef(kind, row, curated) {
     .slice(0, 4);
   return {
     id,
-    kind,
+    kind: kind === 'nature' ? 'event' : kind,
     name: enName && enName !== name ? { de: name, en: enName } : { de: name },
     ...(aka.length ? { aka } : {}),
     when: [start, end],
     ...(precision < 9 ? { approx: true } : {}),
     at: where.at,
     place: { de: where.name ?? '' },
-    text: { de: cap(row.desc ?? '') },
+    text: { de: describe(row.desc) },
     wiki: { ...(row.wen ? { en: row.wen } : {}), ...(row.wde ? { de: row.wde } : {}) },
     sitelinks: Number(row.sl),
   };
@@ -348,7 +410,7 @@ function toRef(kind, row, curated) {
  */
 const EN_FILE = `${RAW}/en.json`;
 const EN_BATCH = 150;
-const PLACE_PATH = 'wdt:P19|wdt:P20|wdt:P27|wdt:P276|wdt:P17|wdt:P131|wdt:P495|wdt:P61/wdt:P19';
+const PLACE_PATH = 'wdt:P19|wdt:P20|wdt:P27|wdt:P276|wdt:P1427|wdt:P17|wdt:P131|wdt:P495|wdt:P61/wdt:P19';
 
 async function english(ids) {
   const cache = existsSync(EN_FILE) && !process.argv.includes('--refresh') ? JSON.parse(readFileSync(EN_FILE, 'utf8')) : {};
@@ -382,7 +444,7 @@ SELECT ?i (SAMPLE(?ds0) AS ?desc) (GROUP_CONCAT(DISTINCT ?pair; separator="|") A
 const curated = new Set(Object.values(JSON.parse(readFileSync('src/data/wikidata.json', 'utf8'))).map((e) => e.qid));
 const out = [];
 const seen = new Set();
-for (const kind of ['event', 'person', 'building', 'invention']) {
+for (const kind of ['event', 'nature', 'person', 'building', 'invention']) {
   const rows = await query(kind);
   let n = 0;
   for (const row of rows) {
@@ -399,7 +461,7 @@ for (const kind of ['event', 'person', 'building', 'invention']) {
 const en = await english(out.map((r) => r.id));
 for (const r of out) {
   const e = en[r.id];
-  r.text.en = cap(e?.desc ?? '');
+  r.text.en = describe(e?.desc);
   if (r.place.de) r.place.en = e?.places[r.place.de] ?? r.place.de;
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);

@@ -216,7 +216,7 @@ Fame is the number of Wikipedia language editions with an article. `npm run wiki
 entries. `npm run data` lists which Cliopatria names each civilization matched and which listed names are
 missing.
 
-Next to the curated ones come about 2,800 reference points from Wikidata, so the search finds more than the
+Next to the curated ones come about 2,900 reference points from Wikidata, so the search finds more than the
 145 own ones: `npm run refs` writes `public/data/references-wikidata.json` (`scripts/import-refs.mjs`), the app
 loads it with the map data. They have no own text: the panel shows the Wikidata short description (German and
 English, fetched for the kept entries in a small extra query; when there is no English one, the English
@@ -226,6 +226,9 @@ Wikipedia languages:
 
 - events (wars, battles, sieges, treaties, revolutions, uprisings, disasters, epidemics, massacres, attacks,
   expeditions …) from 40 languages, with a date and a place;
+- natural events (earthquakes, volcanic eruptions, tsunamis, floods, tropical cyclones, famines) from 30
+  languages, and spaceflights from 40 at their launch pad, plus five milestones by hand (Challenger,
+  Columbia, the first Shuttle flight, Shenzhou 5, Voskhod 2); coordinates on the Moon or Mars do not count;
 - people from 100 languages, born before 1961;
 - buildings from 40 languages with a construction date and coordinates, without stadiums, airports and today's
   cities (ancient cities such as Troy or Carthage stay);

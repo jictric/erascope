@@ -286,10 +286,23 @@ look at the time slider for a bit, search for a few things, and the search does 
 - Seen after importing: the many famous people filled the cards "at the same time" (in 1950 Donald Trump,
   four years old, came first). People now count from the age of 20, and each further entry of the same kind
   counts 20 % less, so the kinds mix.
-- Open: earthquakes, volcanic eruptions, floods and spaceflights (the Lisbon earthquake, the Moon landing) are
+- ~~Open: earthquakes, volcanic eruptions, floods and spaceflights (the Lisbon earthquake, the Moon landing) are
   missing. Adding them as further classes, and going down to 30 languages, made the event query so expensive
   that QLever's budget of 600 seconds per hour ran out; they need their own, smaller query. That would also
-  bring the total closer to the planned 4,000.
+  bring the total closer to the planned 4,000.~~ Done on 22 December 2026: a query of its own for earthquakes,
+  volcanic eruptions, tsunamis, floods, tropical cyclones, famines and spaceflights, from 30 languages, adds
+  111 events (71 natural events, 40 spaceflights): the Minoan eruption, Vesuvius 79, Shaanxi 1556, Lisbon
+  1755, Krakatoa 1883, the Bengal famine, Tangshan 1976, Vostok 1, the Apollo flights. The Moon landing itself
+  is one of the own reference points. 2,930 entries in total.
+- Seen while importing the natural events: spaceflights have their launch pad as start point (P1427), not as
+  launch site (P448); with it Vostok 1 stands at Baikonur and Apollo 8 at Cape Canaveral instead of in the
+  middle of their country. Coordinates on the Moon or Mars (Chang'e 6, Mars Polar Lander) are dropped,
+  otherwise they landed somewhere on Earth. With a place, about 50 Space Shuttle flights passed the 30
+  languages and filled 1981 to 2011, so spaceflights need 40; below that only five milestones stay by hand
+  (Challenger, Columbia, the first Shuttle flight, Shenzhou 5, Voskhod 2). Events keep their own coordinates:
+  the Lisbon earthquake therefore lies off the coast where its epicentre was, and its panel names no state.
+  Taking the named place first would fix Lisbon but moved others to the wrong place (Shaanxi 1556 to a county
+  of the same name in Henan, the North Sea flood into the middle of the sea).
 - ~~Open: a few odd inventions remain (red blood cell, natural selection, the semicolon).~~ Done on 22 December
   2026 after reading all 216: 92 were discoveries, not inventions (finds such as the Venus de Milo dated by
   their discovery, laws and effects of physics, mathematics, diseases, substances, pulsars, a letter, a gnome);
@@ -479,7 +492,8 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
     reference points (text and place) and the 33 chapters. AI drafts in the tone of the German ones.
   - Imported Wikidata entries get the English short description and English place names through a small extra
     query over the kept IDs (cached per ID in `data/raw/wikidata-refs/en.json`). Without an English
-    description the English interface shows none instead of the German one. All 2,819 have one; 1,247 place
+    description the English interface shows none instead of the German one. All but one of 2,930 have one
+    (Wikidata's English text for the Sputnik programme is an administrative note and is dropped); 1,328 place
     names differ in English. The query goes to the Wikidata Query Service in batches of 150 (about 20 s
     each): on QLever it kept waiting for the hourly budget after the large queries. English names of things
     start with a capital ("Penicillin", not Wikidata's "penicillin").
