@@ -513,6 +513,19 @@ function withoutPatronym(name) {
   return name;
 }
 
+/**
+ * Nach 1960 Geborene, die trotzdem zur Geschichte gehören: Obama, Diana, Malala Yousafzai, Greta Thunberg und
+ * Wolodymyr Selenskyj.
+ */
+const YOUNG_HISTORY = new Set(['Q76', 'Q9685', 'Q32732', 'Q56434717', 'Q3874799']);
+
+/**
+ * Weitere Namen, die keine sind: Einträge tschechischer Bibliotheken („válka v Kongu (1998-2003)“, klein
+ * geschrieben mit Jahren in Klammern, oder „(1968 : Vietnam)“) und einzelne falsche („mansa“ bei Malala Yousafzai).
+ * „Pariser Frieden (1783)“ bleibt.
+ */
+const NOT_ALIASES = /^\p{Ll}.*\(\d{3,4}|\(\d{3,4}[^)]* : [^)]*\)$|^(?:mansa|deutsche Schlacht)$/u;
+
 /** Ab dieser Länge passt ein Name kaum auf eine Karte; das Skript listet solche zum Durchsehen. */
 const LONG_NAME = 28;
 
@@ -545,8 +558,9 @@ function toRef(kind, row, curated) {
   const name = kind === 'person' ? commonName(full) : full;
   const start = yearOf(row.t);
   if (start === null || start < MIN_YEAR || start > MAX_YEAR || !fits(kind, row, start)) return null;
-  // Personen ab 1961 sind (noch) keine Geschichte, sonst füllen Sportler und Stars die Gegenwart
-  if (kind === 'person' && start > 1960) return null;
+  // Personen ab 1961 sind (noch) keine Geschichte, sonst füllen Sportler und Stars die Gegenwart; außer denen,
+  // die im Unterricht vorkommen
+  if (kind === 'person' && start > 1960 && !YOUNG_HISTORY.has(id)) return null;
   // Ohne Todesjahr lebt eine Person noch, außer sie ist vor 1900 geboren: Dann fehlt nur die Angabe
   if (kind === 'person' && !row.end && start < 1900) return null;
   let end = kind === 'person' ? (yearOf(row.end) ?? MAX_YEAR) : (yearOf(row.end) ?? start);
@@ -562,10 +576,12 @@ function toRef(kind, row, curated) {
   // Englische Namen von Begriffen stehen bei Wikidata klein („penicillin“); als Titel groß, außer „iPhone“
   const enRaw = kind === 'person' ? (COMMON_NAMES[full]?.en ?? (row.en && withoutPatronym(row.en))) : row.en;
   const enName = enRaw && /^[a-z][A-Z]/.test(enRaw) ? enRaw : cap(enRaw ?? '');
-  // Der volle Name bleibt in der Suche
-  const aka = [...(name !== full ? [full] : []), ...(row.aka ?? '').split('|')]
-    .filter((a) => a && a !== name && a.length <= 60)
+  // Der volle Name bleibt in der Suche, gleich wie lang
+  const others = (row.aka ?? '')
+    .split('|')
+    .filter((a) => a && a !== name && a !== full && a.length <= 40 && !NOT_ALIASES.test(a))
     .slice(0, 4);
+  const aka = name !== full ? [full, ...others] : others;
   return {
     id,
     kind: kind === 'nature' ? 'event' : kind,
