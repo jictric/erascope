@@ -1,6 +1,6 @@
 // Mehr zu einem Reich, einer Person oder einem Ereignis: Titelbild, Text aus Wikipedia mit der ganzen Einleitung,
 // ein Steckbrief aus Wikidata und die Bilder des Artikels, groß in einer Ansicht über der Karte.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Atlas } from '../lib/data';
 import { atlasTargets, wikiFacts, type Fact, type FactKind, type Target } from '../lib/facts';
@@ -46,11 +46,12 @@ export function useWiki(ref: WikiRef): Wiki {
   const [credits, setCredits] = useState<Map<string, Credit>>(new Map());
   const [shown, show] = useState<number | null>(null);
 
+  const load = useEffectEvent(() => wikiSummary(ref));
   useEffect(() => {
     let alive = true;
     setState({ key, summary: null, loading: true });
     show(null);
-    wikiSummary(ref).then((summary) => {
+    load().then((summary) => {
       if (!alive) return;
       setState({ key, summary, loading: false });
       if (!summary) return;
@@ -64,7 +65,6 @@ export function useWiki(ref: WikiRef): Wiki {
     return () => {
       alive = false;
     };
-    // ref ist jedes Mal ein neues Objekt; es zählt nur, welcher Artikel gemeint ist
   }, [key]);
 
   const summary = state.key === key ? state.summary : null;
@@ -187,11 +187,10 @@ export function FactSheet({
   useEffect(() => {
     if (!qid) return;
     let alive = true;
-    wikiFacts(qid, kind, skip).then((list) => alive && setFacts({ qid, list }));
+    wikiFacts(qid, kind, skipKey ? skipKey.split(',') : undefined).then((list) => alive && setFacts({ qid, list }));
     return () => {
       alive = false;
     };
-    // skip ist jedes Mal ein neues Feld
   }, [qid, kind, skipKey]);
   const targets = atlasTargets(atlas);
   const go = (target: Target) => {

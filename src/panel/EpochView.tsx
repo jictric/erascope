@@ -40,7 +40,7 @@ function neighbours(e: Epoch): [Epoch | undefined, Epoch | undefined] {
 export function EpochView({ epoch: e, atlas, year, onSelect, onYear }: Props) {
   const parent = e.parent ? epochById(e.parent) : undefined;
   const parts = partsOf(e);
-  const { events, people } = useMemo(() => epochHighlights(e), [e, atlas]);
+  const { events, people } = useMemo(() => epochHighlights(e), [e]);
   const others = useMemo(() => epochCivs(e), [e]);
   const inside = e.from <= year && year <= e.to;
   const part = inside ? parts.find((p) => p.from <= year && year <= p.to) : undefined;

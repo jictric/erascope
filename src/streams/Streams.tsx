@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Civ, PolityRow } from '../lib/data';
 import { ERAS, posToYear, yearToPos } from '../lib/eras';
 import { phaseAt, regionName, t } from '../lib/history';
@@ -120,10 +120,12 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   }, [scroll]);
 
   // Wischmodus: beim Öffnen zum gewählten Jahr
+  const scrollToYear = useEffectEvent((el: HTMLDivElement) => {
+    el.scrollLeft = yearToPos(year) * SCROLL_W - el.clientWidth / 2;
+  });
   useEffect(() => {
     const el = bodyRef.current;
-    if (scroll && el) el.scrollLeft = yearToPos(year) * SCROLL_W - el.clientWidth / 2;
-    // Nur beim Öffnen, danach wischt man selbst
+    if (scroll && el) scrollToYear(el);
   }, [scroll]);
 
   const plotH = scroll ? height - AXIS_H : height;

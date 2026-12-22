@@ -113,15 +113,11 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
   const base = TOP + PLOT_H;
   const yv = (area: number) => base - (area / max) * PLOT_H;
 
-  const paths = useMemo(() => {
-    if (!width || !peak) return null;
-    const pts = story.points.map((p) => `${x(p.year).toFixed(1)},${yv(p.area).toFixed(1)}`);
-    return {
-      line: `M${pts.join('L')}`,
-      area: `M${x(story.from).toFixed(1)},${base}L${pts.join('L')}L${x(story.to).toFixed(1)},${base}Z`,
-    };
-    // x und yv hängen nur an width und story
-  }, [story, width]);
+  const pts = width && peak ? story.points.map((p) => `${x(p.year).toFixed(1)},${yv(p.area).toFixed(1)}`) : null;
+  const paths = pts && {
+    line: `M${pts.join('L')}`,
+    area: `M${x(story.from).toFixed(1)},${base}L${pts.join('L')}L${x(story.to).toFixed(1)},${base}Z`,
+  };
 
   // Die Endjahre sind bis zu 50 px breit: Dazwischen beschriftete Jahre halten so viel Abstand
   const ticks = useMemo(() => (width ? yearTicks(story.from, story.to, 3, Math.min(0.3, 68 / width)) : []), [story, width]);

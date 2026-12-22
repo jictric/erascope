@@ -1,7 +1,7 @@
 import { interpolateZoom, type ZoomView } from 'd3-interpolate';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { LANG, tx } from '../lib/lang';
@@ -394,9 +394,7 @@ export function AtlasMap({
   }, [scene, rows, isSelected]);
 
   // Zoomen und Verschieben
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !scene) return;
+  const setupZoom = useEffectEvent((canvas: HTMLCanvasElement, scene: Scene) => {
     const [x0, y0, x1, y1] = scene.world;
     const z = zoom<HTMLCanvasElement, unknown>()
       .scaleExtent([1, MAX_ZOOM])
@@ -425,14 +423,17 @@ export function AtlasMap({
     return () => {
       select(canvas).on('.zoom', null);
     };
-    // Nur bei neuer Größe: Beim Blättern und Auswählen soll die Kamera stehen bleiben
+  });
+  // Nur bei neuer Größe: Beim Blättern und Auswählen soll die Kamera stehen bleiben
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !scene) return;
+    return setupZoom(canvas, scene);
   }, [scene, draw]);
 
   // Kamera-Bitten von außen
   const lastSeq = useRef(camera.seq);
-  useEffect(() => {
-    if (camera.seq === lastSeq.current || !scene) return;
-    lastSeq.current = camera.seq;
+  const answerCamera = useEffectEvent((scene: Scene) => {
     if (camera.target === 'world') {
       const t = worldTransform(panelOpen);
       if (t) glide(t);
@@ -463,7 +464,12 @@ export function AtlasMap({
     if (sb[0] >= free[0] && sb[1] >= free[1] && sb[2] <= free[2] && sb[3] <= free[3]) return;
     const fits = Math.min((free[2] - free[0]) / (target[2] - target[0]), (free[3] - free[1]) / (target[3] - target[1]));
     glide(centerTransform(target, free, Math.max(1, Math.min(t.k, fits))));
-    // Nur auf neue Bitten reagieren, nicht auf jede Änderung der Auswahl
+  });
+  // Nur auf neue Bitten reagieren, nicht auf jede Änderung der Auswahl
+  useEffect(() => {
+    if (camera.seq === lastSeq.current || !scene) return;
+    lastSeq.current = camera.seq;
+    answerCamera(scene);
   }, [camera.seq, scene]);
 
   const hit = useCallback(

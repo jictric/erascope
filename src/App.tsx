@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { epoch as epochById, epochHighlights } from './lib/epochs';
@@ -247,11 +247,7 @@ export default function App() {
 
   // Sheet auf oder zu: Liegt die Auswahl dann darunter, rückt die Karte sie nach oben
   const firstSheet = useRef(true);
-  useEffect(() => {
-    if (firstSheet.current) {
-      firstSheet.current = false;
-      return;
-    }
+  const revealSelection = useEffectEvent(() => {
     if (!phone || land || !selection) return;
     const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
     if (r) fly('point', false, r.at);
@@ -260,7 +256,13 @@ export default function App() {
       const at = epochById(selection.id)?.at;
       if (at) fly('point', false, at);
     } else if (selection.kind !== 'life') fly('selection', false);
-    // Nur beim Umschalten des Sheets
+  });
+  useEffect(() => {
+    if (firstSheet.current) {
+      firstSheet.current = false;
+      return;
+    }
+    revealSelection();
   }, [sheet]);
 
   // Eine Lebenszeit oder Epoche trägt auf der Karte das bekannteste Ereignis des Jahres aus ihrer Liste

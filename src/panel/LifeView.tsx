@@ -39,10 +39,10 @@ interface Props {
 export function LifeView({ born, atlas, year, onSelect, onYear }: Props) {
   const now = new Date().getFullYear();
   const age = now - born;
-  const events = useMemo(() => lifeEvents(born), [born, atlas]);
+  const events = useMemo(() => lifeEvents(born), [born]);
   const changes = useMemo(() => borderChanges(atlas.rows, atlas.polities, born), [atlas, born]);
-  const people = useMemo(() => lifePeople(born), [born, atlas]);
-  const distances = useMemo(() => lifeDistances(born, now), [born, now, atlas]);
+  const people = useMemo(() => lifePeople(born), [born]);
+  const distances = useMemo(() => lifeDistances(born, now), [born, now]);
   const happening = events
     .filter((r) => r.when[0] <= year && year <= r.when[1])
     .sort((a, b) => fame('ref', b.id) - fame('ref', a.id))
