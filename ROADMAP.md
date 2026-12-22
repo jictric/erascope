@@ -290,8 +290,12 @@ look at the time slider for a bit, search for a few things, and the search does 
   missing. Adding them as further classes, and going down to 30 languages, made the event query so expensive
   that QLever's budget of 600 seconds per hour ran out; they need their own, smaller query. That would also
   bring the total closer to the planned 4,000.
-- Open: a few odd inventions remain (red blood cell, natural selection, the semicolon); the imported entries
-  have no `civ`, so they do not appear in a civilization's context.
+- Open: a few odd inventions remain (red blood cell, natural selection, the semicolon).
+- Done on 22 December 2026: the imported entries have no `civ`. Their panel now names the civilization or state
+  that covered their place at their time, found on the map ("Then in: United States · World power"; a state
+  without a civilization links to its own panel). Port cities that fall just into the sea because Cliopatria's
+  coasts are coarse are matched through a small circle around them. Of 2,911 entries 1,914 get a civilization,
+  895 a state and 102 nothing, mostly classical Greek cities and early Mecca, where Cliopatria draws no state.
 - Keep in mind: Erascope needs more things you can do with it and more reasons to come back. Not designed yet;
   collect ideas once the events are in.
 

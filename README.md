@@ -199,7 +199,9 @@ missing.
 Next to the curated ones come about 2,900 reference points from Wikidata, so the search finds more than the
 145 own ones: `npm run refs` writes `public/data/references-wikidata.json` (`scripts/import-refs.mjs`), the app
 loads it with the map data. They have no own text: the panel shows the Wikidata short description and the
-Wikipedia extract. Chosen by the number of Wikipedia languages:
+Wikipedia extract. Where they belong comes from the map: the panel names the
+civilization or state that covered their place at their time ("Then in: United States"). Chosen by the number of
+Wikipedia languages:
 
 - events (wars, battles, sieges, treaties, revolutions, uprisings, disasters, epidemics, massacres, attacks,
   expeditions …) from 40 languages, with a date and a place;

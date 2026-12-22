@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
 import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
-import { peakYear } from '../lib/find';
+import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { civStory, contemporaries, lifeStory } from '../lib/lifestory';
 import { momentsAt, type Moment } from '../lib/sametime';
@@ -317,8 +317,13 @@ function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; 
 }
 
 function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 'selection'>) {
-  const civ = r.civ ? atlas.civs.find((c) => c.id === r.civ) : undefined;
   const mid = midYear(r.when);
+  // Ohne kuratierte Zivilisation (alle aus Wikidata) zeigt die Karte, wo der Ort damals lag
+  const home = useMemo(() => (r.civ ? undefined : polityAt(atlas.rows, r.at, mid)), [r, atlas.rows, mid]);
+  const civId = r.civ ?? home?.civ;
+  const civ = civId ? atlas.civs.find((c) => c.id === civId) : undefined;
+  const state = !civ && home ? atlas.polities.get(home.name) : undefined;
+  const partOf = r.civ ? tx('Gehört zu', 'Part of') : tx('Damals in', 'Then in');
   const phase = civ ? phaseAt(civ, mid) : undefined;
   const length = yearsBetween(r.when[0], r.when[1]);
   const inside = r.when[0] <= year && year <= r.when[1];
@@ -354,8 +359,14 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
-          {tx('Gehört zu', 'Part of')}: {t(civ.name)}
+          {partOf}: {t(civ.name)}
           {phase && <span className="panel-chip-phase">· {t(phase.name)}</span>}
+        </button>
+      )}
+      {state && (
+        <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: state.name })}>
+          <span className="swatch" style={{ background: swatchFor(state.tone) }} />
+          {partOf}: {state.label}
         </button>
       )}
       <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
