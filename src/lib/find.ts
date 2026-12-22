@@ -2,7 +2,7 @@
 // Cliopatria. Dazu das Jahr, in das ein Treffer springt, und was danach ausgewählt ist.
 import { geoContains } from 'd3-geo';
 import type { Polity, PolityRow } from './data';
-import { midYear, normalize, search, type CivData, type Hit, type LonLat } from './history';
+import { matchScore, midYear, normalize, search, type CivData, type Hit, type LonLat } from './history';
 import { isCollective } from './names';
 import type { Selection } from './url';
 import { parseBornQuery, parseYear, validBorn } from './year';
@@ -18,14 +18,7 @@ export type Found =
 const POLITY_WEIGHT = 0.75;
 
 function polityScore(p: Polity, q: string): number {
-  let best = 0;
-  for (const name of [normalize(p.label), normalize(p.name)]) {
-    if (!name) continue;
-    if (name === q) best = Math.max(best, 100);
-    else if (name.startsWith(q)) best = Math.max(best, 80);
-    else if (name.split(' ').some((w) => w.startsWith(q))) best = Math.max(best, 60);
-    else if (q.length >= 3 && name.includes(q)) best = Math.max(best, 40);
-  }
+  const best = Math.max(matchScore(normalize(p.label), q), matchScore(normalize(p.name), q));
   if (!best) return 0;
   // Größere Reiche sind bekannter: bis zu 8 Punkte, logarithmisch nach der größten Fläche
   const area = Math.max(...p.rows.map((r) => r.area));

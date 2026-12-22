@@ -7,6 +7,7 @@ import {
   duration,
   fame,
   inPeak,
+  matchScore,
   midYear,
   normalize,
   phaseAt,
@@ -144,6 +145,13 @@ describe('Suche', () => {
     expect(top('Tang dynast')).toBe('china/Sui and Tang dynasties');
     expect(top('battle hastings')).toBe('hastings');
     expect(top('Old Kingdom')).toBe('egypt/Old Kingdom');
+  });
+
+  it('stellt ganze Wörter vor angefangene', () => {
+    expect(matchScore('adolf hitler', 'hitler')).toBeGreaterThan(matchScore('hitlerputsch', 'hitler'));
+    expect(matchScore('karl der grosse', 'karl')).toBeGreaterThan(matchScore('karlsruhe', 'karl'));
+    expect(matchScore('marsch auf rom', 'rom')).toBeGreaterThan(matchScore('romain rolland', 'rom'));
+    expect(matchScore('rom', 'rom')).toBe(100);
   });
 
   it('liefert für Unsinn nichts', () => {

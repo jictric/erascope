@@ -236,11 +236,16 @@ export function normalize(s: string): string {
     .trim();
 }
 
-/** Wie gut passt ein Name zur Anfrage: ganz, am Anfang, am Wortanfang oder irgendwo. */
-function matchScore(name: string, q: string): number {
+/**
+ * Wie gut passt ein Name zur Anfrage: ganz, als erste ganze Wörter, als ganzes Wort irgendwo, am Anfang, am
+ * Wortanfang oder irgendwo. Ganze Wörter gehen vor angefangenen: „Hitler“ findet erst Adolf Hitler, dann den
+ * Hitlerputsch.
+ */
+export function matchScore(name: string, q: string): number {
   if (!name) return 0;
   if (name === q) return 100;
-  if (name.startsWith(q)) return 80;
+  if (name.startsWith(q)) return name[q.length] === ' ' ? 90 : 80;
+  if (` ${name} `.includes(` ${q} `)) return 85;
   const words = name.split(' ');
   if (words.some((w) => w.startsWith(q))) return 60;
   // Mehrere Wörter in beliebiger Reihenfolge, jedes als Wortanfang: „battle hastings“, „tang dynast“
