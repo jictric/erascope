@@ -304,6 +304,51 @@ look at the time slider for a bit, search for a few things, and the search does 
 - Keep in mind: Erascope needs more things you can do with it and more reasons to come back. Not designed yet;
   collect ideas once the events are in.
 
+#### Ideas: things to do with Erascope
+
+Collected on 22 December 2026, now that the events are in. Nothing of this is built or decided; the list is
+for choosing. Each idea says what it builds on and roughly how much work it is.
+
+Reasons to come back:
+
+1. **Daily puzzle.** One puzzle a day, the same for everyone, with a short result to share (like Wordle).
+   Kinds that fit the data: "Which came first?" (two reference points, Cleopatra or the pyramids, building on
+   the distances in time), "What year is this map?" (borders without the year, guess within a span, the
+   slider shows how close), "Who ruled here?" (a place, pick the state of a given year). Small to medium; the
+   data is there, the puzzles can be generated. The strongest reason to come back daily.
+2. **On this day.** "1 November 1755: the Lisbon earthquake." Needs the exact date, which the import
+   drops (it keeps only the year); Wikidata has it for most events and many births. Small once the dates are
+   kept.
+3. **Your own lifetime.** Enter a birth year (yours, your grandparents'): the map at that year, what happened
+   in your lifetime, and comparisons ("Born in 1990: the Moon landing lay about as far back for you as the end
+   of the Second World War did for the Moon landing"). Builds on the distances in time. Small.
+
+Things to do in one visit:
+
+4. **Who ruled here?** Long-press or right-click any place: a strip of all states that covered it over time
+   (Jerusalem: Egypt, Assyria, Babylon, Persia, Alexander, the Seleucids, Rome, …), each a link. `polityAt`
+   from the imported entries already finds the state at a place and year; sampling it over the years is
+   enough. Small to medium, and it uses the map as the way in.
+5. **Compare any two things.** Two civilizations, states or people side by side on one time axis, with the
+   distances between them (already listed as open under distances in time). Medium.
+6. **Journeys.** Follow a person across the map: Alexander's campaign, Marco Polo, Zheng He, Ibn Battuta. The
+   map moves with the years and draws the route. Needs routes by hand (Wikidata has no routes), so only a few
+   at first. Medium per journey, large as a feature.
+7. **Your own tours.** Put stops together into a documentary of your own and share it as a link. Teachers
+   could build a lesson this way. The documentary already plays stops; a tour would be a list of selections
+   and years in the address. Medium.
+8. **Share a view as a picture.** The map at a year with the selection and a caption, as an image for chat
+   or social media, with the link to open it. Small to medium; also brings new people.
+
+For classrooms (ties in with education licences, see open questions):
+
+9. **Tasks for students.** Short questions with the answer on the map ("Which empire was larger in 117,
+   Rome or Han China?"), checked automatically. Builds on the life story and the search. Medium.
+
+Order suggested from the work and the gain: 4 (Who ruled here) and 3 (Your own lifetime) are small and
+build on what exists; 1 (Daily puzzle) gives the reason to come back and can reuse 4; 2 needs a change to
+the import first.
+
 #### Unit: civilizations
 
 Decided in the second interview. Comparisons are built on about 40 to 60 curated civilizations (Ancient Egypt,
