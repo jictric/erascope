@@ -67,6 +67,16 @@ Erascope opens in the present (2024) and frames the states of that year.
   Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its
   peak and thin white lines mark its phases. Hover a band for its phase in that year; click it to jump there and
   select the civilization; click empty space or drag to move the year.
+- **Play as a documentary:** the play button runs through history in steps to round years (250 years apart
+  in the earliest section, 25 around 1600, 10 in modern times): the map crossfades and then stands still for a
+  moment, so you can see what changed; only the largest changes pulse, and a few of the best-known cards stay
+  on. It stops at 33 key moments (the first writing, the pyramids, Caesar, Genghis Khan, Columbus, the Moon
+  landing …). At each stop the camera flies
+  there, a caption tells what happened and the cards show what else was going on; a bar shows when it moves
+  on. The dots on the slider are the chapters: click one to jump there. "Mehr dazu" opens the topic in the
+  panel. Dragging the slider ends a stop and play goes on from there.
+- **Follow a civilization:** with a civilization selected, play runs through its time only and stops at the
+  start of each of its phases; the dots on the slider then mark its phases.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
   Up/Down for a hundred) or play. The slider is split into eras that get more room where more happens; the
   curve above it shows how many borders change. Typing a year into "Gehe zu Jahr" (e.g. `44 v. Chr.`, `-753`,
@@ -95,6 +105,7 @@ scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.js
 public/data/                built data (sample data included)
 src/data/civilizations.json curated civilizations: phases, peak, region, texts, matching to Cliopatria
 src/data/references.json    reference points: buildings, people, inventions, events
+src/data/chapters.json      key moments for playing as a documentary, each tied to a reference point or civilization
 src/data/wikidata.json      generated: Wikidata ID, fame (Wikipedia languages), German title
 scripts/wikidata.mjs        fetches src/data/wikidata.json
 src/theme.ts                map style "Clear": colors, fonts, size classes (UI colors in styles.css)
@@ -109,11 +120,13 @@ src/lib/history.ts          civilizations and reference points: types, lookups b
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
+src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
 src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses, cards)
 src/search/SearchBox.tsx    search field with results
 src/streams/Streams.tsx     streams view above the time slider
+src/tour/                   playing as a documentary: the loop with stops (useTour) and the caption
 src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
 src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right

@@ -14,12 +14,16 @@ interface Props {
   activity: number[];
   /** Fläche über dem Regler, mit derselben Zeitachse (die Ströme). */
   above?: ReactNode;
+  /** Kapitel als Marken auf der Zeitachse. */
+  marks?: { key: string; year: number; title: string }[];
+  activeMark?: number | null;
+  onMark?: (i: number) => void;
 }
 
 /** Kurzform für die Marke am Regler: „1250“ oder „500 v. Chr.“. */
 const bubbleText = (y: number) => (y < 0 ? formatYear(y) : String(y));
 
-export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activity, above }: Props) {
+export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activity, above, marks, activeMark, onMark }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   // Solange jemand tippt, gilt der Entwurf, sonst steht das aktuelle Jahr im Feld
   const [draft, setDraft] = useState<string | null>(null);
@@ -89,41 +93,59 @@ export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activi
           )}
         </button>
 
-        <div
-          ref={trackRef}
-          className="slider-track"
-          role="slider"
-          tabIndex={0}
-          aria-label="Jahr"
-          aria-valuemin={MIN_YEAR}
-          aria-valuemax={MAX_YEAR}
-          aria-valuenow={year}
-          aria-valuetext={`${formatYear(year)}, Abschnitt ${ERAS[era].label}`}
-          onKeyDown={onKey}
-          onPointerDown={(e) => {
-            scrubbing.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            scrubTo(e);
-          }}
-          onPointerMove={(e) => scrubbing.current && scrubTo(e)}
-          onPointerUp={() => (scrubbing.current = false)}
-          onPointerCancel={() => (scrubbing.current = false)}
-        >
-          <svg className="slider-curve" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-            <path d={curve} />
-          </svg>
-          <div className="slider-eras" aria-hidden="true">
-            {ERAS.map((e, i) => (
-              <div key={e.label} className={`slider-era${i === era ? ' is-current' : ''}`} style={{ width: `${e.weight}%` }}>
-                {e.label}
+        <div className="slider-axis">
+          <div
+            ref={trackRef}
+            className="slider-track"
+            role="slider"
+            tabIndex={0}
+            aria-label="Jahr"
+            aria-valuemin={MIN_YEAR}
+            aria-valuemax={MAX_YEAR}
+            aria-valuenow={year}
+            aria-valuetext={`${formatYear(year)}, Abschnitt ${ERAS[era].label}`}
+            onKeyDown={onKey}
+            onPointerDown={(e) => {
+              scrubbing.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              scrubTo(e);
+            }}
+            onPointerMove={(e) => scrubbing.current && scrubTo(e)}
+            onPointerUp={() => (scrubbing.current = false)}
+            onPointerCancel={() => (scrubbing.current = false)}
+          >
+            <svg className="slider-curve" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+              <path d={curve} />
+            </svg>
+            <div className="slider-eras" aria-hidden="true">
+              {ERAS.map((e, i) => (
+                <div key={e.label} className={`slider-era${i === era ? ' is-current' : ''}`} style={{ width: `${e.weight}%` }}>
+                  {e.label}
+                </div>
+              ))}
+            </div>
+            <div className="slider-thumb" style={{ left: `${pos * 100}%` }} aria-hidden="true">
+              <div className="slider-bubble" style={{ transform: `translateX(${bubbleShift})` }}>
+                {bubbleText(year)}
               </div>
-            ))}
-          </div>
-          <div className="slider-thumb" style={{ left: `${pos * 100}%` }} aria-hidden="true">
-            <div className="slider-bubble" style={{ transform: `translateX(${bubbleShift})` }}>
-              {bubbleText(year)}
             </div>
           </div>
+          {marks && (
+            <div className="slider-marks" aria-hidden="true">
+              {marks.map((m, i) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  tabIndex={-1}
+                  className={`slider-mark${i === activeMark ? ' is-active' : ''}`}
+                  style={{ left: `${yearToPos(m.year) * 100}%` }}
+                  title={`${formatYear(m.year)}: ${m.title}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => onMark?.(i)}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="slider-side">

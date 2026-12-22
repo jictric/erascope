@@ -205,7 +205,8 @@ Done:
 
 The heart of Erascope (see [Vision](#vision)). Everything else moves back for it.
 
-Status on 21 December 2026, steps 1 to 3 of 4 done: the data, the search field and the cards, the streams.
+Status on 21 December 2026, all 4 steps done: the data, the search field and the cards, the streams, play as a
+documentary. What is left for phase 2: checking the texts, distances in time, and the points below.
 
 - 47 civilizations in `src/data/civilizations.json` with phases, peak span, region and a point on the map;
   39 are tied to Cliopatria states, 8 have no known borders and appear as points.
@@ -230,7 +231,20 @@ Status on 21 December 2026, steps 1 to 3 of 4 done: the data, the search field a
   members, not on top of them), plus a base width so civilizations without borders stay visible. The peak is
   darker, phases are thin white lines. Hover shows the phase, a click selects the civilization in that year.
 
-Next step: 4. play as a documentary.
+- Play as a documentary (`src/lib/documentary.ts`, `src/tour/`): 33 chapters in `src/data/chapters.json`, each
+  tied to a reference point or civilization and set in its time, at least one per slider section. Play no
+  longer flows continuously: every 1.4 seconds it steps to the next round year, about ten steps per slider
+  section (250 years early on, 25 around 1600, 10 in modern times). The map crossfades for half a second and
+  then stands still. Flowing play changed the year every frame, so the crossfades piled up: labels showed
+  twice, colours looked washed out and rings pulsed everywhere; you only saw something after pausing. While
+  playing, only the six largest changes of a step pulse. At each chapter it stops for 6 to 12 seconds
+  depending on the text length: the camera flies to the place (or fits the civilization's borders), a caption
+  at the bottom left tells what happened, the cards "at the same time" appear. Between stops the camera
+  returns to the whole world and only the five best-known cards are candidates. The chapters are dots on the
+  slider. Pausing keeps the stop; dragging ends it.
+- Follow a civilization: with a civilization selected, play only runs through its time and stops at each phase.
+  The panel stays open. The rest of the map does not step back yet.
+- The chapter texts are AI drafts like the others.
 
 Seen while building step 3: each lane is as high as its busiest moment, and Europe's busiest moment is modern
 times with many states side by side. So Rome is a thin band next to modern Russia, and early eras look sparse
@@ -285,6 +299,8 @@ civilizations do this via `match` patterns) and adds what Cliopatria lacks:
 #### Play as a documentary
 
 - Documentary mode, chapters and following an empire (see [Play](#play)).
+- Open: whether the chapters should stay a fixed list or come from the best-known reference points; whether
+  following an empire should dim the rest of the map; a caption that repeats the panel while following.
 
 #### Test questions
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { formatArea, formatYear } from '../lib/year';
-import { STRONG } from '../theme';
+import { MID_AREA, STRONG } from '../theme';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 import { placeCards, type CardInput } from './cards';
 import { createScene, drawMap, isDot, pulseLife, rowGeo, type Dot, type Pulse, type Rect, type Scene } from './draw';
@@ -20,11 +20,16 @@ export interface Insets {
 /** Bitte an die Kamera. `seq` zählt hoch, damit dieselbe Bitte zweimal hintereinander wirkt. */
 export interface CameraRequest {
   seq: number;
-  /** world: die Staaten des Jahres einpassen. selection: zur Auswahl fliegen. */
-  target: 'world' | 'selection';
+  /** world: die Staaten des Jahres einpassen. selection: zur Auswahl fliegen. point: auf einen Ort blicken. */
+  target: 'world' | 'selection' | 'point';
   /** Bei selection: einpassen (aus Listen) statt nur sichtbar machen (Klick auf der Karte). */
   fit?: boolean;
+  /** Bei point: der Ort. */
+  at?: [number, number];
 }
+
+/** Zoomstufe für den Blick auf einen Ort: die Gegend, nicht nur der Punkt. */
+const POINT_ZOOM: [number, number] = [2.2, 4];
 
 /** Eine Karte „zur selben Zeit“ an ihrem Ort. */
 export interface MapMoment {
@@ -63,6 +68,8 @@ interface Props {
   onPickMoment: (key: string) => void;
   /** Jemand zieht, zoomt oder klickt auf der Karte. */
   onInteract?: () => void;
+  /** Beim Abspielen: ruhigere Übergänge, nur große Änderungen pulsieren. */
+  playing?: boolean;
 }
 
 interface Hover {
@@ -73,6 +80,10 @@ interface Hover {
 }
 
 const FADE_MS = 220;
+/** Beim Abspielen springt das Jahr im Takt: länger überblenden, danach steht die Karte still. */
+const FADE_PLAY_MS = 520;
+/** Beim Abspielen pulsieren nur so viele Änderungen je Schritt, die größten zuerst. */
+const PLAY_PULSES = 6;
 const MAX_PULSES = 60;
 const MAX_ZOOM = 32;
 /** So viele Karten „zur selben Zeit“ stehen höchstens auf der Karte. */
@@ -126,6 +137,7 @@ export function AtlasMap({
   moments,
   onPickMoment,
   onInteract,
+  playing = false,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -137,10 +149,12 @@ export function AtlasMap({
   const glideRef = useRef(0);
   const dotsRef = useRef<Dot[]>([]);
   const pulsesRef = useRef<Pulse[]>([]);
-  const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform } | null>(null);
+  const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform; ms: number } | null>(null);
   const hitCtx = useMemo(() => document.createElement('canvas').getContext('2d'), []);
   const interactRef = useRef(onInteract);
   interactRef.current = onInteract;
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
   const momentEls = useRef(new Map<string, HTMLDivElement>());
   /** Gemessene Kartengrößen, je Inhalt. */
   const cardSizes = useRef(new Map<string, [number, number]>());
@@ -239,7 +253,7 @@ export function AtlasMap({
       let busy = pulsesRef.current.length > 0;
       const fade = fadeRef.current;
       if (fade) {
-        const p = (now - fade.start) / FADE_MS;
+        const p = (now - fade.start) / fade.ms;
         if (p >= 1 || fade.view.k !== t.k || fade.view.x !== t.x || fade.view.y !== t.y) fadeRef.current = null;
         else {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -276,7 +290,7 @@ export function AtlasMap({
     if (!sctx) return;
     sctx.clearRect(0, 0, snap.width, snap.height);
     sctx.drawImage(canvas, 0, 0);
-    fadeRef.current = { snap, start: performance.now(), view: transformRef.current };
+    fadeRef.current = { snap, start: performance.now(), view: transformRef.current, ms: playingRef.current ? FADE_PLAY_MS : FADE_MS };
   }, [rows]);
 
   // Pulse, wo sich eine Grenze in den überstrichenen Jahren wirklich geändert hat
@@ -287,8 +301,10 @@ export function AtlasMap({
     if (!scene) return;
     const now = performance.now();
     const fresh: Pulse[] = [];
-    for (const r of changesBetween(y0, year)) {
-      if (r.relation) continue;
+    let changed = changesBetween(y0, year).filter((r) => !r.relation);
+    // Beim Abspielen nur die großen Änderungen, sonst blinkt bei jedem Schritt die halbe Welt
+    if (playingRef.current) changed = changed.filter((r) => r.area >= MID_AREA).sort((a, b) => b.area - a.area).slice(0, PLAY_PULSES);
+    for (const r of changed) {
       const [x, y] = rowGeo(scene, r).centroid;
       if (Number.isFinite(x)) fresh.push({ x, y, tone: r.tone, t0: now });
     }
@@ -420,6 +436,11 @@ export function AtlasMap({
     }
     const t = transformRef.current;
     const free = freeRect(panelOpen);
+    if (camera.target === 'point') {
+      const p = camera.at && scene.projection(camera.at);
+      if (p) glide(centerTransform([p[0], p[1], p[0], p[1]], free, Math.min(POINT_ZOOM[1], Math.max(POINT_ZOOM[0], t.k))));
+      return;
+    }
     const target = selectionBox();
     if (!target) return;
     if (camera.fit) {

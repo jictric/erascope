@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
-import { activityCurve, posToYear, yearToPos } from './lib/eras';
+import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
-import { civ as civById, ref as refById, t } from './lib/history';
+import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatWhen, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
@@ -13,6 +13,8 @@ import { InfoPanel } from './panel/InfoPanel';
 import { SearchBox } from './search/SearchBox';
 import { Streams } from './streams/Streams';
 import { TimeSlider } from './timeline/TimeSlider';
+import { Caption } from './tour/Caption';
+import { useTour } from './tour/useTour';
 
 /** Erster Besuch: Erascope beginnt in der Gegenwart, von dort reist man zurück. */
 const START_YEAR = MAX_YEAR;
@@ -33,6 +35,8 @@ const MOMENTS_KEY = 'erascope:moments';
 const SEARCH_BOX: Rect = [300, 0, 1010, 80];
 /** So viele Kandidaten bekommen eine Karte; welche Platz finden, entscheidet die Karte. */
 const MOMENT_CANDIDATES = 24;
+/** Beim Abspielen zwischen zwei Halten nur die bekanntesten, damit die Karte lesbar bleibt. */
+const TRAVEL_CANDIDATES = 5;
 
 function toMapMoment(m: Moment, selected: boolean): MapMoment {
   return m.type === 'ref'
@@ -40,11 +44,9 @@ function toMapMoment(m: Moment, selected: boolean): MapMoment {
     : { key: m.key, at: m.at, kind: 'civ', title: t(m.civ.short ?? m.civ.name), sub: m.phase ? t(m.phase.name) : 'Zivilisation', selected };
 }
 
-/** Abspielen: Reglerbreiten pro Sekunde, die ganze Geschichte dauert gut eine Minute. */
-const PLAY_SPEED = 0.016;
-/** Bei „Bewegung reduzieren“: Schrittweite (Reglerbreite) und Takt in Sekunden. */
-const REDUCED_STEP = 0.02;
-const REDUCED_STEP_S = 0.7;
+/** Untertitel beim Abspielen, unten links über dem Regler. */
+const CAPTION_W = 440;
+const CAPTION_H = 210;
 
 function useViewport() {
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -62,7 +64,6 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [year, setYearRaw] = useState(initial.year);
   const [selection, setSelection] = useState<Selection>(initial.selection);
-  const [playing, setPlaying] = useState(false);
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
   const [hint, setHint] = useState(() => {
     try {
@@ -108,9 +109,13 @@ export default function App() {
 
   const setYear = useCallback((y: number) => setYearRaw(normalizeYear(y)), []);
   const fly = useCallback(
-    (target: CameraRequest['target'], fit?: boolean) => setCamera((c) => ({ seq: c.seq + 1, target, fit })),
+    (target: CameraRequest['target'], fit?: boolean, at?: LonLat) =>
+      setCamera((c) => ({ seq: c.seq + 1, target, fit, at })),
     [],
   );
+  const tour = useTour({ atlas, year, setYear, selection, setSelection, fly });
+  const { playing, stop: stopTour } = tour;
+  const chapterStop = tour.chapter !== null ? tour.stops[tour.chapter] : undefined;
 
   // Der Regler wird höher oder niedriger, die Karte passt sich der neuen Fläche an
   const toggleStreams = useCallback(() => {
@@ -133,44 +138,6 @@ export default function App() {
   useEffect(() => {
     if (hint && (year !== initial.year || selection)) closeHint();
   }, [year, selection, hint, initial.year, closeHint]);
-
-  // Abspielen: gleichmäßig über den Regler, nicht gleichmäßig in Jahren, sonst rast es durch die Neuzeit.
-  // Im Takt der Bilder statt mit einem Timer, den der Browser nach Eingaben gern zurückstellt.
-  const yearRef = useRef(year);
-  yearRef.current = year;
-  useEffect(() => {
-    if (!playing) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let pos = yearToPos(yearRef.current);
-    let last = yearRef.current;
-    let prev = performance.now();
-    let wait = 0;
-    let raf = 0;
-    const tick = (now: number) => {
-      const y = yearRef.current;
-      if (y >= MAX_YEAR) {
-        setPlaying(false);
-        return;
-      }
-      if (y !== last) pos = yearToPos(y); // jemand hat zwischendurch gezogen
-      const dt = Math.min(0.1, (now - prev) / 1000);
-      prev = now;
-      if (!reduce) pos += PLAY_SPEED * dt;
-      else if ((wait += dt) >= REDUCED_STEP_S) {
-        // Bei „Bewegung reduzieren“ in ruhigen, großen Schritten
-        wait = 0;
-        pos += REDUCED_STEP;
-      }
-      const next = posToYear(pos);
-      if (next > y) {
-        last = next;
-        setYearRaw(next);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
 
   // Pfeiltasten verschieben das Jahr (mit Umschalt in Zehnerschritten), auch ohne Fokus auf dem Regler
   useEffect(() => {
@@ -220,18 +187,22 @@ export default function App() {
         (selection?.kind === 'ref' && refById(selection.id))),
   );
 
-  // Karten „zur selben Zeit“: die Auswahl immer, die übrigen nur, wenn eingeschaltet und nicht beim Abspielen
+  // Karten „zur selben Zeit“: die Auswahl (oder das Thema des Halts) immer, die übrigen, wenn eingeschaltet;
+  // auf der Fahrt zwischen zwei Halten nur die bekanntesten
   const moments = useMemo<MapMoment[]>(() => {
     if (!atlas) return [];
-    const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
-    const c = selection?.kind === 'civ' ? civById(selection.id) : undefined;
+    const refId = chapterStop?.ref ?? (selection?.kind === 'ref' ? selection.id : undefined);
+    const civId = chapterStop ? chapterStop.civ : selection?.kind === 'civ' ? selection.id : undefined;
+    const r = refId ? refById(refId) : undefined;
+    const c = civId ? civById(civId) : undefined;
     const pinned = r ? refMoment(r) : c && c.from <= year && year <= c.to ? civMoment(c, year) : undefined;
-    const rest = showMoments && !playing ? momentsAt(year).slice(0, MOMENT_CANDIDATES) : [];
+    const n = !playing || tour.holding ? MOMENT_CANDIDATES : TRAVEL_CANDIDATES;
+    const rest = showMoments ? momentsAt(year).slice(0, n) : [];
     return [
       ...(pinned ? [toMapMoment(pinned, true)] : []),
       ...rest.filter((m) => m.key !== pinned?.key).map((m) => toMapMoment(m, false)),
     ];
-  }, [atlas, year, selection, showMoments, playing]);
+  }, [atlas, year, selection, showMoments, playing, tour.holding, chapterStop]);
 
   const pickMoment = useCallback((key: string) => {
     const [kind, id] = key.split(':');
@@ -244,7 +215,7 @@ export default function App() {
       if (!atlas) return;
       const y = normalizeYear(foundYear(f, atlas.rows));
       const sel = foundSelection(f);
-      setPlaying(false);
+      stopTour();
       setYear(y);
       setSelection(sel);
       // Mit Grenzen auf der Karte: dorthin einpassen. Sonst die Welt des Jahres samt der Karten zeigen.
@@ -253,7 +224,7 @@ export default function App() {
         (sel?.kind === 'civ' && atlas.rows.some((r) => r.civ === sel.id && !r.relation && r.from <= y && y <= r.to));
       fly(hasArea ? 'selection' : 'world', true);
     },
-    [atlas, setYear, fly],
+    [atlas, setYear, fly, stopTour],
   );
 
   // Unter diesen Flächen liegen Bedienelemente, dort keine Beschriftung
@@ -267,8 +238,9 @@ export default function App() {
     ];
     if (panelOpen) list.push([w - PANEL_INSET, 0, w, h]);
     if (hint) list.push([w - 480, h - insets.bottom - 110, w - 200, h - insets.bottom]);
+    if (chapterStop) list.push([0, h - insets.bottom - CAPTION_H, CAPTION_W + 20, h - insets.bottom]);
     return list;
-  }, [vp, panelOpen, hint, insets]);
+  }, [vp, panelOpen, hint, insets, chapterStop]);
 
   const areaCount = active.filter((r) => !r.relation).length;
   const { num, era } = splitYear(year);
@@ -283,7 +255,7 @@ export default function App() {
           year={year}
           changesBetween={changes}
           selectedName={selection?.kind === 'polity' ? selection.name : undefined}
-          selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+          selectedCiv={selection?.kind === 'civ' ? selection.id : chapterStop?.civ}
           labelFor={labelFor}
           spanFor={spanFor}
           onPick={(name) => {
@@ -299,6 +271,7 @@ export default function App() {
           moments={moments}
           onPickMoment={pickMoment}
           onInteract={hint ? closeHint : undefined}
+          playing={playing && !tour.holding}
         />
       ) : (
         <p className="map-status">{error ? `Fehler: ${error}` : 'Lade Atlas …'}</p>
@@ -380,7 +353,32 @@ export default function App() {
         />
       )}
 
-      {atlas && hint && !panelOpen && (
+      {atlas && chapterStop && tour.chapter !== null && (
+        <Caption
+          stop={chapterStop}
+          index={tour.chapter}
+          count={tour.stops.length}
+          followName={tour.follow ? t(civById(tour.follow)?.short ?? civById(tour.follow)?.name) : undefined}
+          holding={tour.holding}
+          playing={playing}
+          holdFor={tour.holdFor}
+          onPrev={() => tour.goChapter(tour.chapter! - 1)}
+          onNext={() => tour.goChapter(tour.chapter! + 1)}
+          onMore={
+            tour.follow
+              ? undefined
+              : () => {
+                  const s = chapterStop;
+                  tour.stop();
+                  tour.closeCaption();
+                  setSelection(s.ref ? { kind: 'ref', id: s.ref } : { kind: 'civ', id: s.civ! });
+                }
+          }
+          onClose={tour.closeCaption}
+        />
+      )}
+
+      {atlas && hint && !panelOpen && !chapterStop && (
         <div className="hint" role="note">
           <p className="hint-title">Du startest in der Gegenwart</p>
           <p className="hint-text">
@@ -403,11 +401,11 @@ export default function App() {
             fly('world');
           }}
           playing={playing}
-          onTogglePlay={() => {
-            if (!playing && year >= MAX_YEAR) setYear(-3400);
-            setPlaying((p) => !p);
-          }}
+          onTogglePlay={tour.togglePlay}
           activity={activity}
+          marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
+          activeMark={tour.chapter}
+          onMark={tour.goChapter}
           above={
             streams && (
               <Streams
@@ -418,7 +416,7 @@ export default function App() {
                 selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
                 onYear={setYear}
                 onPick={(id, y) => {
-                  setPlaying(false);
+                  tour.stop();
                   setYear(y);
                   setSelection({ kind: 'civ', id });
                   const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
