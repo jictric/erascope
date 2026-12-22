@@ -19,6 +19,7 @@
   --accent-ink: #1d4ed8;
   --accent-soft: #eff6ff;
   --dark: #1f2937;
+  --dark-hover: #111827;
   /* Flächen in Diagrammen: Aktivitätskurve, Spuren der Ströme, Balken */
   --curve-fill: #dce6f2;
   --curve-stroke: #93b4d8;
@@ -28,6 +29,74 @@
   --danger: #b91c1c;
   --font: 'Inter Variable', Inter, system-ui, sans-serif;
   --halo: 0 0 2px #fff, 0 0 3px #fff, 0 0 6px rgba(255, 255, 255, 0.9);
+  /* Schrift und Symbole auf dunklen oder blauen Flächen, auf Bildern und im Leuchtkasten */
+  --on-dark: #fff;
+  --on-dark-muted: rgba(255, 255, 255, 0.72);
+  --on-dark-line: rgba(255, 255, 255, 0.2);
+  --on-dark-hover: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.5);
+  --lightbox: rgba(10, 13, 20, 0.94);
+  /* Knöpfe in Schaltern und der Ring um Kartennadeln */
+  --knob: #fff;
+  /* Halb durchsichtiges Weiß für Knöpfe direkt auf der Karte */
+  --glass: rgba(255, 255, 255, 0.8);
+  --accent-line: rgba(37, 99, 235, 0.3);
+  /* Die gewählte Karte auf der Karte: dunkel, nachts hell */
+  --selected: var(--dark);
+  --on-selected: #fff;
+  --on-selected-muted: rgba(255, 255, 255, 0.72);
+
+  /* Arten von Einträgen: Farbe und Form, nie Größe */
+  --kind-building: #a8693a;
+  --kind-person: #c8465a;
+  --kind-invention: #a97c0c;
+  --kind-event: #7a55c2;
+  --kind-civ: #2f7d4f;
+  --kind-polity: #6b7280;
+  --kind-year: #374151;
+  --kind-place: #0f766e;
+  --kind-life: #2a6fb0;
+  --kind-epoch: #9b3d7d;
+
+  /* Schriftgrößen: sechs Stufen und die Jahreszahl */
+  --text-2xs: 0.6875rem; /* 11 px: Achsen, Quellen, kleine Marken */
+  --text-xs: 0.75rem; /* 12 px: Nebenzeilen, Chips */
+  --text-sm: 0.8125rem; /* 13 px: Bedienelemente, Listen */
+  --text-md: 0.9375rem; /* 15 px: Fließtext */
+  --text-lg: 1.1875rem; /* 19 px: Überschriften */
+  --text-xl: 1.375rem; /* 22 px: Titel im Panel */
+  --text-display: 3rem; /* 48 px: das Jahr */
+  /* Eingabefelder auf dem Handy: darunter zoomt iOS beim Antippen hinein */
+  --text-touch: 1rem;
+
+  /* Abstände im 4-px-Raster. Die alten Zwischenwerte (6, 10, 14 px) weichen ihnen, wenn die gewählte Handschrift
+     angewandt wird (PLAN.md, M2) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radien: Marken und Balken, Bedienelemente, schwebende Karten */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Schatten: --shadow und --shadow-sm oben für schwebende Flächen, dazu einer für Knöpfe und Nadeln */
+  --shadow-knob: 0 1px 3px rgba(15, 23, 42, 0.3);
+
+  /* Ebenen über der Karte, von unten nach oben */
+  --z-overlay: 5; /* Tooltips, Kapiteltext */
+  --z-chrome: 6; /* Kopfleiste, Handy-Werkzeuge */
+  --z-sheet: 7; /* Panel als Blatt auf dem Handy */
+  --z-backdrop: 8;
+  --z-phone-pop: 9; /* Suche, Menü und Ströme auf dem Handy */
+  --z-popover: 10;
+  --z-lightbox: 50;
 }
 
 * {
@@ -44,7 +113,7 @@ body {
   background: var(--sea);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -71,7 +140,7 @@ button {
 .card {
   background: var(--card);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 
@@ -112,7 +181,7 @@ button {
 
 .load-name {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -121,7 +190,7 @@ button {
 
 .load-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--muted);
 }
 
@@ -131,7 +200,7 @@ button {
   height: 3px;
   margin-top: 8px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--line);
 }
 
@@ -180,7 +249,7 @@ button {
 .app-failed-card h1,
 .panel-failed h2 {
   margin: 0 0 8px;
-  font-size: 19px;
+  font-size: var(--text-lg);
   color: var(--ink);
 }
 
@@ -199,7 +268,7 @@ button {
   max-width: 520px;
   margin: 0;
   padding: 10px 16px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* ---------- Jahresanzeige ---------- */
@@ -214,7 +283,7 @@ button {
 
 .brand {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -235,17 +304,17 @@ button {
   gap: 4px;
   padding: 2px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   color: var(--ink-3);
   cursor: pointer;
 }
 
 .lang-switch:hover {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--glass);
   color: var(--ink);
 }
 
@@ -257,7 +326,7 @@ button {
 }
 
 .year-num {
-  font-size: 48px;
+  font-size: var(--text-display);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -265,14 +334,14 @@ button {
 }
 
 .year-era {
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink-3);
 }
 
 .year-count {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
 }
 
@@ -283,7 +352,7 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   transition: right 200ms ease;
 }
@@ -311,17 +380,17 @@ button {
 
 .map-tip {
   position: absolute;
-  z-index: 5;
+  z-index: var(--z-overlay);
   pointer-events: none;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--card);
   border: 1px solid var(--card-border);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-  font-size: 13px;
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
   color: var(--ink-3);
 }
 
@@ -329,7 +398,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 
@@ -344,7 +413,7 @@ button {
   margin-top: 5px;
   padding-top: 7px;
   border-top: 1px solid var(--hover);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -377,14 +446,14 @@ button {
   border: 0;
   border-radius: 50%;
   background: var(--dark);
-  color: #fff;
+  color: var(--on-dark);
   display: grid;
   place-items: center;
   cursor: pointer;
 }
 
 .slider-play:hover {
-  background: #111827;
+  background: var(--dark-hover);
 }
 
 /* Am Halt: Der Ring füllt sich, bis es von selbst weitergeht */
@@ -403,11 +472,11 @@ button {
 }
 
 .slider-ring-track {
-  stroke: rgba(255, 255, 255, 0.2);
+  stroke: var(--on-dark-line);
 }
 
 .slider-ring-fill {
-  stroke: #fff;
+  stroke: var(--on-dark);
   stroke-linecap: round;
   stroke-dasharray: 100;
   animation: slider-ring linear forwards;
@@ -434,7 +503,7 @@ button {
   cursor: pointer;
   touch-action: none;
   user-select: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .slider-track:focus-visible {
@@ -472,7 +541,7 @@ button {
   padding: 0 4px;
   overflow: hidden;
   border-left: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: var(--text-2xs);
   color: var(--ink-3);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -504,7 +573,7 @@ button {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   line-height: 12px;
   color: var(--muted);
   white-space: nowrap;
@@ -541,10 +610,10 @@ button {
   top: 0;
   left: 0;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--accent);
-  color: #fff;
-  font-size: 12px;
+  color: var(--on-dark);
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 18px;
   white-space: nowrap;
@@ -566,7 +635,7 @@ button {
 }
 
 .slider-jump label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -574,10 +643,10 @@ button {
   height: 38px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 
@@ -592,14 +661,14 @@ button {
 }
 
 .slider-error {
-  font-size: 11.5px;
+  font-size: var(--text-2xs);
   line-height: 1.3;
   color: var(--danger);
 }
 
 .slider-credit {
   margin: 0;
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -655,7 +724,7 @@ button {
   position: absolute;
   left: 20px;
   bottom: calc(var(--bottom, 176px) - 6px);
-  z-index: 5;
+  z-index: var(--z-overlay);
   width: 420px;
   padding: 16px 18px;
   animation: caption-in 200ms ease-out;
@@ -671,7 +740,7 @@ button {
 .caption-eyebrow {
   margin: 0;
   padding-right: 28px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -684,14 +753,14 @@ button {
 .caption-title {
   margin: 4px 0 0;
   padding-right: 20px;
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 650;
   line-height: 1.3;
 }
 
 .caption-text {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -708,7 +777,7 @@ button {
   height: 30px;
   flex: none;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--card);
   color: var(--ink-2);
   display: grid;
@@ -731,10 +800,10 @@ button {
   padding: 0 12px;
   flex: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -750,7 +819,7 @@ button {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-3);
   display: grid;
@@ -776,10 +845,10 @@ button {
   bottom: calc(var(--bottom, 176px) + 12px);
   width: 270px;
   padding: 14px 40px 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--dark);
-  color: #f9fafb;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+  color: var(--on-dark);
+  box-shadow: var(--shadow);
 }
 
 .hint::after {
@@ -795,15 +864,15 @@ button {
 
 .hint-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .hint-text {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
-  color: #d1d5db;
+  color: var(--on-dark-muted);
 }
 
 .hint-close {
@@ -813,16 +882,16 @@ button {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: #d1d5db;
+  color: var(--on-dark-muted);
   display: grid;
   place-items: center;
   cursor: pointer;
 }
 
 .hint-close:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--on-dark-hover);
 }
 
 /* ---------- Panel ---------- */
@@ -852,7 +921,7 @@ button {
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--hover);
   color: var(--ink-3);
   display: grid;
@@ -884,7 +953,7 @@ button {
 }
 
 .panel-eyebrow {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -896,7 +965,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -904,13 +973,13 @@ button {
 
 .panel-span {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
 }
 
 .panel-formal {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
@@ -919,19 +988,19 @@ button {
   width: 12px;
   height: 12px;
   flex: none;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.12);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .swatch.lg {
   width: 14px;
   height: 14px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .panel-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
   color: var(--ink-2);
 }
@@ -944,9 +1013,9 @@ button {
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-2);
   cursor: pointer;
 }
@@ -960,19 +1029,19 @@ button {
   min-height: 36px;
   padding: 6px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--dark);
-  color: #fff;
-  font-size: 13px;
+  color: var(--on-dark);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
 
 .panel-now-box {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--accent-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -980,7 +1049,7 @@ button {
 .panel-now-box strong {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 
@@ -989,7 +1058,7 @@ button {
 }
 
 .panel-now-label {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1031,7 +1100,7 @@ button {
 }
 
 .panel-now {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--accent-ink);
 }
@@ -1048,13 +1117,13 @@ button {
 
 .panel-wiki p {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--ink-2);
 }
 
 .panel-wiki a {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--accent-ink);
   text-decoration: none;
@@ -1065,7 +1134,7 @@ button {
 }
 
 .wiki-credit {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
   text-decoration: none;
   overflow: hidden;
@@ -1094,7 +1163,7 @@ button {
 .fact-source {
   display: inline-block;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
   text-decoration: none;
 }
@@ -1160,14 +1229,14 @@ button {
   display: flex;
   justify-content: flex-end;
   padding: 18px 10px 5px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+  background: linear-gradient(transparent, var(--scrim));
   pointer-events: none;
 }
 
 .detail-hero .wiki-credit {
   max-width: 100%;
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--text-2xs);
+  color: var(--on-dark);
   pointer-events: auto;
 }
 
@@ -1180,7 +1249,7 @@ button {
 /* Über dem Bild braucht der Schließen-Knopf einen festen Grund */
 .panel:not(.sheet):has(.panel-inner > .detail-hero:first-child) .panel-close {
   z-index: 2;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
   box-shadow: var(--shadow-sm);
 }
@@ -1199,7 +1268,7 @@ button {
   order: 1;
   height: 160px;
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .panel.sheet .detail-hero ~ :not(.panel-head) {
@@ -1220,10 +1289,10 @@ button {
   height: 34px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
@@ -1241,7 +1310,7 @@ button {
 .detail-action.is-primary {
   border-color: transparent;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-dark);
 }
 
 .detail-action.is-primary svg {
@@ -1283,7 +1352,7 @@ button {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -1315,9 +1384,9 @@ button {
 .detail-tab-count {
   min-width: 18px;
   padding: 1px 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--hover);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--muted);
 }
@@ -1330,14 +1399,14 @@ button {
 
 .detail-lead {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.55;
   color: var(--ink);
 }
 
 .detail-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -1347,7 +1416,7 @@ button {
   margin: 0;
   display: grid;
   grid-template-columns: minmax(96px, auto) 1fr;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
@@ -1400,7 +1469,7 @@ button {
 
 .info-chevron {
   margin-left: 4px;
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1;
 }
 
@@ -1420,7 +1489,7 @@ button {
   aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--hover);
   overflow: hidden;
   cursor: zoom-in;
@@ -1443,11 +1512,11 @@ button {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--z-lightbox);
   display: grid;
   place-items: center;
   padding: 56px 64px 24px;
-  background: rgba(10, 13, 20, 0.94);
+  background: var(--lightbox);
   animation: fade-in 160ms ease-out;
 }
 
@@ -1467,8 +1536,8 @@ button {
   max-height: calc(100vh - 200px);
   max-height: calc(100dvh - 200px);
   object-fit: contain;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-md);
+  background: var(--on-dark-hover);
 }
 
 .lightbox-figure figcaption {
@@ -1481,22 +1550,22 @@ button {
 }
 
 .lightbox-caption {
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.45;
-  color: #f3f4f6;
+  color: var(--on-dark);
 }
 
 .lightbox-meta {
   display: flex;
   gap: 4px;
   max-width: 100%;
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--text-xs);
+  color: var(--on-dark-muted);
 }
 
 .lightbox-meta .wiki-credit {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--text-xs);
+  color: var(--on-dark-muted);
 }
 
 .lightbox-close,
@@ -1507,15 +1576,15 @@ button {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border-radius: var(--radius-pill);
+  background: var(--on-dark-hover);
+  color: var(--on-dark);
   cursor: pointer;
 }
 
 .lightbox-close:hover,
 .lightbox-nav:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--on-dark-line);
 }
 
 .lightbox-close {
@@ -1574,13 +1643,13 @@ button {
 
 .panel-muted {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
 .panel-h3 {
   margin: 0 0 4px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1590,7 +1659,7 @@ button {
 /* Abstände in der Zeit: beschriftete Balken, der eigene in Akzentfarbe */
 .dist-ago {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -1601,7 +1670,7 @@ button {
 
 .dist-title {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-3);
 }
@@ -1615,7 +1684,7 @@ button {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--ink-2);
 }
@@ -1645,7 +1714,7 @@ button {
 
 .dist-years {
   flex: none;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -1654,14 +1723,14 @@ button {
   margin-top: 4px;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--line);
 }
 
 .dist-track span {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--bar);
 }
 
@@ -1687,7 +1756,7 @@ button {
 }
 
 .story-heyday text {
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   fill: var(--muted);
@@ -1699,7 +1768,7 @@ button {
 }
 
 .story-peak {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   fill: var(--ink-2);
 }
@@ -1731,14 +1800,14 @@ button {
 }
 
 .story-axis text {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .story-none {
   margin: 0 0 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
@@ -1747,11 +1816,9 @@ button {
   top: -30px;
   transform: translateX(-50%);
   padding: 5px 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--card);
-  box-shadow:
-    0 1px 2px rgb(17 24 39 / 0.08),
-    0 4px 14px rgb(17 24 39 / 0.12);
+  box-shadow: var(--shadow-sm);
   white-space: nowrap;
   pointer-events: none;
   text-align: center;
@@ -1759,18 +1826,18 @@ button {
 
 .story-tip strong {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
 }
 
 .story-tip span {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--ink-3);
 }
 
 .story-table {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -1800,7 +1867,7 @@ button {
 
 .story-table thead th {
   border-top: 0;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
 
@@ -1825,7 +1892,7 @@ button {
 
 .story-h4 {
   margin: 20px 0 4px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1835,7 +1902,7 @@ button {
 /* Ein Satz, wie man das Diagramm liest: für Schüler, die so etwas zum ersten Mal sehen */
 .story-hint {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -1851,10 +1918,10 @@ button {
   padding: 5px 8px 7px;
   display: block;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
   cursor: pointer;
 }
@@ -1880,7 +1947,7 @@ button {
   display: block;
   height: 6px;
   margin-top: 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--line);
 }
 
@@ -1910,7 +1977,7 @@ button {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--accent-ink);
   cursor: pointer;
 }
@@ -1933,10 +2000,10 @@ button {
   align-items: center;
   gap: 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
   cursor: pointer;
 }
@@ -1962,7 +2029,7 @@ button {
 
 .place-rulers .num {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1992,7 +2059,7 @@ button {
 
 .panel-note {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -2025,7 +2092,7 @@ button {
 
 .life-happening {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .life-events li.is-now button,
@@ -2062,7 +2129,7 @@ button {
 
 .life-people-title {
   margin: 6px 0 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -2081,9 +2148,9 @@ button {
   margin: 0 0 -4px;
   padding: 2px 8px 2px 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: none;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent-ink);
   cursor: pointer;
 }
@@ -2110,7 +2177,7 @@ button {
 
 .panel-list small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
@@ -2120,7 +2187,7 @@ button {
 }
 
 .num {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -2141,7 +2208,7 @@ button {
   position: absolute;
   left: 320px;
   top: 20px;
-  z-index: 6;
+  z-index: var(--z-chrome);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -2159,7 +2226,7 @@ button {
   gap: 10px;
   height: 44px;
   padding: 0 10px 0 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .search-field:focus-within {
@@ -2175,7 +2242,7 @@ button {
   outline: 0;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 
@@ -2208,7 +2275,7 @@ button {
   right: 0;
   margin: 0;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .search-list {
@@ -2226,8 +2293,8 @@ button {
   align-items: center;
   gap: 10px;
   padding: 7px 8px;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   cursor: pointer;
 }
 
@@ -2237,12 +2304,12 @@ button {
 
 .search-list small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
 .search-list .search-none {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
   cursor: default;
 }
@@ -2253,14 +2320,14 @@ button {
   align-items: center;
   gap: 6px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
 .search-examples button {
   padding: 3px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
   color: var(--ink-2);
   cursor: pointer;
@@ -2276,8 +2343,8 @@ button {
   gap: 8px;
   height: 44px;
   padding: 0 14px;
-  border-radius: 12px;
-  font-size: 13px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
@@ -2286,7 +2353,7 @@ button {
 
 .moments-toggle[aria-pressed='true'] {
   background: var(--accent-soft);
-  border-color: rgba(37, 99, 235, 0.25);
+  border-color: var(--accent-line);
   color: var(--accent-ink);
 }
 
@@ -2295,7 +2362,7 @@ button {
   position: relative;
   width: 24px;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: var(--line-strong);
   transition: background 150ms ease;
 }
@@ -2308,8 +2375,8 @@ button {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  background: var(--knob);
+  box-shadow: var(--shadow-knob);
   transition: transform 150ms ease;
 }
 
@@ -2350,34 +2417,34 @@ button {
 /* ---------- Arten: Form und Farbe, nie Größe ---------- */
 
 [data-kind='building'] {
-  --k: #a8693a;
+  --k: var(--kind-building);
 }
 [data-kind='person'] {
-  --k: #c8465a;
+  --k: var(--kind-person);
 }
 [data-kind='invention'] {
-  --k: #a97c0c;
+  --k: var(--kind-invention);
 }
 [data-kind='event'] {
-  --k: #7a55c2;
+  --k: var(--kind-event);
 }
 [data-kind='civ'] {
-  --k: #2f7d4f;
+  --k: var(--kind-civ);
 }
 [data-kind='polity'] {
-  --k: #6b7280;
+  --k: var(--kind-polity);
 }
 [data-kind='year'] {
-  --k: #374151;
+  --k: var(--kind-year);
 }
 [data-kind='place'] {
-  --k: #0f766e;
+  --k: var(--kind-place);
 }
 [data-kind='life'] {
-  --k: #2a6fb0;
+  --k: var(--kind-life);
 }
 [data-kind='epoch'] {
-  --k: #9b3d7d;
+  --k: var(--kind-epoch);
 }
 
 .kind-badge {
@@ -2388,7 +2455,7 @@ button {
   height: 24px;
   border-radius: 50%;
   background: var(--k, var(--ink-3));
-  color: #fff;
+  color: var(--on-dark);
 }
 
 .kind-badge.lg {
@@ -2424,10 +2491,10 @@ button {
   top: -4.5px;
   width: 9px;
   height: 9px;
-  border: 2px solid #fff;
+  border: 2px solid var(--knob);
   border-radius: 50%;
   background: var(--k);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+  box-shadow: var(--shadow-knob);
 }
 
 .moment-card {
@@ -2443,7 +2510,7 @@ button {
   max-width: 220px;
   padding: 4px 11px 4px 4px;
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: var(--shadow-sm);
   text-align: left;
@@ -2498,28 +2565,28 @@ button {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink);
   white-space: normal;
 }
 
 .moment-text small {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
 
 .moment.is-selected .moment-card {
   border-color: transparent;
-  background: var(--dark);
+  background: var(--selected);
 }
 
 .moment.is-selected .moment-text strong {
-  color: #fff;
+  color: var(--on-selected);
 }
 
 .moment.is-selected .moment-text small {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--on-selected-muted);
 }
 
 @keyframes moment-in {
@@ -2569,7 +2636,7 @@ button {
   margin: 0;
   width: 48px;
   flex: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -2578,7 +2645,7 @@ button {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -2588,7 +2655,7 @@ button {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-3);
   display: grid;
@@ -2661,7 +2728,7 @@ button {
 }
 
 .streams-label {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   fill: var(--ink-2);
   stroke: var(--card);
@@ -2686,17 +2753,17 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--card);
   border: 1px solid var(--card-border);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
-  font-size: 12.5px;
+  box-shadow: var(--shadow);
+  font-size: var(--text-xs);
   color: var(--ink-3);
   pointer-events: none;
 }
 
 .streams-tip .tip-head {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -2710,7 +2777,7 @@ button {
   position: absolute;
   left: 0;
   transform: translateY(-50%);
-  font-size: 11.5px;
+  font-size: var(--text-2xs);
   line-height: 1;
   color: var(--ink-3);
   white-space: nowrap;
@@ -2725,7 +2792,7 @@ button {
   padding: 7px 14px 8px;
   background: var(--card);
   border: 1px solid var(--card-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   text-shadow: none;
 }
@@ -2739,17 +2806,17 @@ button {
 }
 
 .is-phone .year-num {
-  font-size: 22px;
+  font-size: var(--text-xl);
   line-height: 1.1;
 }
 
 .is-phone .year-era {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .is-phone .year-count {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 /* Zoomen geht mit zwei Fingern */
@@ -2761,7 +2828,7 @@ button {
   position: absolute;
   top: 16px;
   right: 12px;
-  z-index: 6;
+  z-index: var(--z-chrome);
   display: flex;
   gap: 8px;
 }
@@ -2770,7 +2837,7 @@ button {
   width: 44px;
   height: 44px;
   padding: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   color: var(--ink-2);
   display: grid;
@@ -2788,7 +2855,7 @@ button {
   top: 12px;
   left: 12px;
   right: 12px;
-  z-index: 9;
+  z-index: var(--z-phone-pop);
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -2802,7 +2869,7 @@ button {
 
 /* Unter 16 px vergrößert iOS die Seite beim Tippen ins Feld */
 .phone-search .search-field input {
-  font-size: 16px;
+  font-size: var(--text-touch);
 }
 
 .phone-search .search-list {
@@ -2815,7 +2882,7 @@ button {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--accent-ink);
   text-shadow: var(--halo);
@@ -2825,19 +2892,19 @@ button {
 .phone-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: var(--z-backdrop);
 }
 
 .phone-menu {
   position: absolute;
   top: 68px;
   right: 12px;
-  z-index: 9;
+  z-index: var(--z-phone-pop);
   width: min(300px, calc(100vw - 24px));
   padding: 6px;
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 
 .phone-menu-item {
@@ -2847,10 +2914,10 @@ button {
   min-height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -2870,7 +2937,7 @@ button {
   width: 34px;
   height: 20px;
   flex: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--line-strong);
   transition: background 150ms ease;
 }
@@ -2883,8 +2950,8 @@ button {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  background: var(--knob);
+  box-shadow: var(--shadow-knob);
   transition: transform 150ms ease;
 }
 
@@ -2900,7 +2967,7 @@ button {
   margin: 4px 0 0;
   padding: 8px 10px 4px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -2944,7 +3011,7 @@ button {
 .slider.is-compact .slider-era {
   padding: 0;
   border-left: 2px solid var(--card);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--line);
   font-size: 0;
 }
@@ -2954,7 +3021,7 @@ button {
 }
 
 .slider.is-compact .slider-era.is-current {
-  background: #93b4d8;
+  background: var(--curve-stroke);
 }
 
 .slider.is-compact .slider-thumb {
@@ -2971,12 +3038,12 @@ button {
   border: 2px solid var(--accent);
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  box-shadow: var(--shadow-knob);
 }
 
 .slider.is-compact .slider-bubble {
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 16px;
 }
 
@@ -2985,7 +3052,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 14px;
   color: var(--muted);
   white-space: nowrap;
@@ -3005,7 +3072,7 @@ button.slider-ends-era {
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(37, 99, 235, 0.35);
+  text-decoration-color: var(--accent-line);
   text-underline-offset: 2px;
   cursor: pointer;
 }
@@ -3016,7 +3083,7 @@ button.slider-ends-era {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 7;
+  z-index: var(--z-sheet);
   width: auto;
   height: var(--sheet-h);
   max-height: none;
@@ -3025,8 +3092,8 @@ button.slider-ends-era {
   flex-direction: column;
   overflow: hidden;
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.14);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow);
   animation: sheet-in 200ms ease-out;
   transition: height 220ms ease;
 }
@@ -3062,7 +3129,7 @@ button.slider-ends-era {
   width: 36px;
   height: 5px;
   margin-left: -18px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--line-strong);
 }
 
@@ -3083,7 +3150,7 @@ button.slider-ends-era {
   display: flex;
   gap: 6px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--card);
 }
 
@@ -3093,7 +3160,7 @@ button.slider-ends-era {
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--hover);
   color: var(--ink-3);
   display: grid;
@@ -3108,7 +3175,7 @@ button.slider-ends-era {
 
 .panel.sheet .panel-head h2 {
   margin-right: 96px;
-  font-size: 19px;
+  font-size: var(--text-lg);
 }
 
 .is-phone .caption {
@@ -3136,9 +3203,9 @@ button.slider-ends-era {
 .phone-streams {
   position: absolute;
   inset: 8px;
-  z-index: 9;
+  z-index: var(--z-phone-pop);
   padding: 12px 0 12px 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -3157,7 +3224,7 @@ button.slider-ends-era {
 
 .streams.is-scroll .streams-title {
   width: auto;
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 28px;
 }
 
@@ -3170,7 +3237,7 @@ button.slider-ends-era {
 .streams.is-scroll .streams-close {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--hover);
 }
 
@@ -3188,7 +3255,7 @@ button.slider-ends-era {
 }
 
 .streams-axis {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   fill: var(--muted);
 }
@@ -3204,10 +3271,10 @@ button.slider-ends-era {
 .streams.is-scroll .streams-lanes span {
   left: 2px;
   padding: 3px 7px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: var(--card);
   box-shadow: var(--shadow-sm);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -3230,7 +3297,7 @@ button.slider-ends-era {
 }
 
 .is-land .panel-head h2 {
-  font-size: 19px;
+  font-size: var(--text-lg);
   margin-right: 36px;
 }
 
@@ -3285,29 +3352,18 @@ button.slider-ends-era {
   --accent-soft: rgba(59, 130, 246, 0.16);
   --accent-soft-2: rgba(59, 130, 246, 0.28);
   --dark: #334155;
+  --dark-hover: #475569;
   --curve-fill: rgba(147, 180, 216, 0.16);
   --curve-stroke: rgba(147, 180, 216, 0.5);
   --plot: rgba(255, 255, 255, 0.04);
   --bar: #64748b;
   --halo: 0 0 3px #0c111c, 0 0 6px #0c111c, 0 0 10px rgba(12, 17, 28, 0.9);
-}
-
-:root[data-style='night'] .lang-switch:hover,
-:root[data-style='night'] .lang-switch[aria-expanded='true'] {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* Die gewählte Karte hebt sich nachts hell ab statt dunkel */
-:root[data-style='night'] .moment.is-selected .moment-card {
-  background: #f3f4f6;
-}
-
-:root[data-style='night'] .moment.is-selected .moment-text strong {
-  color: #111827;
-}
-
-:root[data-style='night'] .moment.is-selected .moment-text small {
-  color: rgba(17, 24, 39, 0.7);
+  --glass: rgba(255, 255, 255, 0.12);
+  --accent-line: rgba(59, 130, 246, 0.4);
+  /* Die gewählte Karte hebt sich nachts hell ab statt dunkel */
+  --selected: #f3f4f6;
+  --on-selected: #111827;
+  --on-selected-muted: rgba(17, 24, 39, 0.7);
 }
 
 .style-switch {
@@ -3316,7 +3372,7 @@ button.slider-ends-era {
 }
 
 .lang-switch[aria-expanded='true'] {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--glass);
   color: var(--ink);
 }
 
@@ -3324,7 +3380,7 @@ button.slider-ends-era {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: 10;
+  z-index: var(--z-popover);
   width: 252px;
   padding: 10px;
   text-shadow: none;
@@ -3333,7 +3389,7 @@ button.slider-ends-era {
 
 .style-pop-title {
   margin: 0 0 8px 2px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3353,10 +3409,10 @@ button.slider-ends-era {
   gap: 5px;
   padding: 6px 4px 7px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--card);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
@@ -3378,8 +3434,8 @@ button.slider-ends-era {
   width: 64px;
   height: 40px;
   overflow: hidden;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--card-border);
 }
 
 .style-land {
@@ -3415,7 +3471,7 @@ button.slider-ends-era {
   position: absolute;
   right: 4px;
   top: 1px;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   line-height: 12px;
 }
@@ -3426,7 +3482,7 @@ button.slider-ends-era {
 
 .phone-menu-label {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

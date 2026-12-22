@@ -218,9 +218,12 @@ Done when the walk-through above finds none of its points again.
 
 The look stays light and calm, but gets a handwriting of its own and rules that hold everywhere.
 
-- [ ] **Tokens** in one place: a type scale of six sizes in rem, spacing on a 4 px grid (4, 8, 12, 16, 24,
+- [x] **Tokens** in one place: a type scale of six sizes in rem, spacing on a 4 px grid (4, 8, 12, 16, 24,
       32, 48), three radii, two shadows, colours by role (ink, muted, line, surface, accent, selection,
-      kinds of entries), z-index layers by name. The night style overrides tokens only. (M)
+      kinds of entries), z-index layers by name. The night style overrides tokens only. (M) Done at the top
+      of `src/styles.css`; a third shadow for knobs and pins, and 20 px on the spacing scale. Every colour,
+      font size, radius, shadow and global layer uses them; the in-between spacing values (6, 10, 14 px)
+      follow when the chosen variant is applied.
 - [ ] **Two or three identity variants** on the design canvas for the owner to choose: logo (word mark and
       a small mark for the favicon), a display font for the year and titles next to Inter for text, an
       accent colour that is not the default blue, an icon set (one source, one stroke width), the map
