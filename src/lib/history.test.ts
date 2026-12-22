@@ -166,7 +166,9 @@ describe('Testfragen', () => {
     const p = R('giza-pyramid');
     const y = midYear(p.when);
     const others = civsAt(y).filter((c) => c.id !== 'egypt');
-    expect(others.map((c) => c.id)).toEqual(expect.arrayContaining(['mesopotamia', 'indus', 'caral', 'minoan', 'china']));
+    expect(others.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['mesopotamia', 'indus', 'caral', 'minoan', 'china']),
+    );
     expect(new Set(others.map((c) => c.region)).size).toBeGreaterThanOrEqual(5);
     for (const c of others) expect(phaseAt(c, y), c.id).toBeDefined();
     expect(refsBetween(...p.when).map((r) => r.id)).toEqual(expect.arrayContaining(['stonehenge', 'mammoths']));
@@ -211,7 +213,10 @@ describe('Testfragen', () => {
   });
 
   it('7. Wie alt war das Inkareich, als die Spanier kamen?', () => {
-    const empire = must(C('inca').phases.find((p) => p.name.de === 'Inkareich'), 'Phase Inkareich');
+    const empire = must(
+      C('inca').phases.find((p) => p.name.de === 'Inkareich'),
+      'Phase Inkareich',
+    );
     const arrival = R('inca-conquest').when[0];
     expect(yearsApart(empire.from, arrival)).toBeLessThan(100);
   });
@@ -249,7 +254,9 @@ describe('Testfragen', () => {
   it('13. Wer lebte zur gleichen Zeit wie Shakespeare?', () => {
     const s = R('shakespeare');
     const people = refsBetween(...s.when).filter((r) => r.kind === 'person' && r.id !== s.id);
-    expect(people.map((r) => r.id)).toEqual(expect.arrayContaining(['elizabeth', 'cervantes', 'galileo', 'akbar', 'ieyasu']));
+    expect(people.map((r) => r.id)).toEqual(
+      expect.arrayContaining(['elizabeth', 'cervantes', 'galileo', 'akbar', 'ieyasu']),
+    );
   });
 
   it('14. Wie lange hielt das Römische Reich im Vergleich zum Alten Ägypten?', () => {

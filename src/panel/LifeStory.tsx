@@ -4,7 +4,15 @@ import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'r
 import type { Civ } from '../lib/data';
 import { t, type Phase } from '../lib/history';
 import { tx } from '../lib/lang';
-import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type Neighbor, type StoryPoint } from '../lib/lifestory';
+import {
+  astro,
+  fromAstro,
+  yearTicks,
+  type Contemporary,
+  type LifeStory as Story,
+  type Neighbor,
+  type StoryPoint,
+} from '../lib/lifestory';
 import type { Selection } from '../lib/url';
 import { formatArea, formatNumber, formatSpan, formatYear, formatYearShort } from '../lib/year';
 import { strongFor, swatchFor } from '../theme';
@@ -120,11 +128,17 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
   };
 
   // Die Endjahre sind bis zu 50 px breit: Dazwischen beschriftete Jahre halten so viel Abstand
-  const ticks = useMemo(() => (width ? yearTicks(story.from, story.to, 3, Math.min(0.3, 68 / width)) : []), [story, width]);
+  const ticks = useMemo(
+    () => (width ? yearTicks(story.from, story.to, 3, Math.min(0.3, 68 / width)) : []),
+    [story, width],
+  );
   const color = strongFor(tone);
   const inSpan = story.from <= year && year <= story.to;
   // Die engsten Zeitgenossen, aber in zeitlicher Folge: So ergeben die Balken eine Treppe
-  const shown = useMemo(() => (all ? others : others.slice(0, FIRST)).slice().sort((a, b) => a.from - b.from || a.to - b.to), [others, all]);
+  const shown = useMemo(
+    () => (all ? others : others.slice(0, FIRST)).slice().sort((a, b) => a.from - b.from || a.to - b.to),
+    [others, all],
+  );
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const y = yearAtX(e.clientX - e.currentTarget.getBoundingClientRect().left);
@@ -203,7 +217,14 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
               {paths && (
                 <>
                   <path d={paths.area} fill={color} fillOpacity={0.14} />
-                  <path d={paths.line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                  <path
+                    d={paths.line}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
                 </>
               )}
               <text className="story-peak" x={px} y={TOP - 8} textAnchor={anchor}>
@@ -226,7 +247,9 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
             </svg>
           ) : (
             <>
-              <p className="story-none">{tx('Keine bekannten Grenzen, darum keine Fläche.', 'No known borders, so no area.')}</p>
+              <p className="story-none">
+                {tx('Keine bekannten Grenzen, darum keine Fläche.', 'No known borders, so no area.')}
+              </p>
               <svg width={width} height={AXIS_H} aria-hidden="true">
                 <Axis story={story} ticks={ticks} x={x} y={14} width={width} />
               </svg>
@@ -264,7 +287,11 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
               const radius = `${o.from >= story.from ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.from >= story.from ? 3 : 0}px`;
               return (
                 <li key={o.key}>
-                  <button type="button" onClick={() => onSelect(o.select)} title={`${o.name}: ${formatSpan(o.from, o.to, o.approx)}`}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(o.select)}
+                    title={`${o.name}: ${formatSpan(o.from, o.to, o.approx)}`}
+                  >
                     <span className="story-row">
                       <span className="swatch" style={{ background: swatchFor(o.tone) }} />
                       <span className="grow">{o.name}</span>
@@ -283,7 +310,9 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
           </ul>
           {others.length > FIRST && (
             <button type="button" className="story-more" onClick={() => setAll(!all)}>
-              {all ? tx('Weniger zeigen', 'Show fewer') : tx(`Alle ${others.length} zeigen`, `Show all ${others.length}`)}
+              {all
+                ? tx('Weniger zeigen', 'Show fewer')
+                : tx(`Alle ${others.length} zeigen`, `Show all ${others.length}`)}
             </button>
           )}
         </>
@@ -292,7 +321,19 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
   );
 }
 
-export function Axis({ story, ticks, x, y, width }: { story: Story; ticks: number[]; x: (y: number) => number; y: number; width: number }) {
+export function Axis({
+  story,
+  ticks,
+  x,
+  y,
+  width,
+}: {
+  story: Story;
+  ticks: number[];
+  x: (y: number) => number;
+  y: number;
+  width: number;
+}) {
   return (
     <g className="story-axis">
       <text x={0} y={y} textAnchor="start">

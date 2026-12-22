@@ -85,10 +85,7 @@ export function parseBornQuery(query: string): number | null {
 }
 
 /** Überlappung zweier Zeitspannen oder null. */
-export function overlap(
-  a: readonly [number, number],
-  b: readonly [number, number],
-): [number, number] | null {
+export function overlap(a: readonly [number, number], b: readonly [number, number]): [number, number] | null {
   const from = Math.max(a[0], b[0]);
   const to = Math.min(a[1], b[1]);
   return from <= to ? [from, to] : null;

@@ -2,7 +2,19 @@
 // und ihre Zeitabschnitte (Völkerwanderung, Reformation, Industrialisierung …) findet die Suche. Die Einteilung
 // kommt aus der Geschichte Europas; das Panel zeigt darum auch, was zur selben Zeit anderswo war.
 import epochsJson from '../data/epochs.json';
-import { civs, fame, matchScore, normalize, ref, refs, t, type CivData, type LonLat, type Ref, type Text } from './history';
+import {
+  civs,
+  fame,
+  matchScore,
+  normalize,
+  ref,
+  refs,
+  t,
+  type CivData,
+  type LonLat,
+  type Ref,
+  type Text,
+} from './history';
 import { LANG, tx } from './lang';
 import { CIRCA, MAX_YEAR, MIN_YEAR } from './year';
 

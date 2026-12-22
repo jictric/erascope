@@ -65,8 +65,22 @@ const TRAVEL_CANDIDATES = 5;
 
 function toMapMoment(m: Moment, selected: boolean): MapMoment {
   return m.type === 'ref'
-    ? { key: m.key, at: m.at, kind: m.ref.kind, title: t(m.ref.name), sub: formatWhen(m.ref.when, m.ref.approx), selected }
-    : { key: m.key, at: m.at, kind: 'civ', title: t(m.civ.short ?? m.civ.name), sub: m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization'), selected };
+    ? {
+        key: m.key,
+        at: m.at,
+        kind: m.ref.kind,
+        title: t(m.ref.name),
+        sub: formatWhen(m.ref.when, m.ref.approx),
+        selected,
+      }
+    : {
+        key: m.key,
+        at: m.at,
+        kind: 'civ',
+        title: t(m.civ.short ?? m.civ.name),
+        sub: m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization'),
+        selected,
+      };
 }
 
 /** Untertitel beim Abspielen, unten links über dem Regler. */
@@ -203,8 +217,7 @@ export default function App() {
     [atlas],
   );
   const labelFor = useCallback(
-    (r: PolityRow) =>
-      (r.civ && civLabel.get(r.civ)) || (atlas?.polities.get(r.name)?.label ?? r.name),
+    (r: PolityRow) => (r.civ && civLabel.get(r.civ)) || (atlas?.polities.get(r.name)?.label ?? r.name),
     [civLabel, atlas],
   );
   const spanFor = useCallback(
@@ -217,12 +230,12 @@ export default function App() {
 
   const panelOpen = Boolean(
     atlas &&
-      ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
-        (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
-        (selection?.kind === 'ref' && refById(selection.id)) ||
-        selection?.kind === 'place' ||
-        selection?.kind === 'life' ||
-        (selection?.kind === 'epoch' && epochById(selection.id))),
+    ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
+      (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
+      (selection?.kind === 'ref' && refById(selection.id)) ||
+      selection?.kind === 'place' ||
+      selection?.kind === 'life' ||
+      (selection?.kind === 'epoch' && epochById(selection.id))),
   );
 
   // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
@@ -372,7 +385,9 @@ export default function App() {
       className={`app${phone ? ' is-phone' : ''}${land ? ' is-land' : ''}${land && panelOpen ? ' panel-open' : ''}${
         phone && sheetH && sheet === 'full' ? ' sheet-full' : ''
       }`}
-      style={{ '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px`, '--panel-w': `${landPanel}px` } as CSSProperties}
+      style={
+        { '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px`, '--panel-w': `${landPanel}px` } as CSSProperties
+      }
     >
       {atlas ? (
         <AtlasMap
@@ -396,7 +411,10 @@ export default function App() {
             fly('point', false, at);
             setMenuOpen(false);
           }}
-          ariaLabel={tx(`Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`, `World map in ${formatYear(year)} with ${areaCount} states`)}
+          ariaLabel={tx(
+            `Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`,
+            `World map in ${formatYear(year)} with ${areaCount} states`,
+          )}
           insets={insets}
           panelInset={phone ? 0 : PANEL_INSET}
           obstacles={obstacles}
@@ -409,7 +427,9 @@ export default function App() {
           styleId={style.id}
         />
       ) : (
-        <p className="map-status">{error ? `${tx('Fehler', 'Error')}: ${error}` : tx('Lade Atlas …', 'Loading atlas …')}</p>
+        <p className="map-status">
+          {error ? `${tx('Fehler', 'Error')}: ${error}` : tx('Lade Atlas …', 'Loading atlas …')}
+        </p>
       )}
 
       <header className="year-card" aria-live="polite">
@@ -511,7 +531,10 @@ export default function App() {
             className="moments-toggle card"
             aria-pressed={streams}
             aria-label={tx('Zeitleiste', 'Timeline')}
-            title={tx('Zeitleiste: alle Zivilisationen nebeneinander durch die Zeit', 'Timeline: all civilizations side by side through time')}
+            title={tx(
+              'Zeitleiste: alle Zivilisationen nebeneinander durch die Zeit',
+              'Timeline: all civilizations side by side through time',
+            )}
             onClick={toggleStreams}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -540,27 +563,27 @@ export default function App() {
           resetKey={JSON.stringify(selection)}
           fallback={(reset) => <PanelFailed onRetry={reset} onClose={() => setSelection(null)} />}
         >
-        <InfoPanel
-          atlas={atlas}
-          year={year}
-          selection={selection}
-          onSelect={(s) => {
-            setSelection(s);
-            if (s?.kind === 'place') fly('point', false, s.at);
-            else if (s?.kind === 'life') fly('world');
-            else if (s?.kind === 'epoch') {
-              // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr und ihre Gegend
-              const e = epochById(s.id);
-              if (e) setYear(e.show);
-              if (e?.at) fly('point', true, e.at);
-              else fly('world');
-            } else if (s) fly('selection', true);
-          }}
-          back={back}
-          onYear={setYear}
-          sheet={phone && !land ? sheet : undefined}
-          onSheet={setSheet}
-        />
+          <InfoPanel
+            atlas={atlas}
+            year={year}
+            selection={selection}
+            onSelect={(s) => {
+              setSelection(s);
+              if (s?.kind === 'place') fly('point', false, s.at);
+              else if (s?.kind === 'life') fly('world');
+              else if (s?.kind === 'epoch') {
+                // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr und ihre Gegend
+                const e = epochById(s.id);
+                if (e) setYear(e.show);
+                if (e?.at) fly('point', true, e.at);
+                else fly('world');
+              } else if (s) fly('selection', true);
+            }}
+            back={back}
+            onYear={setYear}
+            sheet={phone && !land ? sheet : undefined}
+            onSheet={setSheet}
+          />
         </ErrorBoundary>
       )}
 
@@ -597,7 +620,12 @@ export default function App() {
               'Search for something you know, like the pyramids. Or drag the year back and click a state.',
             )}
           </p>
-          <button type="button" className="hint-close" aria-label={tx('Hinweis schließen', 'Close hint')} onClick={closeHint}>
+          <button
+            type="button"
+            className="hint-close"
+            aria-label={tx('Hinweis schließen', 'Close hint')}
+            onClick={closeHint}
+          >
             <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
@@ -615,7 +643,9 @@ export default function App() {
           }}
           playing={playing}
           hold={
-            playing && tour.holding && chapterStop ? { key: chapterStop.key, ms: tour.holdFor, paused: tour.lingering } : null
+            playing && tour.holding && chapterStop
+              ? { key: chapterStop.key, ms: tour.holdFor, paused: tour.lingering }
+              : null
           }
           onTogglePlay={tour.togglePlay}
           activity={activity}

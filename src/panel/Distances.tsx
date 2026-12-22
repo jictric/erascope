@@ -55,7 +55,8 @@ export function Distances({
           <div className="dist" key={c.type}>
             <p className="dist-title">
               {DISTANCE_TITLES[c.type]}
-              {c.type === 'same' && tx(` · je rund ${formatNumber(each)} Jahre`, ` · about ${formatNumber(each)} years each`)}
+              {c.type === 'same' &&
+                tx(` · je rund ${formatNumber(each)} Jahre`, ` · about ${formatNumber(each)} years each`)}
             </p>
             {c.bars.map((b, i) => (
               <div className="dist-bar" key={i}>
@@ -71,14 +72,19 @@ export function Distances({
                   {c.type !== 'same' && (
                     // Dauern sind Daten und stehen genau da; Abstände zwischen Lebensmitten nur gerundet
                     <span className="dist-years">
-                      {formatNumber(c.type === 'length' || (c.type === 'lives' && b.own) ? b.years : roundYears(b.years))}{' '}
+                      {formatNumber(
+                        c.type === 'length' || (c.type === 'lives' && b.own) ? b.years : roundYears(b.years),
+                      )}{' '}
                       {tx('Jahre', 'years')}
                       {b.note && ` · ${b.note}`}
                     </span>
                   )}
                 </div>
                 <div className="dist-track" aria-hidden="true">
-                  <span className={b.own ? 'is-own' : undefined} style={{ width: `${(c.type === 'same' ? 1 : b.years / max) * 100}%` }} />
+                  <span
+                    className={b.own ? 'is-own' : undefined}
+                    style={{ width: `${(c.type === 'same' ? 1 : b.years / max) * 100}%` }}
+                  />
                 </div>
               </div>
             ))}

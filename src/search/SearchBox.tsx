@@ -31,7 +31,11 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
     case 'epoch':
       return { kind: 'epoch', title: t(f.epoch.name), sub: `${epochKind(f.epoch)} · ${epochSpan(f.epoch)}` };
     case 'civ':
-      return { kind: 'civ', title: t(f.civ.name), sub: `${tx('Zivilisation', 'Civilization')} · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}` };
+      return {
+        kind: 'civ',
+        title: t(f.civ.name),
+        sub: `${tx('Zivilisation', 'Civilization')} · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}`,
+      };
     case 'phase':
       return {
         kind: 'civ',
@@ -43,7 +47,9 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
         kind: f.ref.kind,
         title: t(f.ref.name),
         // Aus Wikidata übernommene Einträge haben nicht immer einen Ortsnamen
-        sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), formatWhen(f.ref.when, f.ref.approx)].filter(Boolean).join(' · '),
+        sub: [t(KIND_NAMES[f.ref.kind]), t(f.ref.place), formatWhen(f.ref.when, f.ref.approx)]
+          .filter(Boolean)
+          .join(' · '),
       };
     case 'polity':
       return {
@@ -54,7 +60,13 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
   }
 }
 
-const EXAMPLES = [tx('Pyramiden', 'Pyramids'), tx('Mittelalter', 'Middle Ages'), 'Maya', '1492', tx('geboren 1990', 'born 1990')];
+const EXAMPLES = [
+  tx('Pyramiden', 'Pyramids'),
+  tx('Mittelalter', 'Middle Ages'),
+  'Maya',
+  '1492',
+  tx('geboren 1990', 'born 1990'),
+];
 
 export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -181,7 +193,10 @@ export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
       <ul id={listId} role="listbox" className="search-drop card search-list" hidden={!showList}>
         {showList && !results.length && (
           <li className="search-none">
-            {tx('Nichts gefunden. Versuch einen anderen Namen oder ein Jahr.', 'Nothing found. Try another name or a year.')}
+            {tx(
+              'Nichts gefunden. Versuch einen anderen Namen oder ein Jahr.',
+              'Nothing found. Try another name or a year.',
+            )}
           </li>
         )}
         {showList &&

@@ -66,7 +66,12 @@ function bandPath(b: Band, x: (i: number) => number, from = b.i0, to = b.i1): st
 }
 
 /** Die breiteste Stelle im Band, an der ein Name der Breite `width` liegen kann. */
-function labelSpot(b: Band, x: (i: number) => number, step: number, width: number): { x: number; y: number; room: number } | null {
+function labelSpot(
+  b: Band,
+  x: (i: number) => number,
+  step: number,
+  width: number,
+): { x: number; y: number; room: number } | null {
   const w = Math.ceil((width + 8) / step);
   let best: { x: number; y: number; room: number } | null = null;
   for (let s = b.i0 + 1; s + w < b.i1; s++) {
@@ -77,7 +82,8 @@ function labelSpot(b: Band, x: (i: number) => number, step: number, width: numbe
       bottom = Math.min(bottom, b.bottom[i]);
     }
     const room = bottom - top;
-    if (room >= LABEL_MIN_BAND && (!best || room > best.room + 0.5)) best = { x: x(s) + 4, y: (top + bottom) / 2, room };
+    if (room >= LABEL_MIN_BAND && (!best || room > best.room + 0.5))
+      best = { x: x(s) + 4, y: (top + bottom) / 2, room };
   }
   return best;
 }
@@ -96,9 +102,7 @@ function placeLabels(bands: Band[], x: (i: number) => number, step: number): Lab
   const placed: (Label & { w: number })[] = [];
   const pad = 3;
   for (const c of cands) {
-    const hit = placed.some(
-      (p) => c.x < p.x + p.w + pad && p.x < c.x + c.w + pad && Math.abs(c.y - p.y) < LABEL_H,
-    );
+    const hit = placed.some((p) => c.x < p.x + p.w + pad && p.x < c.x + c.w + pad && Math.abs(c.y - p.y) < LABEL_H);
     if (!hit) placed.push(c);
   }
   return placed.map(({ key, text, x, y }) => ({ key, text, x, y }));
@@ -226,7 +230,12 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
             'One lane per region, the width shows the area. Darker: the heyday.',
           )}
         </p>
-        <button type="button" className="streams-close" aria-label={tx('Zeitleiste schließen', 'Close timeline')} onClick={onClose}>
+        <button
+          type="button"
+          className="streams-close"
+          aria-label={tx('Zeitleiste schließen', 'Close timeline')}
+          onClick={onClose}
+        >
           <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
@@ -262,7 +271,15 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
                   </text>
                 ))}
               {layout.lanes.map((l) => (
-                <rect key={l.region} className="streams-lane" x={0} y={l.y0} width={width} height={l.y1 - l.y0} rx={4} />
+                <rect
+                  key={l.region}
+                  className="streams-lane"
+                  x={0}
+                  y={l.y0}
+                  width={width}
+                  height={l.y1 - l.y0}
+                  rx={4}
+                />
               ))}
               {eraLines.map((p) => (
                 <line key={p} className="streams-era" x1={p * width} x2={p * width} y1={0} y2={plotH} />
@@ -286,7 +303,10 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
             </svg>
           )}
           {hover && (
-            <div className="streams-tip" style={{ left: tipLeft, top: hover.y > plotH - 70 ? hover.y - 62 : hover.y + 14 }}>
+            <div
+              className="streams-tip"
+              style={{ left: tipLeft, top: hover.y > plotH - 70 ? hover.y - 62 : hover.y + 14 }}
+            >
               <span className="tip-head">
                 <span className="tip-dot" style={{ background: swatchFor(hover.band.civ.tone, style) }} />
                 {t(hover.band.civ.name)}

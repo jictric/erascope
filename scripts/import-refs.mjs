@@ -59,7 +59,8 @@ const place = (prop, key) => `
 const placeSelect = (key) => `(SAMPLE(?${key}c0) AS ?${key}c) (SAMPLE(?${key}l0) AS ?${key}l)`;
 
 /** Datum mit Genauigkeit (9 = Jahr, 8 = Jahrzehnt, 7 = Jahrhundert). */
-const dated = (prop, key) => `?i p:${prop}/psv:${prop} [ wikibase:timeValue ?${key}0 ; wikibase:timePrecision ?${key}p0 ] .`;
+const dated = (prop, key) =>
+  `?i p:${prop}/psv:${prop} [ wikibase:timeValue ?${key}0 ; wikibase:timePrecision ?${key}p0 ] .`;
 
 // Wurzelklassen der Ereignisse; Unterklassen zählen mit
 const EVENT_ROOTS = {
@@ -139,7 +140,9 @@ const FLAGS = {
 /** Fragt ab, unter welche der Oberklassen einer Art ein Eintrag fällt. */
 const flagWhere = (kind) =>
   Object.keys(FLAGS[kind]).length
-    ? `OPTIONAL { VALUES ?flag { ${Object.keys(FLAGS[kind]).map((q) => `wd:${q}`).join(' ')} } ?i wdt:P31/wdt:P279* ?flag }`
+    ? `OPTIONAL { VALUES ?flag { ${Object.keys(FLAGS[kind])
+        .map((q) => `wd:${q}`)
+        .join(' ')} } ?i wdt:P31/wdt:P279* ?flag }`
     : '';
 
 const QUERIES = {
@@ -147,7 +150,9 @@ const QUERIES = {
   (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp) (MAX(?e0) AS ?end)
   (SAMPLE(?c0) AS ?c) ${placeSelect('loc')} ${placeSelect('cty')}
 WHERE {
-  VALUES ?root { ${Object.keys(EVENT_ROOTS).map((q) => `wd:${q}`).join(' ')} }
+  VALUES ?root { ${Object.keys(EVENT_ROOTS)
+    .map((q) => `wd:${q}`)
+    .join(' ')} }
   ?i wdt:P31/wdt:P279* ?root .
   ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 40)
   { ${dated('P585', 't')} } UNION { ${dated('P580', 't')} }
@@ -163,7 +168,9 @@ WHERE {
   (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp) (MAX(?e0) AS ?end)
   (SAMPLE(?c0) AS ?c) ${placeSelect('loc')} ${placeSelect('site')} ${placeSelect('cty')}
 WHERE {
-  VALUES ?root { ${Object.keys(NATURE_ROOTS).map((q) => `wd:${q}`).join(' ')} }
+  VALUES ?root { ${Object.keys(NATURE_ROOTS)
+    .map((q) => `wd:${q}`)
+    .join(' ')} }
   ?i wdt:P31/wdt:P279* ?root .
   ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 30)
   { ${dated('P585', 't')} } UNION { ${dated('P580', 't')} } UNION { ${dated('P619', 't')} }
@@ -226,7 +233,7 @@ WHERE {
  * werden zweimal nach einer halben Minute wiederholt.
  */
 async function sparql(label, body, endpoint = ENDPOINT) {
-  for (let waited = 0, failed = 0; ; ) {
+  for (let waited = 0, failed = 0; ;) {
     const res = await fetch(endpoint, { method: 'POST', headers: HEADERS, body: new URLSearchParams({ query: body }) });
     if (res.ok) return res.json();
     const text = await res.text();
@@ -310,23 +317,103 @@ const PLACES = {
  */
 const NOT_INVENTIONS = new Set([
   // Funde: das Jahr ist der Fund, der Text beschreibt das alte Stück
-  'Q151952', 'Q131397', 'Q216402', 'Q157094', 'Q368138', 'Q405008', 'Q465338', 'Q856544', 'Q245388', 'Q179234',
+  'Q151952',
+  'Q131397',
+  'Q216402',
+  'Q157094',
+  'Q368138',
+  'Q405008',
+  'Q465338',
+  'Q856544',
+  'Q245388',
+  'Q179234',
   // Natur, Körper und Krankheiten: entdeckt oder beschrieben, nicht erfunden
-  'Q37187', 'Q43478', 'Q187181', 'Q47051', 'Q207551', 'Q412563', 'Q17153', 'Q188154', 'Q116907', 'Q122043',
-  'Q159683', 'Q37129', 'Q2270', 'Q102296', 'Q71969', 'Q190564', 'Q917357', 'Q535364', 'Q642598', 'Q258450',
-  'Q841408', 'Q647574',
+  'Q37187',
+  'Q43478',
+  'Q187181',
+  'Q47051',
+  'Q207551',
+  'Q412563',
+  'Q17153',
+  'Q188154',
+  'Q116907',
+  'Q122043',
+  'Q159683',
+  'Q37129',
+  'Q2270',
+  'Q102296',
+  'Q71969',
+  'Q190564',
+  'Q917357',
+  'Q535364',
+  'Q642598',
+  'Q258450',
+  'Q841408',
+  'Q647574',
   // Himmel und Erde; das Tunguska-Ereignis ist ein Ereignis
-  'Q4360', 'Q15605', 'Q194256', 'Q193223', 'Q42523', 'Q202145', 'Q125953', 'Q33558',
+  'Q4360',
+  'Q15605',
+  'Q194256',
+  'Q193223',
+  'Q42523',
+  'Q202145',
+  'Q125953',
+  'Q33558',
   // Physikalische Effekte, Gesetze und Konstanten
-  'Q12969754', 'Q123300', 'Q76436', 'Q171516', 'Q25424022', 'Q201805', 'Q244040', 'Q220620', 'Q178036',
-  'Q988780', 'Q83152', 'Q122894', 'Q35875', 'Q179380', 'Q177045', 'Q179916', 'Q212986', 'Q220060', 'Q182333',
-  'Q5997', 'Q327158', 'Q217785', 'Q40590', 'Q504186', 'Q464794',
+  'Q12969754',
+  'Q123300',
+  'Q76436',
+  'Q171516',
+  'Q25424022',
+  'Q201805',
+  'Q244040',
+  'Q220620',
+  'Q178036',
+  'Q988780',
+  'Q83152',
+  'Q122894',
+  'Q35875',
+  'Q179380',
+  'Q177045',
+  'Q179916',
+  'Q212986',
+  'Q220060',
+  'Q182333',
+  'Q5997',
+  'Q327158',
+  'Q217785',
+  'Q40590',
+  'Q504186',
+  'Q464794',
   // Mathematik
-  'Q173853', 'Q184871', 'Q226843', 'Q23638', 'Q12141', 'Q182505', 'Q273023', 'Q270513', 'Q694114', 'Q622679',
-  'Q179692', 'Q208416', 'Q33401', 'Q215169',
+  'Q173853',
+  'Q184871',
+  'Q226843',
+  'Q23638',
+  'Q12141',
+  'Q182505',
+  'Q273023',
+  'Q270513',
+  'Q694114',
+  'Q622679',
+  'Q179692',
+  'Q208416',
+  'Q33401',
+  'Q215169',
   // Begriffe, Theorien, Schachzüge, ein Buchstabe und ein Fabelwesen
-  'Q978', 'Q131246', 'Q212737', 'Q304726', 'Q154619', 'Q182667', 'Q215551', 'Q214270', 'Q2545446', 'Q9739',
-  'Q188215', 'Q188566', 'Q194506',
+  'Q978',
+  'Q131246',
+  'Q212737',
+  'Q304726',
+  'Q154619',
+  'Q182667',
+  'Q215551',
+  'Q214270',
+  'Q2545446',
+  'Q9739',
+  'Q188215',
+  'Q188566',
+  'Q194506',
 ]);
 
 /**
@@ -369,7 +456,9 @@ function fits(kind, row, start) {
     const classes = (row.classes ?? '').split('|').map(qid);
     const ancient = start < 1000 && ANCIENT.some((q) => classes.includes(q));
     if (flags.has('Q486972') && !ancient) return false;
-    return !['Q483110', 'Q1076486', 'Q2338524', 'Q1248784', 'Q62447', 'Q6256', 'Q3624078', 'Q3024240'].some((q) => flags.has(q));
+    return !['Q483110', 'Q1076486', 'Q2338524', 'Q1248784', 'Q62447', 'Q6256', 'Q3624078', 'Q3024240'].some((q) =>
+      flags.has(q),
+    );
   }
   return true;
 }
@@ -426,7 +515,8 @@ const EN_BATCH = 150;
 const PLACE_PATH = 'wdt:P19|wdt:P20|wdt:P27|wdt:P276|wdt:P1427|wdt:P17|wdt:P131|wdt:P495|wdt:P61/wdt:P19';
 
 async function english(ids) {
-  const cache = existsSync(EN_FILE) && !process.argv.includes('--refresh') ? JSON.parse(readFileSync(EN_FILE, 'utf8')) : {};
+  const cache =
+    existsSync(EN_FILE) && !process.argv.includes('--refresh') ? JSON.parse(readFileSync(EN_FILE, 'utf8')) : {};
   const missing = ids.filter((id) => !(id in cache));
   for (let i = 0; i < missing.length; i += EN_BATCH) {
     const batch = missing.slice(i, i + EN_BATCH);

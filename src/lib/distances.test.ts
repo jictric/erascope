@@ -38,7 +38,9 @@ describe('Abstände in der Zeit', () => {
 
   it('zeigt nichts doppelt', () => {
     const list = refDistances(R('cleopatra'), NOW);
-    const all = list.flatMap((c) => ids(c.bars.flatMap((b) => b.parts))).filter((id) => id !== 'cleopatra' && id !== 'heute');
+    const all = list
+      .flatMap((c) => ids(c.bars.flatMap((b) => b.parts)))
+      .filter((id) => id !== 'cleopatra' && id !== 'heute');
     expect(new Set(all).size).toBe(all.length);
   });
 

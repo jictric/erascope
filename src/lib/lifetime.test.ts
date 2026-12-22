@@ -65,7 +65,9 @@ describe.skipIf(!existsSync(imported))('Was in einem Leben geschah', () => {
     const list = lifeEvents(1990);
     expect(t(eventIn(list, 2001)!.name, 'en')).toBe('September 11 attacks');
     // Ein Jahr, in dem keins der Ereignisse der Liste geschieht, hat keins
-    const quiet = Array.from({ length: 35 }, (_, i) => 1990 + i).find((y) => !list.some((r) => r.when[0] <= y && y <= r.when[1]));
+    const quiet = Array.from({ length: 35 }, (_, i) => 1990 + i).find(
+      (y) => !list.some((r) => r.when[0] <= y && y <= r.when[1]),
+    );
     expect(quiet).toBeDefined();
     expect(eventIn(list, quiet!)).toBeUndefined();
   });
@@ -124,7 +126,10 @@ describe.skipIf(!existsSync(polities))('Neue Grenzen seit der Geburt', () => {
   it('lassen bloße Namenswechsel bei gleichem Anzeigenamen und verschobene Grenzen weg', () => {
     for (const born of [1940, 1960, 1980, 2000]) {
       for (const c of borderChanges(atlas!.rows, atlas!.polities, born)) {
-        expect(c.into.some((n) => label(n) !== label(c.from)), `${born} ${c.from}`).toBe(true);
+        expect(
+          c.into.some((n) => label(n) !== label(c.from)),
+          `${born} ${c.from}`,
+        ).toBe(true);
         expect(c.seen).toBeGreaterThanOrEqual(c.year);
         expect(c.seen).toBeLessThanOrEqual(MAX_YEAR);
       }

@@ -87,7 +87,8 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
   followRef.current = follow;
 
   const hasArea = useCallback(
-    (civId: string, y: number) => Boolean(atlas?.rows.some((r) => r.civ === civId && !r.relation && r.from <= y && y <= r.to)),
+    (civId: string, y: number) =>
+      Boolean(atlas?.rows.some((r) => r.civ === civId && !r.relation && r.from <= y && y <= r.to)),
     [atlas],
   );
 
@@ -277,5 +278,18 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     setChapter(null);
   }, []);
 
-  return { playing, follow, stops, chapter, holding, holdFor, lingering, togglePlay, linger, stop, goChapter, closeCaption };
+  return {
+    playing,
+    follow,
+    stops,
+    chapter,
+    holding,
+    holdFor,
+    lingering,
+    togglePlay,
+    linger,
+    stop,
+    goChapter,
+    closeCaption,
+  };
 }

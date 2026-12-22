@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { chapters, civStops, holdMs, MAX_RATE, nextPlayYear, nextStopIndex, playRate, playStep, worldStops } from './documentary';
+import {
+  chapters,
+  civStops,
+  holdMs,
+  MAX_RATE,
+  nextPlayYear,
+  nextStopIndex,
+  playRate,
+  playStep,
+  worldStops,
+} from './documentary';
 import { ERAS, eraIndex } from './eras';
 import { civ, ref, spans } from './history';
 import { MAX_YEAR, MIN_YEAR, stepYear } from './year';

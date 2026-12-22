@@ -14,8 +14,16 @@ const OUT = 'src/data/wikidata.json';
 const HEADERS = { 'User-Agent': 'history-atlas-data/0.1 (Node.js)' };
 // Projekte, die keine Wikipedia-Sprachausgabe sind, aber ebenfalls auf „wiki“ enden
 const NOT_WIKIPEDIA = new Set([
-  'commonswiki', 'specieswiki', 'metawiki', 'mediawikiwiki', 'wikidatawiki', 'sourceswiki',
-  'outreachwiki', 'wikimaniawiki', 'incubatorwiki', 'wikifunctionswiki',
+  'commonswiki',
+  'specieswiki',
+  'metawiki',
+  'mediawikiwiki',
+  'wikidatawiki',
+  'sourceswiki',
+  'outreachwiki',
+  'wikimaniawiki',
+  'incubatorwiki',
+  'wikifunctionswiki',
 ]);
 
 const civs = JSON.parse(readFileSync('src/data/civilizations.json', 'utf8'));

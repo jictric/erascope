@@ -219,9 +219,7 @@ export function duration(c: CivData): number {
 // --- Suche ----------------------------------------------------------------------------------
 
 export type HitTarget =
-  | { type: 'civ'; civ: CivData }
-  | { type: 'phase'; civ: CivData; phase: Phase }
-  | { type: 'ref'; ref: Ref };
+  { type: 'civ'; civ: CivData } | { type: 'phase'; civ: CivData; phase: Phase } | { type: 'ref'; ref: Ref };
 
 export type Hit = HitTarget & { score: number };
 
@@ -279,7 +277,8 @@ function buildIndex(): Entry[] {
         fame: fame('civ', c.id),
       });
   }
-  for (const r of refs) list.push({ hit: { type: 'ref', ref: r }, names: names(r.name, r.aka), fame: fame('ref', r.id) });
+  for (const r of refs)
+    list.push({ hit: { type: 'ref', ref: r }, names: names(r.name, r.aka), fame: fame('ref', r.id) });
   return list;
 }
 

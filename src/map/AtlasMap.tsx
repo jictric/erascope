@@ -118,7 +118,12 @@ function pad(box: Rect, f: number): Rect {
 
 function unionBox(boxes: Rect[]): Rect | null {
   if (!boxes.length) return null;
-  return boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
+  return boxes.reduce((a, b) => [
+    Math.min(a[0], b[0]),
+    Math.min(a[1], b[1]),
+    Math.max(a[2], b[2]),
+    Math.max(a[3], b[3]),
+  ]);
 }
 
 export function AtlasMap({
@@ -178,7 +183,10 @@ export function AtlasMap({
 
   const { top, right, bottom, left } = insets;
   const scene = useMemo<Scene | null>(
-    () => (size.w > 0 && size.h > 0 ? createScene(size.w, size.h, land, lakes, [left, top, size.w - right, size.h - bottom]) : null),
+    () =>
+      size.w > 0 && size.h > 0
+        ? createScene(size.w, size.h, land, lakes, [left, top, size.w - right, size.h - bottom])
+        : null,
     [size.w, size.h, land, lakes, top, right, bottom, left],
   );
 
@@ -190,7 +198,15 @@ export function AtlasMap({
   const dimmed = useMemo(() => (focusCiv ? (r: PolityRow) => r.civ !== focusCiv : undefined), [focusCiv]);
 
   // Alles, was der Zeichner braucht, in einer Ref, damit Zoom-Frames nicht neu rendern
-  const live = useRef({ rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: undefined as number | undefined });
+  const live = useRef({
+    rows,
+    isSelected,
+    labelFor,
+    obstacles,
+    moments,
+    dimmed,
+    hoverId: undefined as number | undefined,
+  });
   live.current = { rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: hover?.row.id };
 
   /** Legt die Karten für die aktuelle Ansicht und gibt die belegten Flächen zurück. */
@@ -377,7 +393,10 @@ export function AtlasMap({
           weight += a;
         }
         const half = (free[2] - free[0]) / 2 / k;
-        const cx = Math.max(world[0] + half, Math.min(world[2] - half, weight ? sum / weight : (world[0] + world[2]) / 2));
+        const cx = Math.max(
+          world[0] + half,
+          Math.min(world[2] - half, weight ? sum / weight : (world[0] + world[2]) / 2),
+        );
         const cy = (world[1] + world[3]) / 2;
         return centerTransform([cx, cy, cx, cy], free, Math.max(1, k));
       }
@@ -586,7 +605,9 @@ export function AtlasMap({
           {formatArea(hover.row.area)} {tx('im Jahr', 'in')} {formatYear(year)}
         </div>
         <div className="tip-note">
-          {hover.dot ? tx('Bei diesem Zoom zu klein, darum als Punkt gezeigt. ', 'Too small at this zoom, so shown as a dot. ') : ''}
+          {hover.dot
+            ? tx('Bei diesem Zoom zu klein, darum als Punkt gezeigt. ', 'Too small at this zoom, so shown as a dot. ')
+            : ''}
           {tx('Klicken für Details.', 'Click for details.')}
           {onPlace && tx(' Rechtsklick: Wer herrschte hier?', ' Right-click: who ruled here?')}
         </div>
@@ -620,20 +641,28 @@ export function AtlasMap({
             return;
           }
           const { pointerId: id, clientX: x, clientY: y } = e;
-          press.current = { id, x, y, timer: window.setTimeout(() => {
-            press.current = null;
-            choosePlace(x, y);
-          }, LONG_PRESS_MS) };
+          press.current = {
+            id,
+            x,
+            y,
+            timer: window.setTimeout(() => {
+              press.current = null;
+              choosePlace(x, y);
+            }, LONG_PRESS_MS),
+          };
         }}
         onPointerMove={(e) => {
           const p = press.current;
-          if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) > LONG_PRESS_SLOP) cancelPress();
+          if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) > LONG_PRESS_SLOP)
+            cancelPress();
           // Der Hinweis nur für einen Mauszeiger: Nach dem Tippen schiebt der Browser eine Mausbewegung nach,
           // dann bliebe er stehen
           if (e.pointerType !== 'mouse') return;
           const h = hit(e.clientX, e.clientY);
           const rect = e.currentTarget.getBoundingClientRect();
-          setHover((old) => (h ? { ...h, x: e.clientX - rect.left, y: e.clientY - rect.top } : old === null ? old : null));
+          setHover((old) =>
+            h ? { ...h, x: e.clientX - rect.left, y: e.clientY - rect.top } : old === null ? old : null,
+          );
         }}
         onPointerUp={cancelPress}
         onPointerCancel={cancelPress}
@@ -680,9 +709,12 @@ export function AtlasMap({
             <path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <button type="button" aria-label={tx('Auf die Staaten dieses Jahres einpassen', "Fit this year's states")}
+        <button
+          type="button"
+          aria-label={tx('Auf die Staaten dieses Jahres einpassen', "Fit this year's states")}
           title={tx('Einpassen', 'Fit')}
-          onClick={fitWorld}>
+          onClick={fitWorld}
+        >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"

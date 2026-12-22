@@ -85,7 +85,12 @@ export interface Contemporary<C extends CivData = CivData> {
  * Zivilisationen, die zur selben Zeit bestanden. Vorn stehen die bekannten, die einen großen Teil der Zeit
  * mit ihr teilen: Anteil an der eigenen Spanne mal Bekanntheit (Wikipedia-Sprachen), wie überall in Erascope.
  */
-export function contemporaries<C extends CivData>(civs: C[], from: number, to: number, exclude?: string): Contemporary<C>[] {
+export function contemporaries<C extends CivData>(
+  civs: C[],
+  from: number,
+  to: number,
+  exclude?: string,
+): Contemporary<C>[] {
   const span = Math.max(1, yearsBetween(from, to));
   return civs
     .filter((c) => c.id !== exclude && c.from <= to && c.to >= from)
@@ -145,12 +150,9 @@ export function neighbors(subject: Polity, polities: Iterable<Polity>): Neighbor
       },
       400,
     );
-  const [bx0, by0, bx1, by1] = own.map(boxOf).reduce((a, b) => [
-    Math.min(a[0], b[0]),
-    Math.min(a[1], b[1]),
-    Math.max(a[2], b[2]),
-    Math.max(a[3], b[3]),
-  ]);
+  const [bx0, by0, bx1, by1] = own
+    .map(boxOf)
+    .reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
   const out: (Neighbor & { score: number })[] = [];
   for (const p of polities) {
     if (p.name === subject.name || isCollective(p.name) || p.from > subject.to || p.to < subject.from) continue;

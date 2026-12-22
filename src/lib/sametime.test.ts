@@ -18,7 +18,16 @@ describe('Zur selben Zeit', () => {
 
   it('zeigt beim Bau der Pyramiden, was sonst in der Welt geschah', () => {
     const keys = momentsAt(midYear(ref('giza-pyramid')!.when)).map((m) => m.key);
-    expect(keys).toEqual(expect.arrayContaining(['ref:giza-pyramid', 'ref:stonehenge', 'ref:mammoths', 'civ:caral', 'civ:indus', 'civ:mesopotamia']));
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'ref:giza-pyramid',
+        'ref:stonehenge',
+        'ref:mammoths',
+        'civ:caral',
+        'civ:indus',
+        'civ:mesopotamia',
+      ]),
+    );
   });
 
   it('nennt bei Zivilisationen die Phase des Jahres und ordnet nach Bekanntheit', () => {
@@ -37,7 +46,14 @@ describe('Zur selben Zeit', () => {
       kind === 'civ'
         ? { key, type: 'civ', civ: civs[0], at: [0, 0], fame }
         : { key, type: 'ref', ref: { ...refs[0], id: key, kind }, at: [0, 0], fame };
-    const list = [m('p1', 'person', 300), m('p2', 'person', 290), m('p3', 'person', 280), m('p4', 'person', 270), m('e1', 'event', 200), m('c1', 'civ', 150)];
+    const list = [
+      m('p1', 'person', 300),
+      m('p2', 'person', 290),
+      m('p3', 'person', 280),
+      m('p4', 'person', 270),
+      m('e1', 'event', 200),
+      m('c1', 'civ', 150),
+    ];
     expect(mixKinds(list).map((x) => x.key)).toEqual(['p1', 'p2', 'e1', 'p3', 'c1', 'p4']);
   });
 

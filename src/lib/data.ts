@@ -289,10 +289,14 @@ export async function loadAtlas(): Promise<Atlas> {
   ]);
   const labels = names && typeof names === 'object' ? (names as Record<string, string>) : null;
   if (Array.isArray(imported)) addRefs(imported as Ref[]);
-  if (!land) throw new Error(tx('Küstenlinien (world-atlas) konnten nicht geladen werden.', 'Coastlines (world-atlas) could not be loaded.'));
+  if (!land)
+    throw new Error(
+      tx('Küstenlinien (world-atlas) konnten nicht geladen werden.', 'Coastlines (world-atlas) could not be loaded.'),
+    );
   if (real) return buildAtlas(real, land, false, lakes, labels);
   const sample = await fetchJson(`${base}data/sample-polities.json`);
-  if (!sample) throw new Error(tx('Weder echte Daten noch Beispieldaten gefunden.', 'Found neither real data nor sample data.'));
+  if (!sample)
+    throw new Error(tx('Weder echte Daten noch Beispieldaten gefunden.', 'Found neither real data nor sample data.'));
   return buildAtlas(sample, land, true, lakes, labels);
 }
 

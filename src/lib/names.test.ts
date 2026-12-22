@@ -61,9 +61,23 @@ describe('Deutsche Staatsnamen', () => {
     const square = (name: string) => ({
       type: 'Feature',
       properties: { Name: name, FromYear: 1900, ToYear: 1910, Type: 'POLITY', Area: 1 },
-      geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]] },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [0, 1],
+            [1, 1],
+            [1, 0],
+            [0, 0],
+          ],
+        ],
+      },
     });
-    const data = { type: 'FeatureCollection', features: [square('British Empire'), square('(British Empire)'), square('Elam')] };
+    const data = {
+      type: 'FeatureCollection',
+      features: [square('British Empire'), square('(British Empire)'), square('Elam')],
+    };
     const atlas = buildAtlas(data, { type: 'FeatureCollection', features: [] }, true, null, {
       'British Empire': 'Britisches Weltreich',
     });

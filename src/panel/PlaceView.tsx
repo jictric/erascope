@@ -17,7 +17,9 @@ const STRIP_H = 24;
 const AXIS_H = 20;
 
 const coord = (v: number, pos: string, neg: string) =>
-  `${Math.abs(v).toFixed(2).replace('.', LANG === 'de' ? ',' : '.')}° ${v >= 0 ? pos : neg}`;
+  `${Math.abs(v)
+    .toFixed(2)
+    .replace('.', LANG === 'de' ? ',' : '.')}° ${v >= 0 ? pos : neg}`;
 
 /** „31,78° N, 35,23° O“ */
 export const formatPlace = ([lon, lat]: LonLat) => `${coord(lat, 'N', 'S')}, ${coord(lon, tx('O', 'E'), 'W')}`;
@@ -41,7 +43,11 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
   const states = rulers.filter((x) => x.name);
   const last = states[states.length - 1];
   const today = last && last.to >= MAX_YEAR ? atlas.polities.get(last.name!) : undefined;
-  const title = r ? t(r.name) : today ? tx(`Ort in ${today.label}`, `A place in ${today.label}`) : tx('Ein Ort', 'A place');
+  const title = r
+    ? t(r.name)
+    : today
+      ? tx(`Ort in ${today.label}`, `A place in ${today.label}`)
+      : tx('Ein Ort', 'A place');
   const now = rulerIn(rulers, year);
   const nowPolity = now?.name ? atlas.polities.get(now.name) : undefined;
   const count = new Set(states.map((s) => s.name)).size;
@@ -73,13 +79,21 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
         {nowPolity ? (
           <p>
             {/* Der Name ist der Weg zum Staat; „hier“ sagt, wie lange er diesen Ort hielt */}
-            <button type="button" className="dist-link" onClick={() => onSelect({ kind: 'polity', name: nowPolity.name })}>
+            <button
+              type="button"
+              className="dist-link"
+              onClick={() => onSelect({ kind: 'polity', name: nowPolity.name })}
+            >
               {nowPolity.label}
             </button>
             , {tx('hier', 'here')} {formatSpan(now!.from, now!.to)}
           </p>
         ) : (
-          <p>{first && year < first.from ? tx('Noch kein Staat verzeichnet.', 'No state recorded yet.') : tx('Kein Staat verzeichnet.', 'No state recorded.')}</p>
+          <p>
+            {first && year < first.from
+              ? tx('Noch kein Staat verzeichnet.', 'No state recorded yet.')
+              : tx('Kein Staat verzeichnet.', 'No state recorded.')}
+          </p>
         )}
       </div>
       {r && (
@@ -105,7 +119,17 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
 }
 
 /** Die Herrscher als Leiste und als Liste auf derselben Zeitachse bis heute. */
-function Rulers({ rulers, atlas, year, onYear }: { rulers: Ruler[]; atlas: Atlas; year: number; onYear: (y: number) => void }) {
+function Rulers({
+  rulers,
+  atlas,
+  year,
+  onYear,
+}: {
+  rulers: Ruler[];
+  atlas: Atlas;
+  year: number;
+  onYear: (y: number) => void;
+}) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const dragging = useRef(false);
@@ -118,11 +142,13 @@ function Rulers({ rulers, atlas, year, onYear }: { rulers: Ruler[]; atlas: Atlas
   const x = (y: number) => pos(astro(y));
   /** Mitte eines Jahrs: Dort steht die Linie des gewählten Jahrs. */
   const mid = (y: number) => x(y) + width / span / 2;
-  const yearAtX = (px: number) => fromAstro(Math.min(a0 + span - 1, Math.max(a0, Math.floor(a0 + (px / Math.max(1, width)) * span))));
+  const yearAtX = (px: number) =>
+    fromAstro(Math.min(a0 + span - 1, Math.max(a0, Math.floor(a0 + (px / Math.max(1, width)) * span))));
   const ticks = useMemo(() => (width ? yearTicks(from, MAX_YEAR, 3, Math.min(0.3, 84 / width)) : []), [from, width]);
   const story = { from, to: MAX_YEAR, points: [] };
   const inSpan = from <= year && year <= MAX_YEAR;
-  const named = (r: Ruler) => (r.name ? (atlas.polities.get(r.name)?.label ?? r.name) : tx('Kein Staat verzeichnet', 'No state recorded'));
+  const named = (r: Ruler) =>
+    r.name ? (atlas.polities.get(r.name)?.label ?? r.name) : tx('Kein Staat verzeichnet', 'No state recorded');
   const tone = (r: Ruler) => (r.name ? atlas.polities.get(r.name)?.tone : undefined);
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
@@ -168,8 +194,12 @@ function Rulers({ rulers, atlas, year, onYear }: { rulers: Ruler[]; atlas: Atlas
                 const w = Math.max(1, pos(astro(r.to) + 1) - x0 - 1);
                 return <rect key={`${r.name}|${r.from}`} x={x0} y={0} width={w} height={STRIP_H} fill={swatchFor(c)} />;
               })}
-              {inSpan && hover === null && <line className="place-now" x1={mid(year)} x2={mid(year)} y1={-3} y2={STRIP_H + 3} />}
-              {hover !== null && <line className="place-hover" x1={mid(hover)} x2={mid(hover)} y1={-3} y2={STRIP_H + 3} />}
+              {inSpan && hover === null && (
+                <line className="place-now" x1={mid(year)} x2={mid(year)} y1={-3} y2={STRIP_H + 3} />
+              )}
+              {hover !== null && (
+                <line className="place-hover" x1={mid(hover)} x2={mid(hover)} y1={-3} y2={STRIP_H + 3} />
+              )}
               <Axis story={story} ticks={ticks} x={x} y={STRIP_H + 15} width={width} />
             </svg>
             {hover !== null && (
@@ -194,12 +224,19 @@ function Rulers({ rulers, atlas, year, onYear }: { rulers: Ruler[]; atlas: Atlas
                     onClick={() => onYear(current ? year : middle(r))}
                   >
                     <span className="story-row">
-                      {c !== undefined ? <span className="swatch" style={{ background: swatchFor(c) }} /> : <span className="swatch is-gap" />}
+                      {c !== undefined ? (
+                        <span className="swatch" style={{ background: swatchFor(c) }} />
+                      ) : (
+                        <span className="swatch is-gap" />
+                      )}
                       <span className={r.name ? 'grow' : 'grow is-gap'}>{named(r)}</span>
                       <span className="num">{formatSpan(r.from, r.to)}</span>
                     </span>
                     <span className="story-track" aria-hidden="true">
-                      <span className={r.name ? 'story-bar' : 'story-bar is-gap'} style={{ left, width: w, borderRadius: 3 }} />
+                      <span
+                        className={r.name ? 'story-bar' : 'story-bar is-gap'}
+                        style={{ left, width: w, borderRadius: 3 }}
+                      />
                       {inSpan && <span className="story-tick" style={{ left: mid(year) }} />}
                     </span>
                     <span className="visually-hidden">

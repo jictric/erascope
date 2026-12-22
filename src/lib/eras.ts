@@ -55,7 +55,6 @@ export function posToYear(pos: number): number {
   return normalizeYear(fromAstro(Math.round(s.a0 + t * (s.a1 - s.a0))));
 }
 
-
 export function eraIndex(year: number): number {
   const p = yearToPos(year);
   const i = SECTIONS.findIndex((x) => p < x.p1);

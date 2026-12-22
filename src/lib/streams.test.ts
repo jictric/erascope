@@ -7,7 +7,17 @@ import { bandAt, civAreas, layoutStreams, LANE_GAP, sampleIndex, sampleYears } f
 const civ = (id: string) => civs.find((c) => c.id === id)!;
 
 function row(name: string, civId: string, from: number, to: number, area: number, relation = false): PolityRow {
-  return { id: 0, name, from, to, relation, area, civ: civId, tone: 0, feature: { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} } };
+  return {
+    id: 0,
+    name,
+    from,
+    to,
+    relation,
+    area,
+    civ: civId,
+    tone: 0,
+    feature: { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} },
+  };
 }
 
 describe('Ströme', () => {

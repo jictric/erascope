@@ -20,7 +20,7 @@ Made on 22 December 2026:
 | How to publish?               | A website                                           | Own domain, static hosting. No app stores, no installable app, no offline mode.                                                                                                                 |
 | Who checks texts and data?    | Claude with sources, the owner by samples           | Every curated text is checked against sources, changes and doubts go into a review list, the owner reads a sample and everything marked unsure (see [M5](#m5-content-checked-and-self-served)). |
 | What should it look like?     | "Clear" with a handwriting of its own               | Light and calm stays. New: a logo, a display font, chosen colours, one icon set, strict spacing. Two or three variants to choose from (see [M2](#m2-design-system-and-identity)).               |
-| Wikipedia, Wikidata, Commons? | Fetched at build time and served by Erascope        | No request from a visitor's browser goes to Wikimedia. Faster, works behind school filters, and no visitor data goes to Wikimedia.                                                      |
+| Wikipedia, Wikidata, Commons? | Fetched at build time and served by Erascope        | No request from a visitor's browser goes to Wikimedia. Faster, works behind school filters, and no visitor data goes to Wikimedia.                                                              |
 | Testing with real people?     | No, only the owner                                  | Fixed checklists, screenshot reviews at three sizes, and reviews by a separate agent that sees only the app (see [Testing without testers](#testing-without-testers)).                          |
 | Which devices matter most?    | Laptop first                                        | Laptop (1280–1920 px) is the reference. iPad and phone must work well, but with fewer details.                                                                                                  |
 
@@ -315,7 +315,7 @@ Done when the numbers in [the bar](#the-bar-for-10) hold.
 
 - [ ] **Hosting and domain** (the owner chooses; Cloudflare Pages is the simplest for static files plus the
       image proxy; an EU host like Bunny or Hetzner is the alternative). Deploy from `main` after `npm run
-    check`. (S)
+  check`. (S)
 - [ ] **Imprint and privacy policy** in German and English (the owner provides name and address; no tracking
       means a short policy). (S)
 - [ ] **About page:** what Erascope is, for whom, how to read the map, where the data comes from, what is

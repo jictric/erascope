@@ -1,0 +1,8 @@
+dist
+data
+public
+shots
+test-results
+playwright-report
+package-lock.json
+src/data/wikidata.json

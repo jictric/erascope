@@ -46,6 +46,7 @@ describe('Kartendaten', () => {
     const names = topoFeatures(JSON.parse(readFileSync(lakes, 'utf8')) as Topology).map((f) => f.properties?.name);
     for (const lake of ['Lake Victoria', 'Lake Baikal', 'Lake Superior', 'Lake Ladoga', 'Lago Titicaca'])
       expect(names, lake).toContain(lake);
-    for (const reservoir of ['Lake Nasser', 'Lake Volta', 'Lake Kariba']) expect(names, reservoir).not.toContain(reservoir);
+    for (const reservoir of ['Lake Nasser', 'Lake Volta', 'Lake Kariba'])
+      expect(names, reservoir).not.toContain(reservoir);
   });
 });

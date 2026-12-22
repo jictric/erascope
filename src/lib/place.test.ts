@@ -37,7 +37,13 @@ describe.skipIf(!existsSync(polities))('Wer herrschte hier', () => {
     const list = rulersAt(atlas!.rows, [35.23, 31.78]);
     ordered(list);
     const n = names(list);
-    for (const name of ['New Kingdom of Egypt', 'Neo-Babylonian Empire', 'Roman Empire', 'Kingdom of Jerusalem', 'Ottoman Empire'])
+    for (const name of [
+      'New Kingdom of Egypt',
+      'Neo-Babylonian Empire',
+      'Roman Empire',
+      'Kingdom of Jerusalem',
+      'Ottoman Empire',
+    ])
       expect(n).toContain(name);
     expect(rulerIn(list, 1150)?.name).toBe('Kingdom of Jerusalem');
     expect(list[list.length - 1]).toMatchObject({ name: 'State of Israel', to: MAX_YEAR });
@@ -69,7 +75,13 @@ describe.skipIf(!existsSync(polities))('Wer herrschte hier', () => {
 
   it('sind schnell genug für einen Klick', () => {
     const t0 = performance.now();
-    for (const at of [[116.4, 39.9], [31.24, 30.04], [77.2, 28.6], [-99.13, 19.43]] as [number, number][]) rulersAt(atlas!.rows, at);
+    for (const at of [
+      [116.4, 39.9],
+      [31.24, 30.04],
+      [77.2, 28.6],
+      [-99.13, 19.43],
+    ] as [number, number][])
+      rulersAt(atlas!.rows, at);
     expect((performance.now() - t0) / 4).toBeLessThan(150);
   });
 });

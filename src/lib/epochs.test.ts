@@ -54,7 +54,11 @@ describe('Epochen', () => {
   });
 
   it('kennen ihre Zeitabschnitte', () => {
-    expect(partsOf(must('mittelalter')).map((e) => e.id)).toEqual(['fruehmittelalter', 'hochmittelalter', 'spaetmittelalter']);
+    expect(partsOf(must('mittelalter')).map((e) => e.id)).toEqual([
+      'fruehmittelalter',
+      'hochmittelalter',
+      'spaetmittelalter',
+    ]);
     for (const p of partsOf(must('fruehe-neuzeit'))) expect(p.parent).toBe('fruehe-neuzeit');
   });
 

@@ -71,7 +71,9 @@ export function LifeView({ born, atlas, year, onSelect, onYear }: Props) {
       </p>
       <div className="panel-now-box">
         <span className="panel-now-label">
-          {year < born ? tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`) : tx(`Im Jahr ${year}`, `In ${year}`)}
+          {year < born
+            ? tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)
+            : tx(`Im Jahr ${year}`, `In ${year}`)}
         </span>
         <p>
           {year < born
@@ -112,14 +114,25 @@ export function LifeView({ born, atlas, year, onSelect, onYear }: Props) {
 }
 
 /** Das Leben als Leiste mit den Ereignissen darauf, darunter dieselben Ereignisse als Liste. */
-function Life({ born, events, year, onYear }: { born: number; events: Ref[]; year: number; onYear: (y: number) => void }) {
+function Life({
+  born,
+  events,
+  year,
+  onYear,
+}: {
+  born: number;
+  events: Ref[];
+  year: number;
+  onYear: (y: number) => void;
+}) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const dragging = useRef(false);
   const span = MAX_YEAR + 1 - born;
   const x = (y: number) => (width * (y - born)) / span;
   const mid = (y: number) => x(y) + width / span / 2;
-  const yearAtX = (px: number) => Math.min(MAX_YEAR, Math.max(born, Math.floor(born + (px / Math.max(1, width)) * span)));
+  const yearAtX = (px: number) =>
+    Math.min(MAX_YEAR, Math.max(born, Math.floor(born + (px / Math.max(1, width)) * span)));
   const ticks = useMemo(() => (width ? yearTicks(born, MAX_YEAR, 3, Math.min(0.3, 84 / width)) : []), [born, width]);
   const story = { from: born, to: MAX_YEAR, points: [] };
   const inSpan = born <= year && year <= MAX_YEAR;
@@ -162,7 +175,14 @@ function Life({ born, events, year, onYear }: { born: number; events: Ref[]; yea
           >
             <rect className="place-strip-bg" x={0} y={0} width={width} height={STRIP_H} rx={4} />
             {decades.map((d) => (
-              <rect key={d} className="life-decade" x={x(d)} y={0} width={Math.min(x(d + 10), width) - x(d)} height={STRIP_H} />
+              <rect
+                key={d}
+                className="life-decade"
+                x={x(d)}
+                y={0}
+                width={Math.min(x(d + 10), width) - x(d)}
+                height={STRIP_H}
+              />
             ))}
             {events.map((r) =>
               r.when[1] > r.when[0] ? (
@@ -180,8 +200,12 @@ function Life({ born, events, year, onYear }: { born: number; events: Ref[]; yea
             {events.map((r) => (
               <circle key={r.id} className="life-dot" data-kind={r.kind} cx={mid(r.when[0])} cy={STRIP_H / 2} r={4} />
             ))}
-            {inSpan && hover === null && <line className="place-now" x1={mid(year)} x2={mid(year)} y1={-3} y2={STRIP_H + 3} />}
-            {hover !== null && <line className="place-hover" x1={mid(hover)} x2={mid(hover)} y1={-3} y2={STRIP_H + 3} />}
+            {inSpan && hover === null && (
+              <line className="place-now" x1={mid(year)} x2={mid(year)} y1={-3} y2={STRIP_H + 3} />
+            )}
+            {hover !== null && (
+              <line className="place-hover" x1={mid(hover)} x2={mid(hover)} y1={-3} y2={STRIP_H + 3} />
+            )}
             <Axis story={story} ticks={ticks} x={x} y={STRIP_H + 15} width={width} />
           </svg>
           {hover !== null && (
@@ -284,11 +308,15 @@ function Borders({
           })}
         </ul>
       ) : (
-        <p className="panel-muted">{tx('Seitdem keine neuen Grenzen auf der Karte.', 'No new borders on the map since then.')}</p>
+        <p className="panel-muted">
+          {tx('Seitdem keine neuen Grenzen auf der Karte.', 'No new borders on the map since then.')}
+        </p>
       )}
       {(all || shown.length < changes.length) && (
         <button type="button" className="panel-action" onClick={() => setAll((on) => !on)}>
-          {all ? tx('Nur die größten zeigen', 'Show only the largest') : tx(`Alle ${changes.length} zeigen`, `Show all ${changes.length}`)}
+          {all
+            ? tx('Nur die größten zeigen', 'Show only the largest')
+            : tx(`Alle ${changes.length} zeigen`, `Show all ${changes.length}`)}
         </button>
       )}
       <p className="panel-note">

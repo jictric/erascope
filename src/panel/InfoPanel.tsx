@@ -4,12 +4,32 @@ import { civDistances, refDistances } from '../lib/distances';
 import { epoch as epochById } from '../lib/epochs';
 import { qidOf } from '../lib/facts';
 import { peakYear, polityAt } from '../lib/find';
-import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
+import {
+  deTitle,
+  duration,
+  KIND_NAMES,
+  midYear,
+  phaseAt,
+  ref as refById,
+  regionName,
+  t,
+  type Phase,
+  type Ref,
+} from '../lib/history';
 import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
 import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
-import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, formatYearShort, yearsBetween } from '../lib/year';
+import {
+  CIRCA,
+  formatArea,
+  formatNumber,
+  formatSpan,
+  formatWhen,
+  formatYear,
+  formatYearShort,
+  yearsBetween,
+} from '../lib/year';
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
@@ -69,17 +89,17 @@ function Phases({ civ, year, onYear }: { civ: Civ; year: number; onYear: (y: num
 }
 
 /** Die Reiter, die es gibt: Steckbrief nur mit Angaben, Bilder erst ab zwei (eins steht schon oben). */
-function detailTabs(
-  wiki: Wiki,
-  overview: ReactNode,
-  facts: ReactNode | null,
-  time: ReactNode,
-): DetailTab[] {
+function detailTabs(wiki: Wiki, overview: ReactNode, facts: ReactNode | null, time: ReactNode): DetailTab[] {
   const tabs: DetailTab[] = [{ id: 'overview', label: tx('Überblick', 'Overview'), content: overview }];
   if (facts) tabs.push({ id: 'facts', label: tx('Steckbrief', 'Fact file'), content: facts });
   tabs.push({ id: 'time', label: tx('Zeit', 'Time'), content: time });
   if (wiki.pictures.length > 1)
-    tabs.push({ id: 'images', label: tx('Bilder', 'Images'), count: wiki.pictures.length, content: <ImageGrid wiki={wiki} /> });
+    tabs.push({
+      id: 'images',
+      label: tx('Bilder', 'Images'),
+      count: wiki.pictures.length,
+      content: <ImageGrid wiki={wiki} />,
+    });
   return tabs;
 }
 
@@ -186,7 +206,8 @@ function refNow(r: Ref, year: number): string {
   const n = (from: number, to: number) => `${ca}${formatNumber(yearsBetween(from, to))}`;
   if (year < a) {
     if (r.kind === 'person') return tx(`Wird in ${n(year, a)} Jahren geboren.`, `Will be born in ${n(year, a)} years.`);
-    if (r.kind === 'building') return tx(`Baubeginn in ${n(year, a)} Jahren.`, `Building starts in ${n(year, a)} years.`);
+    if (r.kind === 'building')
+      return tx(`Baubeginn in ${n(year, a)} Jahren.`, `Building starts in ${n(year, a)} years.`);
     return tx(`In ${n(year, a)} Jahren.`, `In ${n(year, a)} years.`);
   }
   if (year > b) {
@@ -196,13 +217,19 @@ function refNow(r: Ref, year: number): string {
   }
   if (r.kind === 'person') return tx(`Lebt, ist ${n(a, year)} Jahre alt.`, `Alive, ${n(a, year)} years old.`);
   if (r.kind === 'building')
-    return a === b ? tx('Wird in diesem Jahr gebaut.', 'Being built this year.') : tx('Wird gerade gebaut.', 'Being built.');
+    return a === b
+      ? tx('Wird in diesem Jahr gebaut.', 'Being built this year.')
+      : tx('Wird gerade gebaut.', 'Being built.');
   return a === b ? tx('Geschieht in diesem Jahr.', 'Happens this year.') : tx('Ist im Gange.', 'Under way.');
 }
 
 const momentTitle = (m: Moment) => (m.type === 'ref' ? t(m.ref.name) : t(m.civ.short ?? m.civ.name));
 const momentSub = (m: Moment) =>
-  m.type === 'ref' ? formatWhen(m.ref.when, m.ref.approx) : m.phase ? t(m.phase.name) : tx('Zivilisation', 'Civilization');
+  m.type === 'ref'
+    ? formatWhen(m.ref.when, m.ref.approx)
+    : m.phase
+      ? t(m.phase.name)
+      : tx('Zivilisation', 'Civilization');
 
 /** Was sonst zur selben Zeit bekannt ist, die bekanntesten zuerst. */
 function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; onSelect: (s: Selection) => void }) {
@@ -251,7 +278,11 @@ function Ties({ polity, atlas, onSelect }: { polity: Polity; atlas: Atlas; onSel
           const name = other?.label ?? (rel.a === polity.name ? rel.b : rel.a);
           return (
             <li key={p.name}>
-              <button type="button" disabled={!other} onClick={() => other && onSelect({ kind: 'polity', name: other.name })}>
+              <button
+                type="button"
+                disabled={!other}
+                onClick={() => other && onSelect({ kind: 'polity', name: other.name })}
+              >
                 <span className="swatch tie" style={{ background: other ? swatchFor(other.tone) : undefined }} />
                 <span className="grow">
                   {relationVerb(rel, polity.name)} {name}
@@ -280,7 +311,8 @@ function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Pro
         <span className="panel-eyebrow">{tx('Beziehung zwischen zwei Staaten', 'Relation between two states')}</span>
         <h2>{polity.label}</h2>
         <p className="panel-span">
-          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} {tx('Jahre', 'years')}
+          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))}{' '}
+          {tx('Jahre', 'years')}
         </p>
         <p className="panel-formal">{polity.name.replace(/^\((.*)\)$/, '$1')}</p>
       </header>
@@ -411,7 +443,8 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
     const span = yearsBetween(polity.from, polity.to);
     if (civs.length && civs.slice(0, 6).every((o) => o.shared >= span)) {
       const near = neighbors(polity, atlas.polities.values());
-      if (near.length >= 3) return { title: tx('Nachbarn zur selben Zeit', 'Neighbours at the time'), list: neighborOthers(near) };
+      if (near.length >= 3)
+        return { title: tx('Nachbarn zur selben Zeit', 'Neighbours at the time'), list: neighborOthers(near) };
     }
     return { title: undefined, list: civOthers(civs) };
   }, [polity, atlas]);
@@ -445,7 +478,12 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         ]
       : []),
     ...(story.peak
-      ? [{ label: tx('Am größten', 'Largest'), value: `${formatYear(story.peak.year)} · ${formatArea(story.peak.area)}` }]
+      ? [
+          {
+            label: tx('Am größten', 'Largest'),
+            value: `${formatYear(story.peak.year)} · ${formatArea(story.peak.area)}`,
+          },
+        ]
       : []),
   ];
   const overview = (
@@ -492,14 +530,18 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
           {polity.label}
         </h2>
         <p className="panel-span">
-          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} {tx('Jahre', 'years')}
+          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))}{' '}
+          {tx('Jahre', 'years')}
         </p>
         {polity.label !== polity.name.replace(/^\((.*)\)$/, '$1') && <p className="panel-formal">{polity.name}</p>}
       </header>
       {story.peak && year !== story.peak.year && (
         <Actions>
           <ActionButton icon="peak" primary={!exists} onClick={() => onYear(story.peak!.year)}>
-            {tx(`Größte Ausdehnung ${formatYearShort(story.peak.year)}`, `Largest extent ${formatYearShort(story.peak.year)}`)}
+            {tx(
+              `Größte Ausdehnung ${formatYearShort(story.peak.year)}`,
+              `Largest extent ${formatYearShort(story.peak.year)}`,
+            )}
           </ActionButton>
         </Actions>
       )}
@@ -580,7 +622,9 @@ export function InfoPanel(props: Props) {
             type="button"
             className="sheet-toggle"
             aria-expanded={sheet === 'full'}
-            aria-label={sheet === 'full' ? tx('Details einklappen', 'Collapse details') : tx('Details zeigen', 'Show details')}
+            aria-label={
+              sheet === 'full' ? tx('Details einklappen', 'Collapse details') : tx('Details zeigen', 'Show details')
+            }
             onClick={() => onSheet?.(sheet === 'full' ? 'peek' : 'full')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -595,7 +639,12 @@ export function InfoPanel(props: Props) {
             </svg>
           </button>
         )}
-        <button type="button" className="panel-close" aria-label={tx('Auswahl schließen', 'Close selection')} onClick={() => onSelect(null)}>
+        <button
+          type="button"
+          className="panel-close"
+          aria-label={tx('Auswahl schließen', 'Close selection')}
+          onClick={() => onSelect(null)}
+        >
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>

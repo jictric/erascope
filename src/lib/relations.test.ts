@@ -34,7 +34,7 @@ describe('Beziehungen', () => {
     const name = '(Alliance between Kingdom of Hejaz and Nejd and Emirate of Transjordan)';
     expect(parseRelation(name)?.b).toBe('Emirate of Transjordan');
     const known = new Set(['Kingdom of Hejaz', 'Nejd and Emirate of Transjordan']);
-    expect(parseRelation(name, n => known.has(n))).toEqual({
+    expect(parseRelation(name, (n) => known.has(n))).toEqual({
       kind: 'alliance',
       a: 'Kingdom of Hejaz',
       b: 'Nejd and Emirate of Transjordan',
@@ -45,7 +45,7 @@ describe('Beziehungen', () => {
 
   it('benennen die Beziehung aus Sicht beider Seiten', () => {
     const r = parseRelation('(Joseon nominally subject to Ming Dynasty)')!;
-    expect(relationTitle(r, n => (n === 'Joseon' ? 'Joseon-Dynastie' : 'Ming-Dynastie'))).toBe(
+    expect(relationTitle(r, (n) => (n === 'Joseon' ? 'Joseon-Dynastie' : 'Ming-Dynastie'))).toBe(
       'Joseon-Dynastie, nominell abhängig von Ming-Dynastie',
     );
     expect(relationVerb(r, 'Joseon')).toBe('Nominell abhängig von');
@@ -53,7 +53,7 @@ describe('Beziehungen', () => {
     const s = parseRelation('(Kingdom of Kartli subject to Safavid Empire)')!;
     expect(relationVerb(s, 'Safavid Empire')).toBe('Oberhoheit über');
     const u = parseRelation('(Personal union of Kingdom of Poland with Grand Duchy of Lithuania)')!;
-    expect(relationTitle(u, n => n)).toBe('Personalunion von Kingdom of Poland und Grand Duchy of Lithuania');
+    expect(relationTitle(u, (n) => n)).toBe('Personalunion von Kingdom of Poland und Grand Duchy of Lithuania');
     expect(relationVerb(u, 'Grand Duchy of Lithuania')).toBe('Personalunion mit');
   });
 });
@@ -75,7 +75,7 @@ describe('Beziehungen in den Kartendaten', () => {
     }
     // Fast alle Seiten sind Staaten der Karte; Ausnahmen wie „Delhi Sultanate“ heißen dort anders
     expect(known / (atlas.relations.length * 2)).toBeGreaterThan(0.9);
-    const joseon = atlas.relations.find(p => p.relation!.a === 'Joseon');
+    const joseon = atlas.relations.find((p) => p.relation!.a === 'Joseon');
     expect(joseon?.relation?.b).toBe('Ming Dynasty');
   });
 });

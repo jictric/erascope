@@ -58,7 +58,8 @@ export function partsOf(r: PolityRow): Part[] {
     }
     let twice = 0;
     const ring = rings[0];
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) twice += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++)
+      twice += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
     const cos = Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180);
     return { box, rings, km2: (Math.abs(twice) / 2) * cos * KM_PER_DEG ** 2 };
   });
@@ -143,9 +144,7 @@ export function rulersAt(rows: PolityRow[], at: LonLat): Ruler[] {
     const active = (r: PolityRow) => start(r) <= a && a < end(r);
     let pick = here.filter(active).sort((x, y) => x.area - y.area)[0];
     if (!pick)
-      pick = [...hits]
-        .filter(([r]) => active(r))
-        .sort(([x, nx], [y, ny]) => ny - nx || x.area - y.area)[0]?.[0];
+      pick = [...hits].filter(([r]) => active(r)).sort(([x, nx], [y, ny]) => ny - nx || x.area - y.area)[0]?.[0];
     const last = spans[spans.length - 1];
     if (last && last.name === pick?.name) last.b = cuts[i + 1];
     else spans.push({ name: pick?.name, a, b: cuts[i + 1] });

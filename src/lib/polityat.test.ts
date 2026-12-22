@@ -29,7 +29,10 @@ describe('Staat an einem Ort', () => {
 
   it.skipIf(!existsSync(polities))('findet die Nachbarn eines Staats zu seiner Zeit', () => {
     const atlas = buildAtlas(JSON.parse(readFileSync(polities, 'utf8')), JSON.parse(readFileSync(land, 'utf8')), false);
-    const top = (name: string) => neighbors(atlas.polities.get(name)!, atlas.polities.values()).slice(0, 6).map((n) => n.polity.name);
+    const top = (name: string) =>
+      neighbors(atlas.polities.get(name)!, atlas.polities.values())
+        .slice(0, 6)
+        .map((n) => n.polity.name);
     const weimar = top('Weimar Republic');
     expect(weimar).toContain('Second Polish Republic');
     expect(weimar).toContain('Czechoslovakia');

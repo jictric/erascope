@@ -79,7 +79,12 @@ export interface StreamLayout<C extends CivData = CivData> {
 }
 
 /** Legt alle Bänder in eine Fläche der Höhe `height`. */
-export function layoutStreams<C extends CivData>(civs: C[], rows: PolityRow[], height: number, n = SAMPLES): StreamLayout<C> {
+export function layoutStreams<C extends CivData>(
+  civs: C[],
+  rows: PolityRow[],
+  height: number,
+  n = SAMPLES,
+): StreamLayout<C> {
   const years = sampleYears(n);
 
   // Rohe Dicke je Zivilisation und Stichjahr, noch ohne Maßstab

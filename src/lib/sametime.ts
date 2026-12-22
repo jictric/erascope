@@ -20,7 +20,13 @@ export type Moment =
   | { key: string; type: 'ref'; ref: Ref; at: LonLat; fame: number }
   | { key: string; type: 'civ'; civ: CivData; phase?: Phase; at: LonLat; fame: number };
 
-export const refMoment = (r: Ref): Moment => ({ key: `ref:${r.id}`, type: 'ref', ref: r, at: r.at, fame: fame('ref', r.id) });
+export const refMoment = (r: Ref): Moment => ({
+  key: `ref:${r.id}`,
+  type: 'ref',
+  ref: r,
+  at: r.at,
+  fame: fame('ref', r.id),
+});
 
 export const civMoment = (c: CivData, year: number): Moment => ({
   key: `civ:${c.id}`,

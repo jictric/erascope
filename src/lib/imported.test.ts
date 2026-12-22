@@ -63,8 +63,10 @@ describe.skipIf(!imported.length)('Bezugspunkte aus Wikidata', () => {
 
   it('lassen Himmelskörper, Elemente, Länder und Stadien weg', () => {
     const names = new Set(imported.map((r) => r.name.de));
-    for (const n of ['Uranus', 'Sauerstoff', 'Brasilien', 'Grönland', 'Elektron', 'Eilat', 'Vatikanstadt']) expect(names.has(n), n).toBe(false);
-    for (const n of ['Computer', 'Fotografie', 'Chinesische Mauer', 'Karthago', 'Burj Khalifa']) expect(names.has(n), n).toBe(true);
+    for (const n of ['Uranus', 'Sauerstoff', 'Brasilien', 'Grönland', 'Elektron', 'Eilat', 'Vatikanstadt'])
+      expect(names.has(n), n).toBe(false);
+    for (const n of ['Computer', 'Fotografie', 'Chinesische Mauer', 'Karthago', 'Burj Khalifa'])
+      expect(names.has(n), n).toBe(true);
   });
 
   it('sind nach dem Laden in der Suche und zur selben Zeit', () => {
@@ -73,7 +75,10 @@ describe.skipIf(!imported.length)('Bezugspunkte aus Wikidata', () => {
     // Eigene gehen vor: ein zweites Mal ändert nichts
     addRefs(imported);
     expect(refs.length).toBe(own.length + imported.length);
-    expect(search('westfälischer friede')[0]).toMatchObject({ type: 'ref', ref: { name: { de: 'Westfälischer Friede' } } });
+    expect(search('westfälischer friede')[0]).toMatchObject({
+      type: 'ref',
+      ref: { name: { de: 'Westfälischer Friede' } },
+    });
     expect(search('marathon').some((h) => h.type === 'ref' && h.ref.name.de === 'Schlacht bei Marathon')).toBe(true);
     expect(momentsAt(-490).some((m) => m.type === 'ref' && m.ref.name.de === 'Schlacht bei Marathon')).toBe(true);
   });

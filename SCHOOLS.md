@@ -26,12 +26,12 @@ legal advice: data protection and procurement differ by state and country.
 
 ### Who buys, and for whom
 
-| Licence | Who pays | Covers | Example |
-|---|---|---|---|
-| Teacher or class | the teacher, or the school for one class | one teacher and their classes | Kahoot EDU per teacher, bettermarks class licence |
-| School | the school or its Schulträger | everyone at one school site | ANTON Schullizenz, World History Encyclopedia ad-free school |
-| Schulträger or district | the town or district | several schools | collective orders through a media centre, US districts |
-| State or country | the ministry | every school in the state | bettermarks in Rhineland-Palatinate and Hesse, Austria's marketplace |
+| Licence                 | Who pays                                 | Covers                        | Example                                                              |
+| ----------------------- | ---------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
+| Teacher or class        | the teacher, or the school for one class | one teacher and their classes | Kahoot EDU per teacher, bettermarks class licence                    |
+| School                  | the school or its Schulträger            | everyone at one school site   | ANTON Schullizenz, World History Encyclopedia ad-free school         |
+| Schulträger or district | the town or district                     | several schools               | collective orders through a media centre, US districts               |
+| State or country        | the ministry                             | every school in the state     | bettermarks in Rhineland-Palatinate and Hesse, Austria's marketplace |
 
 Bigger buyers usually get a price on request instead of a list price. Collective orders are common in
 Germany: the media centre of Wiesbaden, for example, bundles orders of learning software for its schools,
@@ -39,18 +39,18 @@ with a minimum number of schools for the collective price.
 
 ### What it costs
 
-| Product | Model | Price (as published or quoted) |
-|---|---|---|
-| World History Encyclopedia | ad-free access for a whole school, by IP address, no login | $75 a year for up to 2,000 students ("14 cents per student"); larger institutions on request. A personal membership is $50 a year. |
-| ANTON (learning app, all subjects) | flat price per school site | €250 a year up to 500 students, €400 above; with ANTON Plus for everyone €450 or €700 (from an older order form schools pass around; check current prices) |
-| Diercke Weltatlas digital (Westermann) | per person per year, plus a free basic version | about €3.99 per person per year, one licence covers three devices; the app has 4 maps for free; print atlas with online access €33.95; separate models for ministries, school authorities and media centres |
-| bettermarks (maths) | class or school licence, or paid by the state | state licences in Rhineland-Palatinate (extended to the end of school year 2027/28) and Hesse (through the Schulportal); figures of about €10 per student a year for a school licence and €20 for a class licence circulate, not confirmed by bettermarks |
-| Kahoot EDU | per teacher (host) | $14.99 (Standard) or $24.99 (Pro) a month, billed yearly; school and district plans on request; a site licence for a whole institution |
-| TimeMaps (UK, world history) | institutional licence | one licence for a school district or up to 1,000 students; larger on request |
-| Euratlas (historical maps) | site licence by workstations | 5 workstations €50.86 (Basic) or €116.35 (Expert) |
-| Centennia (historical atlas) | site licence | $395 for 10 users |
-| GeaCron (historical atlas) | one-time purchase plus a free version | $45 for life (third-party listing) |
-| GeoGuessr | education accounts exist | no school price published; the personal Pro Unlimited plan went from $2.99 to $3.99 a month in 2026 |
+| Product                                | Model                                                      | Price (as published or quoted)                                                                                                                                                                                                                            |
+| -------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| World History Encyclopedia             | ad-free access for a whole school, by IP address, no login | $75 a year for up to 2,000 students ("14 cents per student"); larger institutions on request. A personal membership is $50 a year.                                                                                                                        |
+| ANTON (learning app, all subjects)     | flat price per school site                                 | €250 a year up to 500 students, €400 above; with ANTON Plus for everyone €450 or €700 (from an older order form schools pass around; check current prices)                                                                                                |
+| Diercke Weltatlas digital (Westermann) | per person per year, plus a free basic version             | about €3.99 per person per year, one licence covers three devices; the app has 4 maps for free; print atlas with online access €33.95; separate models for ministries, school authorities and media centres                                               |
+| bettermarks (maths)                    | class or school licence, or paid by the state              | state licences in Rhineland-Palatinate (extended to the end of school year 2027/28) and Hesse (through the Schulportal); figures of about €10 per student a year for a school licence and €20 for a class licence circulate, not confirmed by bettermarks |
+| Kahoot EDU                             | per teacher (host)                                         | $14.99 (Standard) or $24.99 (Pro) a month, billed yearly; school and district plans on request; a site licence for a whole institution                                                                                                                    |
+| TimeMaps (UK, world history)           | institutional licence                                      | one licence for a school district or up to 1,000 students; larger on request                                                                                                                                                                              |
+| Euratlas (historical maps)             | site licence by workstations                               | 5 workstations €50.86 (Basic) or €116.35 (Expert)                                                                                                                                                                                                         |
+| Centennia (historical atlas)           | site licence                                               | $395 for 10 users                                                                                                                                                                                                                                         |
+| GeaCron (historical atlas)             | one-time purchase plus a free version                      | $45 for life (third-party listing)                                                                                                                                                                                                                        |
+| GeoGuessr                              | education accounts exist                                   | no school price published; the personal Pro Unlimited plan went from $2.99 to $3.99 a month in 2026                                                                                                                                                       |
 
 Rough anchors from this: a whole school can cost from under $100 a year (an ad-supported reference site that
 sells removal of ads) to a few hundred euros (an all-subject practice app). Per-student prices sit between

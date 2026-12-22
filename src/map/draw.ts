@@ -1,6 +1,13 @@
 // Zeichnet die Karte im gewählten Stil auf ein Canvas: ruhiges Meer, neutrales Land, Staaten mit
 // Gewichtsausgleich, winzige Staaten als Punkte, Beschriftung und Auswahl.
-import { geoArea, geoNaturalEarth1, geoPath, type GeoContext, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo';
+import {
+  geoArea,
+  geoNaturalEarth1,
+  geoPath,
+  type GeoContext,
+  type GeoPermissibleObjects,
+  type GeoProjection,
+} from 'd3-geo';
 import type { Feature, MultiPoint, Polygon } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { isCollective } from '../lib/names';
@@ -40,7 +47,8 @@ export const CENTER_LON = 11;
 
 function lonLatGrid(lon0: number, lon1: number, lat0: number, lat1: number, step: number): MultiPoint {
   const coordinates: [number, number][] = [];
-  for (let lon = lon0; lon <= lon1; lon += step) for (let lat = lat0; lat <= lat1; lat += step) coordinates.push([lon, lat]);
+  for (let lon = lon0; lon <= lon1; lon += step)
+    for (let lat = lat0; lat <= lat1; lat += step) coordinates.push([lon, lat]);
   return { type: 'MultiPoint', coordinates };
 }
 
@@ -301,7 +309,9 @@ function inMember(ctx: CanvasRenderingContext2D, scene: Scene, row: PolityRow, s
   ctx.save();
   // Pfade und Punkt in Kartenpixeln vergleichen
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const hit = shapes.some((o) => o !== row && !isCollective(o.name) && ctx.isPointInPath(rowGeo(scene, o).path, x, y, 'evenodd'));
+  const hit = shapes.some(
+    (o) => o !== row && !isCollective(o.name) && ctx.isPointInPath(rowGeo(scene, o).path, x, y, 'evenodd'),
+  );
   ctx.restore();
   return hit;
 }

@@ -15,7 +15,10 @@ const polity = (name: string, label: string, rows: PolityRow[]): Polity => ({
 });
 
 const polities: Polity[] = [
-  polity('Kingdom of Kongo', 'Kingdom of Kongo', [row('Kingdom of Kongo', 1390, 1500, 120_000), row('Kingdom of Kongo', 1500, 1600, 200_000)]),
+  polity('Kingdom of Kongo', 'Kingdom of Kongo', [
+    row('Kingdom of Kongo', 1390, 1500, 120_000),
+    row('Kingdom of Kongo', 1500, 1600, 200_000),
+  ]),
   polity('Russian Federation', 'Russia', [row('Russian Federation', 1992, 2024, 17_000_000)]),
   polity('(Russian Federation)', 'Russia', [row('(Russian Federation)', 1992, 2024, 17_100_000)]),
   polity('Roman Empire', 'Roman Empire', [row('Roman Empire', -27, 395, 4_500_000)]),

@@ -47,7 +47,8 @@ export function placeCards(cards: CardInput[], obstacles: Rect[], bounds: Rect, 
   for (const c of cards) {
     if (out.length >= max) break;
     const pin: Rect = [c.x - PIN, c.y - PIN, c.x + PIN, c.y + PIN];
-    if (!inside(pin, bounds) || obstacles.some((o) => overlaps(pin, o)) || taken.some((t) => overlaps(pin, t))) continue;
+    if (!inside(pin, bounds) || obstacles.some((o) => overlaps(pin, o)) || taken.some((t) => overlaps(pin, t)))
+      continue;
     for (const side of ['above', 'below'] as const) {
       const rect = cardRect(c, side);
       if (!inside(rect, bounds) || obstacles.some((o) => overlaps(rect, o))) continue;

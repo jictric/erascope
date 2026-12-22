@@ -20,7 +20,8 @@ const PATHS: Record<IconKind, string> = {
   // Stecknadel
   place: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   // Sanduhr: eine Zeitspanne, wie die Uhr ein Zeitpunkt
-  epoch: 'M6.5 3h11M6.5 21h11M8 3v3.2c0 2.2 4 3.4 4 5.8s-4 3.6-4 5.8V21M16 3v3.2c0 2.2-4 3.4-4 5.8s4 3.6 4 5.8V21M9.5 19.5h5',
+  epoch:
+    'M6.5 3h11M6.5 21h11M8 3v3.2c0 2.2 4 3.4 4 5.8s-4 3.6-4 5.8V21M16 3v3.2c0 2.2-4 3.4-4 5.8s4 3.6 4 5.8V21M9.5 19.5h5',
   // Geburtstagskuchen mit Kerze
   life: 'M4 20.5h16M5.5 20.5v-6.5a1.5 1.5 0 0 1 1.5-1.5h10a1.5 1.5 0 0 1 1.5 1.5v6.5M5.5 16.5c1.6 0 1.6-1 3.25-1s1.6 1 3.25 1 1.6-1 3.25-1 1.6 1 3.25 1M12 12.5v-3M12 6.5c.9 0 1.4-.6 1.4-1.3C13.4 4.3 12 3 12 3s-1.4 1.3-1.4 2.2c0 .7.5 1.3 1.4 1.3Z',
 };
@@ -28,7 +29,14 @@ const PATHS: Record<IconKind, string> = {
 export function KindIcon({ kind, size = 14 }: { kind: IconKind; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="kind-icon">
-      <path d={PATHS[kind]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={PATHS[kind]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

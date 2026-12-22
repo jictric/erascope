@@ -4,7 +4,17 @@ import { civs } from './history';
 import { areaAt, contemporaries, lifeStory, yearTicks } from './lifestory';
 
 function row(name: string, from: number, to: number, area: number, relation = false): PolityRow {
-  return { id: 0, name, from, to, relation, area, civ: 'x', tone: 0, feature: { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} } };
+  return {
+    id: 0,
+    name,
+    from,
+    to,
+    relation,
+    area,
+    civ: 'x',
+    tone: 0,
+    feature: { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} },
+  };
 }
 
 describe('Lebenslauf', () => {

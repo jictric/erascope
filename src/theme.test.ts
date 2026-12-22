@@ -39,10 +39,12 @@ describe('Kartenstile', () => {
       return (n >> 16) + ((n >> 8) & 255) + (n & 255);
     };
     for (const s of STYLES.filter((x) => x.id !== 'night'))
-      for (let tone = 0; tone < TONES; tone++) expect(light(s.fill(tone, 'big').fill)).toBeGreaterThan(light(s.fill(tone, 'small').fill));
+      for (let tone = 0; tone < TONES; tone++)
+        expect(light(s.fill(tone, 'big').fill)).toBeGreaterThan(light(s.fill(tone, 'small').fill));
     // Nachts umgekehrt: große Staaten treten dunkel zurück, kleine leuchten
     const night = STYLES.find((x) => x.id === 'night')!;
-    for (let tone = 0; tone < TONES; tone++) expect(light(night.fill(tone, 'big').fill)).toBeLessThan(light(night.fill(tone, 'small').fill));
+    for (let tone = 0; tone < TONES; tone++)
+      expect(light(night.fill(tone, 'big').fill)).toBeLessThan(light(night.fill(tone, 'small').fill));
   });
 
   it('wechseln und sagen Bescheid', () => {

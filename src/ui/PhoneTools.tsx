@@ -18,7 +18,16 @@ interface Props {
   onStreams: () => void;
 }
 
-export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, showMoments, onToggleMoments, onStreams }: Props) {
+export function PhoneTools({
+  searchOpen,
+  menuOpen,
+  onSearch,
+  onMenu,
+  search,
+  showMoments,
+  onToggleMoments,
+  onStreams,
+}: Props) {
   if (searchOpen) {
     return (
       <div className="phone-search">
@@ -107,8 +116,9 @@ export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, sho
               <StyleOptions />
             </div>
             <p className="phone-credit">
-              {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
-              4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth · {tx('Bezugspunkte', 'Reference points')}: Wikidata
+              {tx('Grenzen', 'Borders')}:{' '}
+              <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY 4.0 ·{' '}
+              {tx('Küsten', 'Coastlines')}: Natural Earth · {tx('Bezugspunkte', 'Reference points')}: Wikidata
             </p>
           </div>
         </>

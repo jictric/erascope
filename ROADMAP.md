@@ -10,7 +10,7 @@ first set the direction, the second (after phase 1 was built) moved relating thi
 - **Audience:** curious people without prior knowledge who like to browse. When in doubt, every decision
   follows them: instantly understandable, no jargon, it has to be fun. Since 22 December 2026: students in
   grades 5–10 and curious adults equally, German and English equal (see [PLAN.md](PLAN.md)).
-- **Core question:** *What existed at the same time?* Erascope can answer this better than Wikipedia or a web
+- **Core question:** _What existed at the same time?_ Erascope can answer this better than Wikipedia or a web
   search: who existed alongside Rome, what was happening in the Americas when the Middle Ages began in Europe?
 - **Value:** history becomes visible as simultaneity on one map instead of separate articles. The aha moments
   ("Cleopatra lived closer to the Moon landing than to the building of the pyramids") are what people share.
@@ -155,16 +155,16 @@ as white cards.
 Today the slider runs linearly from 3400 BC to 2024. Counted in `public/data/polities.json` (start and end
 years of all 13,246 entries, i.e. every point where the map changes):
 
-| Period          | Slider width today | Share of changes | Changes per year | Proposed width |
-| --------------- | -----------------: | ---------------: | ---------------: | -------------: |
-| 3400 – 1000 BC  |               44 % |            0.8 % |             0.09 |           10 % |
-| 1000 BC – 0     |               18 % |            7.0 % |              1.9 |           15 % |
-| 0 – 500         |                9 % |            5.7 % |              3.0 |           10 % |
-| 500 – 1000      |                9 % |           15.6 % |              8.3 |           12 % |
-| 1000 – 1500     |                9 % |           25.8 % |             13.7 |           15 % |
-| 1500 – 1800     |              5.5 % |           21.4 % |             18.9 |           14 % |
-| 1800 – 1900     |              1.8 % |           12.2 % |             32.4 |           10 % |
-| 1900 – 2024     |              2.3 % |           11.4 % |             24.3 |           14 % |
+| Period         | Slider width today | Share of changes | Changes per year | Proposed width |
+| -------------- | -----------------: | ---------------: | ---------------: | -------------: |
+| 3400 – 1000 BC |               44 % |            0.8 % |             0.09 |           10 % |
+| 1000 BC – 0    |               18 % |            7.0 % |              1.9 |           15 % |
+| 0 – 500        |                9 % |            5.7 % |              3.0 |           10 % |
+| 500 – 1000     |                9 % |           15.6 % |              8.3 |           12 % |
+| 1000 – 1500    |                9 % |           25.8 % |             13.7 |           15 % |
+| 1500 – 1800    |              5.5 % |           21.4 % |             18.9 |           14 % |
+| 1800 – 1900    |              1.8 % |           12.2 % |             32.4 |           10 % |
+| 1900 – 2024    |              2.3 % |           11.4 % |             24.3 |           14 % |
 
 Decided: fixed sections with their own width, derived from data density but softened so that early history
 does not vanish. Linear within each section. Rejected alternatives: logarithmic towards the present (stretches

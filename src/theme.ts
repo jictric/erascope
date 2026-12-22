@@ -108,7 +108,12 @@ const ATLAS: MapStyle = {
   strong: ATLAS_STRONG,
   fill: (tone, size) =>
     size === 'big'
-      ? { fill: mix(ATLAS_PALE[tone], ATLAS_LAND, 0.45), stroke: ATLAS_STRONG[tone], strokeWidth: 1.3, strokeAlpha: 0.85 }
+      ? {
+          fill: mix(ATLAS_PALE[tone], ATLAS_LAND, 0.45),
+          stroke: ATLAS_STRONG[tone],
+          strokeWidth: 1.3,
+          strokeAlpha: 0.85,
+        }
       : size === 'mid'
         ? { fill: ATLAS_PALE[tone], stroke: PAPER, strokeWidth: 0.9, strokeAlpha: 1 }
         : { fill: mix(ATLAS_STRONG[tone], ATLAS_LAND, 0.25), stroke: PAPER, strokeWidth: 0.8, strokeAlpha: 1 },
@@ -136,7 +141,12 @@ const NIGHT: MapStyle = {
   strong: NIGHT_STRONG,
   fill: (tone, size) =>
     size === 'big'
-      ? { fill: mix(CLEAR_STRONG[tone], NIGHT_SEA, 0.62), stroke: NIGHT_STRONG[tone], strokeWidth: 1.2, strokeAlpha: 0.9 }
+      ? {
+          fill: mix(CLEAR_STRONG[tone], NIGHT_SEA, 0.62),
+          stroke: NIGHT_STRONG[tone],
+          strokeWidth: 1.2,
+          strokeAlpha: 0.9,
+        }
       : size === 'mid'
         ? { fill: NIGHT_PALE[tone], stroke: NIGHT_SEA, strokeWidth: 0.9, strokeAlpha: 1 }
         : { fill: NIGHT_STRONG[tone], stroke: NIGHT_SEA, strokeWidth: 0.8, strokeAlpha: 1 },

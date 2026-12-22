@@ -93,8 +93,16 @@ function homeOf(r: Ref): string | undefined {
   return best?.id;
 }
 
-const refMark = (r: Ref, year = midYear(r.when)): Mark => ({ label: t(r.name), year, select: { kind: 'ref', id: r.id } });
-const civMark = (c: CivData): Mark => ({ label: t(c.short ?? c.name), year: c.from, select: { kind: 'civ', id: c.id } });
+const refMark = (r: Ref, year = midYear(r.when)): Mark => ({
+  label: t(r.name),
+  year,
+  select: { kind: 'ref', id: r.id },
+});
+const civMark = (c: CivData): Mark => ({
+  label: t(c.short ?? c.name),
+  year: c.from,
+  select: { kind: 'civ', id: c.id },
+});
 const today = (now: number): Mark => ({ label: tx('heute', 'today'), year: now });
 
 let cache: { n: number; list: Anchor[] } | null = null;
@@ -181,7 +189,13 @@ function closer(subject: Mark, civ: string | undefined, skip: Set<string>): Comp
 }
 
 /** Eine Dauer, verglichen mit einer anderen Zivilisation und mit der Zeit von etwas bis heute. */
-function length(subject: Mark, years: number, other: CivData | undefined, skip: Set<string>, now: number): Comparison | null {
+function length(
+  subject: Mark,
+  years: number,
+  other: CivData | undefined,
+  skip: Set<string>,
+  now: number,
+): Comparison | null {
   const bars: Bar[] = [{ parts: [subject], years, own: true }];
   if (other) bars.push({ parts: [civMark(other)], years: duration(other) });
   if (years <= yearsBetween(MIN_YEAR, now)) {
@@ -268,7 +282,11 @@ export function lifeDistances(born: number, now = new Date().getFullYear()): Com
       if (!a) continue;
       const years = apart(a.mark.year, now);
       const n = Math.round(years / age);
-      bars.push({ parts: [a.mark, today(now)], years, note: tx(`${formatNumber(n)} Leben`, `${formatNumber(n)} lives`) });
+      bars.push({
+        parts: [a.mark, today(now)],
+        years,
+        note: tx(`${formatNumber(n)} Leben`, `${formatNumber(n)} lives`),
+      });
     }
     if (bars.length > 1) out.push({ type: 'lives', bars });
   }

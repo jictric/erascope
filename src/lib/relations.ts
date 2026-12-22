@@ -64,7 +64,9 @@ export function relationVerb(r: Relation, self: string): string {
     case 'alliance':
       return tx('Bündnis mit', 'Alliance with');
     case 'nominal':
-      return lower ? tx('Nominelle Oberhoheit über', 'Nominal overlord of') : tx('Nominell abhängig von', 'Nominally subject to');
+      return lower
+        ? tx('Nominelle Oberhoheit über', 'Nominal overlord of')
+        : tx('Nominell abhängig von', 'Nominally subject to');
     case 'subject':
       return lower ? tx('Oberhoheit über', 'Overlord of') : tx('Abhängig von', 'Subject to');
     case 'union':

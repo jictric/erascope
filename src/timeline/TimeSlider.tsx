@@ -1,4 +1,12 @@
-import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { BAND, bandAt, epochSpan, type Epoch } from '../lib/epochs';
 import { yearToPos, posToYear } from '../lib/eras';
 import { t } from '../lib/history';
@@ -31,7 +39,11 @@ interface Props {
 }
 
 /** Die Hauptepochen als Stücke der Reglerbreite, 0 bis 1. */
-const SEGMENTS = BAND.map((e) => ({ e, a: yearToPos(Math.max(MIN_YEAR, e.from)), b: yearToPos(Math.min(MAX_YEAR, e.to)) }));
+const SEGMENTS = BAND.map((e) => ({
+  e,
+  a: yearToPos(Math.max(MIN_YEAR, e.from)),
+  b: yearToPos(Math.min(MAX_YEAR, e.to)),
+}));
 
 /** Grob geschätzte Breite eines Namens in Pixeln, samt Rand; genau genug, um zwischen Lang- und Kurzform zu wählen. */
 const textWidth = (s: string) => s.length * 6.8 + 12;
@@ -48,7 +60,21 @@ const CLICK_PX = 4;
 /** Kurzform für die Marke am Regler: „1250“ oder „500 v. Chr.“. */
 const bubbleText = (y: number) => (y < 0 ? formatYear(y) : String(y));
 
-export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark, compact, onEpoch }: Props) {
+export function TimeSlider({
+  year,
+  onYear,
+  onJump,
+  playing,
+  hold,
+  onTogglePlay,
+  activity,
+  above,
+  marks,
+  activeMark,
+  onMark,
+  compact,
+  onEpoch,
+}: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [bandRef, bandW] = useWidth<HTMLDivElement>();
   // Beginnt ein Druck auf einer Epoche und endet fast an derselben Stelle, war es ein Klick auf sie
@@ -265,8 +291,9 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
               </span>
             </form>
             <p className="slider-credit">
-              {tx('Grenzen', 'Borders')}: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY
-              4.0 · {tx('Küsten', 'Coastlines')}: Natural Earth
+              {tx('Grenzen', 'Borders')}:{' '}
+              <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>, CC BY 4.0 ·{' '}
+              {tx('Küsten', 'Coastlines')}: Natural Earth
             </p>
           </div>
         )}
