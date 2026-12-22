@@ -270,7 +270,7 @@ export function buildAtlas(
 const FETCH_TIMEOUT = 45_000;
 
 /** Lädt JSON; ein Netzfehler bekommt einen zweiten Versuch, eine fehlende Datei gibt null. */
-async function fetchJson(url: string, tries = 2): Promise<unknown | null> {
+export async function fetchJson(url: string, tries = 2): Promise<unknown | null> {
   let res: Response;
   try {
     res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT) });

@@ -200,8 +200,9 @@ Everything that is simply wrong or looks careless. No new design needed.
       Roman Empire, then Colosseum, Forum, Caesar …), people only on whole-word matches of their name, places
       over word beginnings. (M) Done with 74 queries; people still show on started words, only further down,
       so typing "Napo" finds Napoleon.
-- [ ] **Places with names:** "Wer herrschte hier?" names the nearest well-known place (Jerusalem, not "Ort in
-      Israel"), from the imported places and a small list of cities. (S)
+- [x] **Places with names:** "Wer herrschte hier?" names the nearest well-known place (Jerusalem, not "Ort in
+      Israel"), from the imported places and a small list of cities. (S) Done with 3,643 places from
+      Wikidata instead of a hand list; the state of today moves to the line above the title.
 - [x] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
       address parameters in English (`year`, `civ`, `state`, `ref`, `place`, `born`, `epoch`), the German
       ones keep working; a smoke test for Back. (M)

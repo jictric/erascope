@@ -1,12 +1,13 @@
 // Ein Ort und wer dort herrschte: alle Staaten nacheinander auf einer Zeitachse bis heute. Ein Klick in die
 // Leiste oder auf einen Herrscher setzt das Jahr, so zeigt die Karte den Ort unter ihm; der Staat des Jahres
 // lässt sich von hier aus öffnen.
-import { useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Atlas } from '../lib/data';
 import { KIND_NAMES, ref as refById, t, type LonLat } from '../lib/history';
 import { LANG, tx } from '../lib/lang';
 import { astro, fromAstro, yearTicks } from '../lib/lifestory';
 import { placeRulers, rulerIn, type Ruler } from '../lib/place';
+import { loadPlaces, nameAt, placesLoaded } from '../lib/placenames';
 import type { Selection } from '../lib/url';
 import { formatNumber, formatSpan, formatYear, MAX_YEAR, yearsBetween } from '../lib/year';
 import { swatchFor } from '../theme';
@@ -43,11 +44,18 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
   const states = rulers.filter((x) => x.name);
   const last = states[states.length - 1];
   const today = last && last.to >= MAX_YEAR ? atlas.polities.get(last.name!) : undefined;
+  const places = usePlaces();
+  const known = useMemo(() => (places ? nameAt([lon, lat], places) : undefined), [places, lon, lat]);
+  const inToday = today && tx(`Ort in ${today.label}`, `A place in ${today.label}`);
   const title = r
     ? t(r.name)
-    : today
-      ? tx(`Ort in ${today.label}`, `A place in ${today.label}`)
-      : tx('Ein Ort', 'A place');
+    : known
+      ? known.near
+        ? tx(`Bei ${t(known.name)}`, `Near ${t(known.name)}`)
+        : t(known.name)
+      : (inToday ?? tx('Ein Ort', 'A place'));
+  // Steht im Titel ein Name, sagt die Zeile darüber das Land von heute
+  const eyebrow = (r || known) && inToday ? inToday : tx('Ort', 'Place');
   const now = rulerIn(rulers, year);
   const nowPolity = now?.name ? atlas.polities.get(now.name) : undefined;
   const count = new Set(states.map((s) => s.name)).size;
@@ -57,7 +65,7 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
     <>
       <header className="panel-head">
         <span className="panel-eyebrow">
-          {tx('Ort', 'Place')} · {formatPlace(at)}
+          {eyebrow} · {formatPlace(at)}
         </span>
         <h2>
           <span className="kind-badge lg" data-kind="place">
@@ -116,6 +124,15 @@ export function PlaceView({ at, refId, atlas, year, onSelect, onYear }: Props) {
       )}
     </>
   );
+}
+
+/** Die bekannten Orte; der Atlas lädt sie gleich nach dem Start, darum sind sie meist schon da. */
+function usePlaces() {
+  const [places, setPlaces] = useState(placesLoaded);
+  useEffect(() => {
+    if (!places) void loadPlaces().then(setPlaces);
+  }, [places]);
+  return places;
 }
 
 /** Die Herrscher als Leiste und als Liste auf derselben Zeitachse bis heute. */

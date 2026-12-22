@@ -7,6 +7,7 @@ import { civ as civById, ref as refById, refWhen, t, type LonLat } from './lib/h
 import { tx } from './lib/lang';
 import { eventIn, lifeEvents } from './lib/lifetime';
 import { placeRulers, rulerIn } from './lib/place';
+import { loadPlaces } from './lib/placenames';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { isSharedLink, readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
@@ -197,7 +198,12 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     loadAtlas()
-      .then((a) => alive && setAtlas(a))
+      .then((a) => {
+        if (!alive) return;
+        setAtlas(a);
+        // Namen für „Wer herrschte hier?“, damit sie da sind, bevor jemand fragt
+        void loadPlaces();
+      })
       .catch((e: unknown) => {
         console.error(e);
         if (alive) setError(e instanceof LoadError ? e.reason : 'missing');
