@@ -230,7 +230,7 @@
       { "name": { "de": "Hellenismus", "en": "Hellenistic period" }, "from": -323, "to": -30, "text": { "de": "Alexanders Nachfolger teilen sein Reich; griechische Sprache und Kultur prägen den Osten von Ägypten bis Afghanistan. 146 v. Chr. wird Griechenland selbst römisch.", "en": "Alexander's successors divide his empire; Greek language and culture shape the East from Egypt to Afghanistan. In 146 BC Greece itself becomes Roman." } }
     ],
     "wiki": { "en": "Ancient Greece" },
-    "aka": ["Griechen", "Antike", "Hellenismus", "Mykene", "Athen", "Sparta"],
+    "aka": ["Griechen", "Antike", "Hellenismus", "Mykene", "Athen", "Athens", "Sparta", "Greeks"],
     "states": ["Mycenaean Greece", "Greek Dark Ages", "Greek City-States", "Peloponnesian League", "Second Athenian League", "Athenian Coalition", "Macedonian Empire", "(Macedonian Empire)", "Antigonid Macedonia", "Antigonid Dynasty", "Greek Colonies", "Kingdom of Lysimachus", "Seleucid Empire", "Kingdom of Pergamon", "Greco-Bactrian Kingdom", "Indo-Greeks"]
   },
   {
@@ -264,7 +264,7 @@
       { "name": { "de": "Spätantike", "en": "Late Antiquity" }, "from": 284, "to": 476, "text": { "de": "Das Christentum wird Staatsreligion, 395 wird das Reich geteilt; 476 setzt ein germanischer Heerführer den letzten Kaiser im Westen ab.", "en": "Christianity becomes the state religion and in 395 the empire is divided; in 476 a Germanic general deposes the last emperor in the West." } }
     ],
     "wiki": { "en": "Ancient Rome" },
-    "aka": ["Rom", "Römer", "Römische Republik", "Weströmisches Reich", "Roman Empire"],
+    "aka": ["Rom", "Römer", "Römische Republik", "Weströmisches Reich", "Roman Empire", "Romans"],
     "states": ["Roman Kingdom", "Roman Republic", "Roman Empire", "Western Roman Empire"],
     "map": "civ"
   },
@@ -341,7 +341,7 @@
       { "name": { "de": "Wiedervereinigtes Deutschland", "en": "Reunified Germany" }, "from": 1990, "to": 2024, "text": { "de": "Seit 1990 wieder ein Staat, mitten in der Europäischen Union.", "en": "One state again since 1990, at the heart of the European Union." } }
     ],
     "wiki": { "en": "Germany" },
-    "aka": ["Heiliges Römisches Reich", "Holy Roman Empire", "Ostfranken", "Preußen", "Kaiserreich", "DDR", "Bundesrepublik"],
+    "aka": ["Heiliges Römisches Reich", "Holy Roman Empire", "Ostfranken", "Preußen", "Prussia", "Kaiserreich", "DDR", "Bundesrepublik"],
     "states": ["East Franks", "Kingdom of Germany", "Holy Roman Empire", "(Holy Roman Empire)", "Holy Roman Empire Minor States", "Duchy of Prussia", "Brandenburg-Prussia", "Kingdom of Prussia", "German Confederation", "North German Confederation", "German Empire", "Weimar Republic", "Nazi Germany", "Federal Republic of Germany", "German Democratic Republic", "Federated Republic of Germany"]
   },
   {
@@ -420,7 +420,7 @@
       { "name": { "de": "Russische Föderation", "en": "Russian Federation" }, "from": 1991, "to": 2024, "text": { "de": "Nach dem Zerfall der Sowjetunion wieder ein eigener Staat.", "en": "A state of its own again after the Soviet Union breaks up." } }
     ],
     "wiki": { "en": "History of Russia" },
-    "aka": ["Kiewer Rus", "Zarenreich", "Sowjetunion", "UdSSR", "Moskau"],
+    "aka": ["Kiewer Rus", "Zarenreich", "Sowjetunion", "UdSSR", "Soviet Union", "USSR", "Moskau"],
     "states": ["Kievan Rus'", "Principality of Kiev", "Novgorod Republic", "Grand Principality of Moscow", "Tsardom of Russia", "Russian Empire", "Russian Republic", "Russian State", "Republics of the Soviet Union", "Union of Soviet Socialist Republics", "Russian Federation", "(Russian Federation)"]
   },
   {
@@ -442,7 +442,7 @@
       { "name": { "de": "Neubabylonisches Reich", "en": "Neo-Babylonian Empire" }, "from": -626, "to": -539, "text": { "de": "Nebukadnezar II. baut Babylon mit dem Ischtar-Tor prächtig aus; 539 v. Chr. erobert der Perserkönig Kyros die Stadt.", "en": "Nebuchadnezzar II rebuilds Babylon in splendour with the Ishtar Gate; in 539 BC the Persian king Cyrus takes the city." } }
     ],
     "wiki": { "en": "Mesopotamia" },
-    "aka": ["Sumerer", "Sumer", "Babylon", "Babylonier", "Assyrer", "Assyrien", "Akkad", "Uruk", "Zweistromland"],
+    "aka": ["Sumerer", "Sumer", "Babylon", "Babylonier", "Assyrer", "Assyrien", "Akkad", "Uruk", "Zweistromland", "Babylonians", "Sumerians"],
     "states": ["Sumerian City-States", "Akkadian Empire", "Babylonia", "Assyria", "Neo-Assyrian Empire", "Neo-Babylonian Empire", "First Sealand Dynasty"]
   },
   {
@@ -500,7 +500,7 @@
       { "name": { "de": "Neuzeit", "en": "Modern era" }, "from": 1736, "to": 2024, "text": { "de": "Kadscharen und Pahlavi-Schahs; seit der Revolution von 1979 die Islamische Republik.", "en": "Qajars and Pahlavi shahs; the Islamic Republic since the revolution of 1979." }, "at": [51.39, 35.69] }
     ],
     "wiki": { "en": "History of Iran" },
-    "aka": ["Iran", "Perser", "Perserreich", "Achämenidenreich", "Parther", "Partherreich", "Sasaniden", "Sasanidenreich", "Safawiden"],
+    "aka": ["Iran", "Perser", "Perserreich", "Achämenidenreich", "Parther", "Partherreich", "Sasaniden", "Sasanidenreich", "Safawiden", "Persians"],
     "states": ["Achaemenid Empire", "Parthian Empire", "Sasanian Empire", "Safavid Dynasty", "Afsharid Iran", "Zand Dynasty", "Qajar Dynasty", "Pahlavi Dynasty", "Islamic Republic of Iran"]
   },
   {
@@ -562,7 +562,7 @@
       { "name": { "de": "Ptolemäerzeit", "en": "Ptolemaic period" }, "from": -332, "to": -30, "text": { "de": "Nach Alexander herrschen makedonische Könige, Alexandria wird Zentrum der Gelehrsamkeit; mit Kleopatra endet das Alte Ägypten.", "en": "After Alexander, Macedonian kings rule and Alexandria becomes a centre of learning; Ancient Egypt ends with Cleopatra." }, "at": [29.92, 31.2] }
     ],
     "wiki": { "en": "Ancient Egypt" },
-    "aka": ["Ägypten", "Ägypter", "Pharaonen", "Ptolemäer"],
+    "aka": ["Ägypten", "Ägypter", "Pharaonen", "Pharaoh", "Ptolemäer", "Egyptians"],
     "states": ["Early Dynastic Period of Egypt", "Old Kingdom of Egypt", "Lower Egypt", "Upper Egypt", "Middle Kingdom of Egypt", "Fifteenth Dynasty of Egypt", "Sixteenth Dynasty of Egypt", "Seventeenth Dynasty of Egypt", "New Kingdom of Egypt", "Twenty-first Dynasty of Egypt", "Twenty-second Dynasty of Egypt", "Twenty-third Dynasty of Egypt", "Twenty-sixth Dynasty of Egypt", "Thirtieth Dynasty of Egypt", "Ptolemaic Kingdom"],
     "map": "civ"
   },
@@ -815,7 +815,7 @@
       { "name": { "de": "Volksrepublik China", "en": "People's Republic of China" }, "from": 1949, "to": 2024, "text": { "de": "Kommunistische Herrschaft unter Mao, seit 1978 rasanter Aufstieg zur Wirtschaftsmacht.", "en": "Communist rule under Mao, and since 1978 a rapid rise to economic power." }, "at": [116.4, 39.9] }
     ],
     "wiki": { "en": "History of China" },
-    "aka": ["Chinesen", "Kaiserreich China", "Han", "Tang", "Song", "Ming", "Qing"],
+    "aka": ["Chinesen", "Kaiserreich China", "Han", "Tang", "Song", "Ming", "Qing", "Chinese"],
     "states": ["Xia Dynasty", "Shang Dynasty", "Zhou Dynasty", "Eastern Zhou", "(Spring and Autumn States)", "(Warring States China)", "Qin Dynasty", "Han Dynasty", "Xin Dynasty", "Cao Wei", "Shu Han", "Eastern Wu", "Western Jin", "Liu Song Dynasty", "Southern Qi", "Liang Dynasty", "Chen Dynasty", "Northern Wei", "Eastern Wei", "Western Wei", "Northern Qi", "Northern Zhou", "Sui Dynasty", "Tang Dynasty", "(Five Dynasties and Ten Kingdoms)", "Later Liang Dynasty", "Later Tang", "Later Jin", "Later Han", "Later Zhou", "Northern Song", "Southern Song", "Yuan Dynasty", "Ming Dynasty", "Southern Ming", "Qing Dynasty", { "name": "Republic of China", "to": 1949 }, "Empire of China", "Kuomintang", "Communist Party of China", "People's Republic of China"]
   },
   {

@@ -66,7 +66,12 @@ Erascope opens in the present (2024) and frames the states of that year.
 - **Search:** one field at the top for civilizations, their phases, buildings, people, inventions, events,
   states from Cliopatria and years (`/` jumps into it). A result sets the year, selects it and moves the map:
   to its borders, or to the world of that year when it has none. A civilization jumps to its peak, a phase,
-  building, person or event to the middle of its time, a state to the year it was largest.
+  building, person or event to the middle of its time, a state to the year it was largest. Ranking: whole names
+  before started words, a person's surname counts almost like the full name ("Hitler" brings Adolf Hitler before
+  the events named after him), a started word counts less for people ("Rom" brings the Roman Empire, Colosseum and
+  St. Peter's, not Romain Rolland), a place matches what stands there, hand-picked entries win ties, and English
+  plurals work ("Incas", "Crusades"). `src/lib/search.test.ts` holds 74 queries in German and English with the
+  hit that must come first.
 - **At the same time:** small cards on the map show the best-known reference points and civilization phases
   around the selected year, at their places; the selected one is dark and always shown. "At the same time"
   spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. People

@@ -266,33 +266,98 @@ export function matchScore(name: string, q: string): number {
   return 0;
 }
 
+/** Ab dieser Passung trifft die Anfrage ganze Wörter (siehe matchScore). */
+const WHOLE_WORDS = 85;
+/**
+ * Bei Personen zählt ein angefangenes Wort weniger: „Rom“ soll nicht Romain Rolland und Roman Polański vor das
+ * Kolosseum bringen. Ein angefangener Name am Anfang („Napo“) zählt mehr als eines mitten im Namen („Rolla“), so
+ * findet sich Napoleon beim Tippen gleich hinter den Napoleonischen Kriegen.
+ */
+const PERSON_PARTIAL = { start: 0.85, inside: 0.6 };
+/** Passung, wenn der Name mit der Anfrage anfängt, aber nicht mit einem ganzen Wort (siehe matchScore). */
+const NAME_START = 80;
+/**
+ * Der Nachname einer Person ist fast ihr Name: „Hitler“ findet Adolf Hitler vor „Hitler wird Reichskanzler“. Ein
+ * Herkunftsname ist keiner: „Rom“ findet nicht Clemens von Rom vor dem Kolosseum.
+ */
+const SURNAME = 95;
+const BY_PLACE = /\s(?:von|aus|of|from)$/;
+
+function isSurname(name: string, q: string): boolean {
+  return name.endsWith(` ${q}`) && !BY_PLACE.test(name.slice(0, -q.length - 1));
+}
+/** Von Hand gesetzte weitere Namen sind verlässlich, die aus Wikidata enthalten Spitznamen („Napoleon of Protection“). */
+const OWN_AKA = 0.9;
+const IMPORTED_AKA = 0.8;
+/**
+ * Von Hand gewählte Einträge (Zivilisationen und eigene Bezugspunkte) gehen bei gleicher Passung vor: Alexander der
+ * Große vor Alexander Puschkin.
+ */
+const OWN_BONUS = 4;
+/** Ein Ort, an dem etwas liegt: „Rom“ findet das Kolosseum. Personen sind dort nur geboren, das zählt weniger. */
+const PLACE = { exact: 85, word: 70, person: 0.8 };
+/** Englischer Plural: „Incas“, „Crusades“ finden Inka und Kreuzzug, etwas schwächer als ein genauer Treffer. */
+const PLURAL = 0.95;
+
 interface Entry {
   hit: HitTarget;
   names: [string, number][];
+  /** Orte, normalisiert: ganz und der erste Teil vor dem Komma („rom italien“, „rom“). */
+  places: string[];
+  person: boolean;
+  bonus: number;
   fame: number;
 }
 
 let index: Entry[] | null = null;
 
 function buildIndex(): Entry[] {
-  const names = (main: Text, aka: string[] = []): [string, number][] => [
+  const names = (main: Text, aka: string[] = [], akaWeight = OWN_AKA, short?: Text): [string, number][] => [
     [normalize(main.de), 1],
     ...(main.en ? ([[normalize(main.en), 1]] as [string, number][]) : []),
-    ...aka.map((a): [string, number] => [normalize(a), 0.9]),
+    ...(short ? [short.de, short.en ?? ''].filter(Boolean).map((n): [string, number] => [normalize(n), 1]) : []),
+    ...aka.map((a): [string, number] => [normalize(a), akaWeight]),
   ];
+  const placesOf = (p: Text) =>
+    [p.de, p.en ?? ''].filter(Boolean).flatMap((x) => [normalize(x), normalize(x.split(',')[0])]);
   const list: Entry[] = [];
   for (const c of civs) {
-    list.push({ hit: { type: 'civ', civ: c }, names: names(c.name, c.aka), fame: fame('civ', c.id) });
+    const base = { places: [], person: false, bonus: OWN_BONUS, fame: fame('civ', c.id) };
+    list.push({ ...base, hit: { type: 'civ', civ: c }, names: names(c.name, c.aka, OWN_AKA, c.short) });
     for (const p of c.phases)
       list.push({
+        ...base,
         hit: { type: 'phase', civ: c, phase: p },
         names: names(p.name).map(([n]): [string, number] => [n, 0.85]),
-        fame: fame('civ', c.id),
       });
   }
-  for (const r of refs)
-    list.push({ hit: { type: 'ref', ref: r }, names: names(r.name, r.aka), fame: fame('ref', r.id) });
+  for (const r of refs) {
+    const own = r.sitelinks === undefined;
+    list.push({
+      hit: { type: 'ref', ref: r },
+      names: names(r.name, r.aka, own ? OWN_AKA : IMPORTED_AKA),
+      places: placesOf(r.place),
+      person: r.kind === 'person',
+      bonus: own ? OWN_BONUS : 0,
+      fame: fame('ref', r.id),
+    });
+  }
   return list;
+}
+
+/** Wie gut eine Anfrage zu einem Eintrag passt, über Namen und Ort. */
+function entryScore(e: Entry, q: string): number {
+  let best = 0;
+  for (const [n, w] of e.names) {
+    const m = e.person && isSurname(n, q) ? Math.max(SURNAME, matchScore(n, q)) : matchScore(n, q);
+    const partial = m === NAME_START ? PERSON_PARTIAL.start : PERSON_PARTIAL.inside;
+    best = Math.max(best, (e.person && m < WHOLE_WORDS ? m * partial : m) * w);
+  }
+  for (const p of e.places) {
+    const m = p === q ? PLACE.exact : ` ${p} `.includes(` ${q} `) ? PLACE.word : 0;
+    best = Math.max(best, e.person ? m * PLACE.person : m);
+  }
+  return best;
 }
 
 /** Findet Zivilisationen, Phasen und Bezugspunkte. Bei gleicher Passung gewinnt das Bekanntere. */
@@ -300,11 +365,11 @@ export function search(query: string, limit = 8): Hit[] {
   const q = normalize(query);
   if (!q) return [];
   index ??= buildIndex();
+  const singular = q.length > 3 && q.endsWith('s') && !q.endsWith('ss') ? q.slice(0, -1) : undefined;
   const hits: Hit[] = [];
   for (const e of index) {
-    let best = 0;
-    for (const [n, w] of e.names) best = Math.max(best, matchScore(n, q) * w);
-    if (best > 0) hits.push({ ...e.hit, score: best + (Math.min(e.fame, 350) / 350) * 10 });
+    const best = Math.max(entryScore(e, q), singular ? entryScore(e, singular) * PLURAL : 0);
+    if (best > 0) hits.push({ ...e.hit, score: best + e.bonus + (Math.min(e.fame, 350) / 350) * 10 });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);
 }

@@ -196,9 +196,10 @@ Everything that is simply wrong or looks careless. No new design needed.
       card yields to a famous building at the same spot, not the other way round. Pyramids at 2560 BC. (M)
       Done more broadly: people count from when they were known (first notable office from Wikidata), the
       present shows only the list, and about thirty entries never get a card on their own.
-- [ ] **Search ranking:** a test set of 60 queries with the expected first hit in both languages (Rom →
+- [x] **Search ranking:** a test set of 60 queries with the expected first hit in both languages (Rom →
       Roman Empire, then Colosseum, Forum, Caesar …), people only on whole-word matches of their name, places
-      over word beginnings. (M)
+      over word beginnings. (M) Done with 74 queries; people still show on started words, only further down,
+      so typing "Napo" finds Napoleon.
 - [ ] **Places with names:** "Wer herrschte hier?" names the nearest well-known place (Jerusalem, not "Ort in
       Israel"), from the imported places and a small list of cities. (S)
 - [x] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
