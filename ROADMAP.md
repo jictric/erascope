@@ -499,7 +499,11 @@ Important because Erascope should earn money at some point:
 
 ## Open points: data
 
-- Cliopatria stores BC years as negative numbers. Whether `-1` means 1 BC there still has to be checked.
+- ~~Cliopatria stores BC years as negative numbers. Whether `-1` means 1 BC there still has to be checked.~~
+  Checked on 22 December 2026: historical numbering. The Roman Empire begins at -31 (Actium, 31 BC) and a new
+  snapshot at -27 (Augustus, 27 BC). Snapshots that run into the turn of the era end at 0 and the next starts
+  at 1 (five such cases, e.g. Roman Empire -14 to 0, then 1 to 5); no state begins or ends at 0. Erascope reads
+  -1 as 1 BC, so a snapshot ending at 0 simply lasts through 1 BC.
 - Empire names come from Cliopatria in English. In the English interface that fits; in the German one the
   curated civilizations have German names and the two mix on the map ("Ägypten" next to "Sumerian City-States").
 - Fame counts Wikipedia language editions. General concepts get high numbers through their concept article
