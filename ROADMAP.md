@@ -527,6 +527,12 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
   turns the controls dark as well (cards, search, slider, panel, life story, streams), all through CSS
   variables under `[data-style='night']`, so one place holds the dark colors. Open: an atlas with hatched sea or
   relief.
+  Tried on 22 December 2026: water lines along the coast for Atlas (three fine lines in the sea at 2.5, 6 and
+  10.5 px, the coast stroked wide and then a little narrower in sea colour). It looks like an old atlas, but a
+  frame took about 1,200 ms instead of 35 ms once the canvas had to finish drawing, because wide strokes along
+  the detailed coast are expensive; dropped. A way that would work: a distance field from the land mask at
+  screen resolution (cost by pixels, not by coast points), drawn only when the map stands still and moved
+  along as an image while it pans.
 - Settle the business model.
 - Deep time (see next section).
 
