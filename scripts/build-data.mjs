@@ -1,5 +1,6 @@
 // Baut public/data/polities.json aus dem Cliopatria-Datensatz und public/data/lakes.json aus
-// Natural Earth.
+// Natural Earth. mapshaper schreibt TopoJSON nach data/raw/polities.topo.json, scripts/pack-polities.mjs packt es
+// für den Browser.
 //
 //   npm run data                      lädt die Quellen (falls nötig) und baut die Karte
 //   SIMPLIFY=1500 npm run data        mehr Details (größere Datei): Punkte im Abstand von 1,5 km bleiben
@@ -12,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import mapshaper from 'mapshaper';
+import { pack } from './pack-polities.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -21,6 +23,7 @@ const SOURCE_URL =
 const RAW_DIR = 'data/raw';
 const ZIP = `${RAW_DIR}/cliopatria.geojson.zip`;
 const GEOJSON = `${RAW_DIR}/cliopatria.geojson`;
+const TOPO = `${RAW_DIR}/polities.topo.json`;
 const OUT = 'public/data/polities.json';
 const LAKES_URL =
   process.env.LAKES_URL ??
@@ -146,11 +149,13 @@ async function main() {
       `-each "_part=this.id" -explode ` +
       `-simplify ${SIMPLIFY_ARG} keep-shapes ` +
       `-dissolve _part copy-fields=${FIELDS.join(',')} -filter-fields ${FIELDS.join(',')} ` +
-      `-rename-layers polities -o "${OUT}" format=topojson quantization=${QUANTIZATION} force`,
+      `-rename-layers polities -o "${TOPO}" format=topojson quantization=${QUANTIZATION} force`,
   );
   await buildLakes();
+  const topo = JSON.parse(readFileSync(TOPO, 'utf8'));
+  writeFileSync(OUT, JSON.stringify(pack(topo)));
   const size = statSync(OUT).size;
-  report(JSON.parse(readFileSync(OUT, 'utf8')));
+  report(topo);
   console.log(`\nFertig: ${OUT} (${mb(size)})`);
   if (size > 20 * 1024 * 1024) {
     console.log('Hinweis: Cloudflare Pages erlaubt höchstens 25 MiB pro Datei. Mit SIMPLIFY=6000 wird sie kleiner.');

@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Feature, Position } from 'geojson';
 import { describe, expect, it } from 'vitest';
+import { polityFeatures } from './data';
 import { topoFeatures, type Topology } from './topo';
 
 function inRing([x, y]: Position, ring: Position[]): boolean {
@@ -26,9 +27,9 @@ const lakes = 'public/data/lakes.json';
 
 describe('Kartendaten', () => {
   it.skipIf(!existsSync(polities))('behält Inseln, die nicht das größte Teilstück ihres Staats sind', () => {
-    const rows = topoFeatures(JSON.parse(readFileSync(polities, 'utf8')) as Topology).filter(
-      (f) => Number(f.properties?.FromYear) <= 2024 && Number(f.properties?.ToYear) >= 2024,
-    );
+    const rows = polityFeatures(JSON.parse(readFileSync(polities, 'utf8')))
+      .filter((f) => Number(f.properties.FromYear) <= 2024 && Number(f.properties.ToYear) >= 2024)
+      .map((f): Feature => ({ type: 'Feature', properties: f.properties, geometry: f.geometry() }));
     const islands: [string, Position, string][] = [
       ['Korsika', [9.1, 42.1], 'French Fifth Republic'],
       ['Andamanen', [92.75, 11.9], 'Republic of India'],

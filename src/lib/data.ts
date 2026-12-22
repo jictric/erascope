@@ -7,6 +7,7 @@ import { addRefs, civs as civData, type CivData, type Ref } from './history';
 import { LANG } from './lang';
 import { displayName } from './names';
 import { parseRelation, relationTitle, type Relation } from './relations';
+import { isPacked, lazyPackedFeatures } from './packed';
 import { anyToFeatures, lazyTopoFeatures, type LazyFeature, type Topology } from './topo';
 import { overlap } from './year';
 
@@ -147,8 +148,12 @@ export function civMatcher(civs: CivData[]) {
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-/** TopoJSON wird erst bei Bedarf ausgepackt, GeoJSON (die Beispieldaten) liegt schon ausgepackt vor. */
-function polityFeatures(data: unknown): LazyFeature[] {
+/**
+ * Die Einträge der Kartendaten: gepackt (npm run data), als TopoJSON oder als GeoJSON (die Beispieldaten). Die
+ * ersten beiden werden erst bei Bedarf ausgepackt.
+ */
+export function polityFeatures(data: unknown): LazyFeature[] {
+  if (isPacked(data)) return lazyPackedFeatures(data);
   if ((data as { type?: string })?.type === 'Topology') return lazyTopoFeatures(data as Topology);
   return anyToFeatures(data).flatMap((f) => {
     if (!f.geometry) return [];

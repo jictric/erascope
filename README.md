@@ -23,13 +23,17 @@ The script `scripts/build-data.mjs`
 
 1. downloads `cliopatria.geojson.zip` from GitHub into `data/raw/` (about 50 MB),
 2. unpacks it,
-3. simplifies the geometry with mapshaper and writes `public/data/polities.json` (TopoJSON). Every part of an
+3. simplifies the geometry with mapshaper into `data/raw/polities.topo.json` (TopoJSON). Every part of an
    entry is simplified on its own, so that islands such as Corsica, the Canaries or the Andamans stay on the
    map,
-4. downloads the Natural Earth 1:50m lakes into `data/raw/` and writes `public/data/lakes.json` without
+4. packs it for the browser into `public/data/polities.json` (`scripts/pack-polities.mjs`): the 13,246
+   snapshots share most of their rings, so each ring is stored once and the snapshots point to it; arcs and
+   references are stored as differences in flat lists. 16 MB TopoJSON (3.6 MB gzip) become 6.4 MB (1.4 MB
+   gzip) with the same geometry, and the app unpacks a state only when it is shown,
+5. downloads the Natural Earth 1:50m lakes into `data/raw/` and writes `public/data/lakes.json` without
    reservoirs. The map draws the lakes as water below the states, so they only show where no state covers
    them (Lake Victoria, Baikal, the Great Lakes),
-5. prints a summary: number of entries, year range and which Cliopatria names were matched to the curated
+6. prints a summary: number of entries, year range and which Cliopatria names were matched to the curated
    civilizations. All names with their time spans go to `data/names.txt`.
 
 This takes a few minutes and needs a lot of memory. If the download fails, fetch the file by hand
@@ -220,6 +224,7 @@ Erascope opens in the present (2024) and frames the states of that year.
 
 ```
 scripts/build-data.mjs      Cliopatria → mapshaper → public/data/polities.json, lakes → public/data/lakes.json
+scripts/pack-polities.mjs   packs the TopoJSON from mapshaper for the browser (read by src/lib/packed.ts)
 public/data/                built data (sample data included)
 src/data/civilizations.json curated civilizations: phases, peak, region, texts, matching to Cliopatria
 src/data/references.json    reference points: buildings, people, inventions, events
@@ -239,7 +244,8 @@ src/lib/eras.ts             time slider in era sections, activity curve
 src/lib/epochs.ts           school epochs: on the slider, in the search, key events and people
 src/lib/tones.ts            colors that stay the same per state and differ between neighbors
 src/lib/names.ts            short display names for modern states
-src/lib/topo.ts             small TopoJSON decoder; unpacks a state's shape only when it is drawn or queried
+src/lib/topo.ts             small TopoJSON decoder (land, lakes)
+src/lib/packed.ts           reads the packed map; unpacks a state's shape only when it is drawn or queried
 src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
 src/lib/relations.ts        relations between two states: alliance, dependency, personal union, read from the name

@@ -14,6 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { displayName, isCollective } from '../src/lib/names.ts';
+import { packedProperties } from './pack-polities.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -109,10 +110,8 @@ const norm = (s) =>
     .trim();
 
 // Je Name die häufigste ID und das letzte Jahr
-const topo = JSON.parse(readFileSync('public/data/polities.json', 'utf8'));
 const byName = new Map();
-for (const g of Object.values(topo.objects)[0].geometries) {
-  const p = g.properties ?? {};
+for (const p of packedProperties(JSON.parse(readFileSync('public/data/polities.json', 'utf8')))) {
   if (!p.Name) continue;
   const e = byName.get(p.Name) ?? { qids: new Map(), to: -Infinity };
   if (p.Wikidata) e.qids.set(p.Wikidata, (e.qids.get(p.Wikidata) ?? 0) + 1);

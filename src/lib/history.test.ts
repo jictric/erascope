@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { polityFeatures } from './data';
 import {
   civ,
   civs,
@@ -89,15 +90,12 @@ describe('Datensatz', () => {
 
   const polities = 'public/data/polities.json';
   it.skipIf(!existsSync(polities))('nennt nur Staaten, die es in Cliopatria gibt, und zur richtigen Zeit', () => {
-    const topo = JSON.parse(readFileSync(polities, 'utf8'));
     const spans = new Map<string, [number, number]>();
-    for (const o of Object.values(topo.objects) as { geometries: { properties: Record<string, unknown> }[] }[])
-      for (const g of o.geometries) {
-        const p = g.properties;
-        const name = String(p.Name);
-        const s = spans.get(name) ?? [Infinity, -Infinity];
-        spans.set(name, [Math.min(s[0], Number(p.FromYear)), Math.max(s[1], Number(p.ToYear))]);
-      }
+    for (const { properties: p } of polityFeatures(JSON.parse(readFileSync(polities, 'utf8')))) {
+      const name = String(p.Name);
+      const s = spans.get(name) ?? [Infinity, -Infinity];
+      spans.set(name, [Math.min(s[0], Number(p.FromYear)), Math.max(s[1], Number(p.ToYear))]);
+    }
     for (const c of civs)
       for (const s of c.states ?? []) {
         const name = typeof s === 'string' ? s : s.name;
