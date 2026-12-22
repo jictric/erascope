@@ -370,13 +370,17 @@ button {
   vector-effect: non-scaling-stroke;
 }
 
+/* Die Hauptepochen unter der Kurve, jede so breit wie ihre Zeit auf dem Regler */
 .slider-eras {
-  display: flex;
+  position: relative;
   height: 30px;
   border-top: 1px solid var(--line-strong);
 }
 
 .slider-era {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -394,6 +398,35 @@ button {
   border-left: 0;
 }
 
+/* Passt auch die Kurzform nicht, endet der Name mit Auslassungspunkten statt beidseits abgeschnitten */
+.slider-era-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slider-era:hover {
+  color: var(--ink);
+}
+
+/* Die Jahre an den Grenzen der Epochen, klein unter ihren Trennlinien */
+.slider-bounds {
+  position: relative;
+  height: 12px;
+  margin-top: 1px;
+}
+
+.slider-bounds span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .slider-era.is-current {
   background: var(--accent-soft);
   color: var(--accent-ink);
@@ -403,7 +436,8 @@ button {
 .slider-thumb {
   position: absolute;
   top: 0;
-  bottom: 30px;
+  /* Epochen und Grenzjahre: 30 + 1 + 12 px */
+  bottom: 43px;
   width: 0;
   pointer-events: none;
 }
@@ -1390,16 +1424,26 @@ button {
 }
 
 .life-events li.is-now button,
-.life-borders li.is-now button {
+.life-borders li.is-now button,
+.epoch-events li.is-now button {
   background: var(--accent-soft);
 }
 
-.life-events li.is-now .grow {
+.life-events li.is-now .grow,
+.epoch-events li.is-now .grow {
   font-weight: 600;
 }
 
-.life-events li.is-now small {
+.life-events li.is-now small,
+.epoch-events li.is-now small {
   font-weight: 400;
+}
+
+/* Epochen: davor und danach als Wegweiser am Ende des Panels */
+.epoch-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .life-borders button {
@@ -1423,7 +1467,7 @@ button {
   gap: 6px;
 }
 
-/* Zurück zur Lebenszeit, aus der man kam */
+/* Zurück zur Lebenszeit oder Epoche, aus der man kam */
 .panel-back {
   align-self: flex-start;
   display: inline-flex;
@@ -1666,6 +1710,9 @@ button {
 }
 [data-kind='life'] {
   --k: #2a6fb0;
+}
+[data-kind='epoch'] {
+  --k: #9b3d7d;
 }
 
 .kind-badge {
@@ -2257,6 +2304,20 @@ button {
 .slider-ends-era {
   color: var(--accent-ink);
   font-weight: 600;
+}
+
+/* Auf dem Handy öffnet der Name der Epoche ihr Panel */
+button.slider-ends-era {
+  margin: -8px 0;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(37, 99, 235, 0.35);
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 /* Panel als Sheet von unten: eingeklappt nur der Kopf, offen ab gut zwei Fünfteln der Höhe */

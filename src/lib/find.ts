@@ -1,7 +1,8 @@
-// Ein Suchfeld für alles: Jahre, Zivilisationen und ihre Phasen, Bezugspunkte und die Staaten aus
+// Ein Suchfeld für alles: Jahre, Epochen, Zivilisationen und ihre Phasen, Bezugspunkte und die Staaten aus
 // Cliopatria. Dazu das Jahr, in das ein Treffer springt, und was danach ausgewählt ist.
 import { geoContains } from 'd3-geo';
 import type { Polity, PolityRow } from './data';
+import { searchEpochs, type EpochHit } from './epochs';
 import { matchScore, midYear, normalize, search, type CivData, type Hit, type LonLat } from './history';
 import { isCollective } from './names';
 import type { Selection } from './url';
@@ -9,6 +10,8 @@ import { parseBornQuery, parseYear, validBorn } from './year';
 
 export type Found =
   | Hit
+  /** Eine Epoche oder ein Zeitabschnitt wie im Schulbuch: Mittelalter, Reformation. */
+  | EpochHit
   | { type: 'polity'; polity: Polity; score: number }
   | { type: 'year'; year: number; score: number }
   /** Eine Lebenszeit: was seit diesem Geburtsjahr geschah. */
@@ -36,7 +39,7 @@ export function find(query: string, polities: Iterable<Polity>, limit = 8): Foun
   const born = parseBornQuery(query);
   if (born !== null) out.push({ type: 'life', born, score: 210 });
   else if (year !== null && validBorn(year)) out.push({ type: 'life', born: year, score: 199 });
-  out.push(...search(query, limit));
+  out.push(...search(query, limit), ...searchEpochs(query));
 
   // Staaten mit gleichem Anzeigenamen nur einmal, Sammelgebilde („(Russian Federation)“) zuletzt
   type Entry = { p: Polity; score: number };
@@ -87,6 +90,8 @@ export function foundYear(f: Found, rows: PolityRow[]): number {
       return largestYear(f.polity);
     case 'life':
       return f.born;
+    case 'epoch':
+      return f.epoch.show;
   }
 }
 
@@ -104,6 +109,8 @@ export function foundSelection(f: Found): Selection {
       return { kind: 'polity', name: f.polity.name };
     case 'life':
       return { kind: 'life', born: f.born };
+    case 'epoch':
+      return { kind: 'epoch', id: f.epoch.id };
   }
 }
 

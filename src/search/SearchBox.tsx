@@ -1,6 +1,7 @@
 // Ein Suchfeld für alles. Niemand kennt die Jahre, darum sucht man nach dem Ding (ROADMAP, Vision).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Polity } from '../lib/data';
+import { epochKind, epochSpan } from '../lib/epochs';
 import { find, type Found } from '../lib/find';
 import { KIND_NAMES, t } from '../lib/history';
 import { tx } from '../lib/lang';
@@ -27,6 +28,8 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
         title: tx(`Geboren ${f.born}`, `Born in ${f.born}`),
         sub: tx('Was seitdem geschah, ein Leben lang', 'What happened since, over a lifetime'),
       };
+    case 'epoch':
+      return { kind: 'epoch', title: t(f.epoch.name), sub: `${epochKind(f.epoch)} · ${epochSpan(f.epoch)}` };
     case 'civ':
       return { kind: 'civ', title: t(f.civ.name), sub: `${tx('Zivilisation', 'Civilization')} · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}` };
     case 'phase':

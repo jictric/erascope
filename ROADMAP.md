@@ -402,6 +402,45 @@ Order suggested from the work and the gain: 4 (Who ruled here) and 3 (Your own l
 build on what exists; 1 (Daily puzzle) gives the reason to come back and can reuse 4; 2 needs a change to
 the import first. 4 and 3 are built.
 
+#### For students: easier to use
+
+Decided on 22 December 2026: before a quiz or tasks, make Erascope easier to use for students who learn on
+their own, in grades 5 to 10 (Sek I), on school laptops and iPads. Nothing is stored for now, no progress and no
+accounts. A walk through the app as such a student found: curriculum terms are not found or find the wrong
+thing ("Mittelalter" opened the end of Rome, "Steinzeit" a phase of China, nothing for "Germanen", "Hanse",
+"Kolonialismus", "Wiedervereinigung"; "Hitler" found the Beer Hall Putsch first), the slider speaks in numbers
+while school speaks in epochs, its labels overlap on an iPad, the top buttons ("Clear", "Ströme") say little,
+and the panels are long and dense.
+
+Built so far:
+
+- Search puts whole words before word beginnings: a name that starts with the query as a whole word scores 90,
+  a whole word anywhere 85, a mere beginning 80. "Hitler" now finds Adolf Hitler first, "Rom" no longer finds
+  Romain Rolland.
+- School epochs (`src/data/epochs.json`, `src/lib/epochs.ts`, `src/panel/EpochView.tsx`): five main epochs
+  (Frühe Hochkulturen, Antike, Mittelalter, Frühe Neuzeit, Moderne) and 16 periods within them or before them
+  (Steinzeit, Bronzezeit, Eisenzeit, Völkerwanderung, Früh-, Hoch- and Spätmittelalter, Renaissance, Zeitalter
+  der Entdeckungen, Reformation, Absolutismus, Aufklärung, Industrialisierung, Imperialismus, Zeit des
+  Nationalsozialismus, Zeitgeschichte). Each has a short text for this age group, the usual dates, where the
+  division applies, a year the map shows and keywords from class ("Ritter", "Burg", "Neandertaler",
+  "Germanen", "Kolonialismus"). In the search an epoch gets 12 points on top, so "Antike" finds the epoch
+  before Ancient Greece. Its panel shows the text, the period of the selected year with its own text, the
+  periods as steps, key events and people, the civilizations elsewhere at the time (for a European epoch only
+  those outside Europe: the Maya during the Middle Ages), the epochs before and after, and a note that the
+  division comes from European history. Events and people are picked by hand per epoch (`keys`, ids of own and
+  imported entries); popularity alone put Hitchcock into the Nazi era and cities like Syracuse into antiquity.
+  Where too few are picked, the best known from the time fill up, spread over its length and, for a European
+  epoch, from within 2,600 km. Clicking an event sets its year and opens it, with a button back to the epoch.
+  In the address as `?jahr=1200&epoche=mittelalter`.
+- The time slider names the five main epochs instead of number sections, each as wide as its time on the
+  slider, with the boundary years below (800 v., 500, 1500, 1800); a narrow one uses a short form
+  ("Hochkulturen", "Fr. Neuzeit"). Clicking an epoch there opens its panel and keeps the clicked year. On the
+  phone the name below the bar is a button. The number sections stay as the scale.
+- Seven new reference points for topics from class that were missing: the Hanseatic League, the Atlantic slave
+  trade, Luther's 95 theses, the founding of the German Empire, Hitler becoming chancellor, the founding of the
+  two German states and reunification. The Battle of the Teutoburg Forest is also found as "Germanen" and
+  "Arminius".
+
 #### Unit: civilizations
 
 Decided in the second interview. Comparisons are built on about 40 to 60 curated civilizations (Ancient Egypt,

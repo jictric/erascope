@@ -1,0 +1,351 @@
+[
+  {
+    "id": "steinzeit",
+    "name": { "de": "Steinzeit", "en": "Stone Age" },
+    "from": -2600000,
+    "to": -2200,
+    "since": { "de": "vor 2,6 Millionen Jahren", "en": "2.6 million years ago" },
+    "where": { "de": "weltweit", "en": "worldwide" },
+    "show": -3400,
+    "keys": ["mammoths", "oetzi", "stonehenge", "wheel"],
+    "aka": [
+      "Altsteinzeit",
+      "Mittelsteinzeit",
+      "Jungsteinzeit",
+      "Neolithikum",
+      "Paläolithikum",
+      "Neandertaler",
+      "Höhlenmalerei",
+      "Jäger und Sammler",
+      "Urgeschichte",
+      "Vorgeschichte",
+      "Ur- und Frühgeschichte",
+      "Steinzeitmenschen",
+      "Neolithic",
+      "Palaeolithic",
+      "Paleolithic",
+      "Neanderthals",
+      "Prehistory",
+      "Hunter-gatherers"
+    ],
+    "text": {
+      "de": "Die längste Zeit der Menschheit: Über zwei Millionen Jahre lang machen Menschen ihre Werkzeuge aus Stein, Knochen und Holz und leben als Jäger und Sammler. Die Neandertaler sterben vor etwa 40.000 Jahren aus. Ab etwa 10.000 v. Chr. werden Menschen im Nahen Osten sesshaft, bauen Getreide an und halten Tiere, das ist die Jungsteinzeit. Die Karte beginnt erst um 3400 v. Chr., als die ersten Staaten entstehen; in Mitteleuropa dauert die Steinzeit bis etwa 2200 v. Chr.",
+      "en": "The longest part of human history: for over two million years people make their tools from stone, bone and wood and live as hunter-gatherers. The Neanderthals die out about 40,000 years ago. From about 10,000 BC people in the Near East settle down, grow grain and keep animals: the Neolithic. The map only begins around 3400 BC, when the first states appear; in Central Europe the Stone Age lasts until about 2200 BC."
+    }
+  },
+  {
+    "id": "bronzezeit",
+    "name": { "de": "Bronzezeit", "en": "Bronze Age" },
+    "from": -2200,
+    "to": -800,
+    "where": { "de": "in Mitteleuropa", "en": "in Central Europe" },
+    "show": -1600,
+    "keys": ["knossos", "Q42937", "bronze-collapse", "alphabet", "hammurabi", "tutankhamun", "ramesses"],
+    "at": [12, 49],
+    "aka": ["Metallzeit", "Metallzeiten", "Himmelsscheibe von Nebra", "Nebra", "Metal Ages", "Nebra sky disc"],
+    "text": {
+      "de": "Menschen lernen, Kupfer und Zinn zu Bronze zu schmelzen, einem harten Metall für Werkzeuge, Waffen und Schmuck. Im Nahen Osten beginnt die Bronzezeit schon um 3300 v. Chr., in Mitteleuropa um 2200 v. Chr. Aus dieser Zeit stammt die Himmelsscheibe von Nebra, die älteste bekannte Abbildung des Sternenhimmels.",
+      "en": "People learn to melt copper and tin into bronze, a hard metal for tools, weapons and jewellery. In the Near East the Bronze Age begins as early as 3300 BC, in Central Europe around 2200 BC. The Nebra sky disc, the oldest known picture of the night sky, comes from this time."
+    }
+  },
+  {
+    "id": "eisenzeit",
+    "name": { "de": "Eisenzeit", "en": "Iron Age" },
+    "from": -800,
+    "to": -15,
+    "where": { "de": "in Mitteleuropa", "en": "in Central Europe" },
+    "show": -400,
+    "keys": ["olympics", "rome-founded", "coins", "Q202161", "Q131386", "caesar"],
+    "at": [8, 48],
+    "aka": ["Hallstattzeit", "Latènezeit"],
+    "text": {
+      "de": "Eisen ist härter als Bronze, und Eisenerz gibt es fast überall. Im Nahen Osten nutzen Menschen es ab etwa 1200 v. Chr., in Mitteleuropa ab etwa 800 v. Chr. Hier leben in dieser Zeit die Kelten, bis die Römer große Teile ihres Landes erobern.",
+      "en": "Iron is harder than bronze, and iron ore can be found almost everywhere. In the Near East people use it from about 1200 BC, in Central Europe from about 800 BC. The Celts live there in this period, until the Romans conquer much of their land."
+    }
+  },
+  {
+    "id": "hochkulturen",
+    "name": { "de": "Frühe Hochkulturen", "en": "Early civilizations" },
+    "short": { "de": "Hochkulturen", "en": "Early civ." },
+    "band": true,
+    "from": -3500,
+    "to": -800,
+    "where": { "de": "an Nil, Euphrat, Indus und Gelbem Fluss", "en": "on the Nile, Euphrates, Indus and Yellow River" },
+    "show": -2560,
+    "keys": ["cuneiform", "giza-pyramid", "mohenjo-daro", "ur-ziggurat", "abu-simbel", "alphabet", "hammurabi", "hatshepsut", "tutankhamun", "ramesses"],
+    "aka": ["Hochkultur", "Hochkulturen", "Flusskulturen", "Alter Orient", "Early civilisations", "River civilizations", "Ancient Near East"],
+    "text": {
+      "de": "An großen Flüssen entstehen die ersten Städte und Staaten: am Nil in Ägypten, an Euphrat und Tigris in Mesopotamien, am Indus und in China. Die Menschen erfinden die Schrift, bauen Tempel und Pyramiden, und Könige oder Pharaonen herrschen über viele Tausend Menschen. Diese ersten Reiche nennt man Hochkulturen.",
+      "en": "The first cities and states grow up along great rivers: the Nile in Egypt, the Euphrates and Tigris in Mesopotamia, the Indus and the rivers of China. People invent writing, build temples and pyramids, and kings or pharaohs rule over many thousands. These first states are called early civilizations."
+    }
+  },
+  {
+    "id": "antike",
+    "name": { "de": "Antike", "en": "Antiquity" },
+    "band": true,
+    "from": -800,
+    "to": 500,
+    "where": { "de": "rund ums Mittelmeer", "en": "around the Mediterranean" },
+    "show": 117,
+    "keys": ["olympics", "rome-founded", "athens-democracy", "Q76026", "Q87779", "pompeii", "colosseum", "fall-west-rome", "homer", "socrates", "alexander", "caesar", "cleopatra", "augustus", "jesus", "constantine"],
+    "at": [18, 40],
+    "aka": ["Altertum", "Klassische Antike", "Griechen und Römer", "Classical antiquity", "Ancient Greece and Rome"],
+    "text": {
+      "de": "Die Zeit der Griechen und Römer rund ums Mittelmeer. In griechischen Städten wie Athen entstehen Demokratie, Theater und Philosophie. Rom wächst von einer kleinen Stadt zu einem Weltreich, das von Britannien bis Ägypten reicht. Die Antike endet, als das Weströmische Reich 476 zerfällt.",
+      "en": "The age of the Greeks and Romans around the Mediterranean. Greek cities such as Athens give rise to democracy, theatre and philosophy. Rome grows from a small town into an empire reaching from Britain to Egypt. Antiquity ends when the Western Roman Empire falls in 476."
+    }
+  },
+  {
+    "id": "voelkerwanderung",
+    "name": { "de": "Völkerwanderung", "en": "Migration Period" },
+    "parent": "antike",
+    "from": 375,
+    "to": 568,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 451,
+    "keys": ["Q192473", "Q139808", "fall-west-rome", "Q477973", "attila", "justinian"],
+    "at": [12, 47],
+    "aka": ["Germanen", "Germanische Völker", "Barbarian invasions", "Germanic peoples"],
+    "text": {
+      "de": "Ab 375 drängen die Hunnen aus Asien nach Westen. Viele germanische Völker wie Goten, Vandalen und Franken ziehen daraufhin ins Römische Reich und gründen dort eigene Königreiche. 476 setzt der Germane Odoaker den letzten weströmischen Kaiser ab. So führt die Völkerwanderung von der Antike ins Mittelalter.",
+      "en": "From 375 the Huns push westward from Asia. Many Germanic peoples such as the Goths, Vandals and Franks then move into the Roman Empire and found kingdoms of their own there. In 476 Odoacer, a Germanic leader, deposes the last Western Roman emperor. So the Migration Period leads from antiquity into the Middle Ages."
+    }
+  },
+  {
+    "id": "mittelalter",
+    "name": { "de": "Mittelalter", "en": "Middle Ages" },
+    "band": true,
+    "from": 500,
+    "to": 1500,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1200,
+    "keys": ["Q173077", "crusade", "magna-carta", "black-death", "hanse", "printing-press", "fall-constantinople", "charlemagne", "Q79789", "Q70991", "marco-polo", "joan-of-arc", "Q8958"],
+    "at": [12, 47],
+    "aka": ["Ritter", "Burg", "Burgen", "Lehnswesen", "Feudalismus", "Medieval", "Medieval period", "Knights", "Castles", "Feudalism"],
+    "text": {
+      "de": "Die rund tausend Jahre zwischen Antike und Neuzeit. In Europa herrschen Könige und Kaiser, Adlige leben auf Burgen, und die meisten Menschen sind Bauern, die für einen Grundherrn arbeiten. Die Kirche prägt den Alltag, Mönche schreiben Bücher von Hand ab. Den Namen gaben später Gelehrte: Für sie war es die Zeit „in der Mitte“, zwischen der Antike und ihrer eigenen.",
+      "en": "The thousand years or so between antiquity and the modern age. In Europe kings and emperors rule, nobles live in castles, and most people are peasants working for a lord. The Church shapes daily life, and monks copy books by hand. Later scholars gave the period its name: to them it was the age “in the middle”, between antiquity and their own time."
+    }
+  },
+  {
+    "id": "fruehmittelalter",
+    "name": { "de": "Frühmittelalter", "en": "Early Middle Ages" },
+    "parent": "mittelalter",
+    "from": 500,
+    "to": 1050,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 800,
+    "keys": ["Q275918", "Q173077", "Q134840", "Q273069", "vikings-america", "muhammad", "charlemagne", "Q42838"],
+    "at": [8, 48],
+    "aka": ["Early medieval"],
+    "text": {
+      "de": "Nach dem Ende Westroms gründen germanische Völker eigene Königreiche. Das Frankenreich wird das mächtigste, im Jahr 800 krönt der Papst Karl den Großen zum Kaiser. Im Norden brechen die Wikinger zu ihren Fahrten auf.",
+      "en": "After the fall of the Western Roman Empire, Germanic peoples found kingdoms of their own. The Frankish kingdom becomes the strongest, and in 800 the pope crowns Charlemagne emperor. In the north, the Vikings set out on their voyages."
+    }
+  },
+  {
+    "id": "hochmittelalter",
+    "name": { "de": "Hochmittelalter", "en": "High Middle Ages" },
+    "parent": "mittelalter",
+    "from": 1050,
+    "to": 1250,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1150,
+    "keys": ["hastings", "crusade", "Q51655", "magna-carta", "Q2092093", "Q79789", "Q70991", "saladin", "Q42305", "Q676555", "genghis-khan"],
+    "at": [12, 46],
+    "aka": ["Stauferzeit", "Staufer", "High medieval"],
+    "text": {
+      "de": "Es gibt mehr Menschen, neue Städte und große Kirchen entstehen. Kaiser und Papst streiten darum, wer mächtiger ist. Ritter ziehen in Kreuzzügen bis nach Jerusalem.",
+      "en": "Europe's population grows, and new towns and great churches are built. Emperor and pope quarrel over who holds more power. Knights set out on crusades as far as Jerusalem."
+    }
+  },
+  {
+    "id": "spaetmittelalter",
+    "name": { "de": "Spätmittelalter", "en": "Late Middle Ages" },
+    "parent": "mittelalter",
+    "from": 1250,
+    "to": 1500,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1400,
+    "keys": ["hanse", "black-death", "Q12551", "printing-press", "fall-constantinople", "columbus", "marco-polo", "joan-of-arc", "Q43977", "Q8958", "leonardo"],
+    "at": [12, 49],
+    "aka": ["Late medieval"],
+    "text": {
+      "de": "Um 1350 tötet die Pest etwa ein Drittel der Menschen in Europa. Städte und Handel werden wichtiger, Kaufleute der Hanse handeln rund um Nord- und Ostsee. Um 1450 erfindet Gutenberg den Buchdruck mit beweglichen Buchstaben.",
+      "en": "Around 1350 the plague kills about a third of Europe's people. Towns and trade grow in importance, and merchants of the Hanseatic League trade around the North Sea and the Baltic. Around 1450 Gutenberg invents printing with movable type."
+    }
+  },
+  {
+    "id": "fruehe-neuzeit",
+    "name": { "de": "Frühe Neuzeit", "en": "Early modern period" },
+    "short": { "de": "Fr. Neuzeit", "en": "Early modern" },
+    "band": true,
+    "from": 1500,
+    "to": 1800,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1650,
+    "keys": ["luther-theses", "magellan", "aztec-conquest", "thirty-years-war", "Q150995", "versailles", "us-independence", "french-revolution", "luther", "elizabeth", "galileo", "louis-xiv", "Q33550", "Q9068"],
+    "at": [10, 46],
+    "aka": ["Early modern", "Early modern Europe"],
+    "text": {
+      "de": "Europäische Seefahrer erreichen Amerika und segeln um Afrika nach Indien, Spanien und Portugal erobern große Reiche in Übersee. Martin Luther kritisiert die Kirche, mit der Reformation spaltet sich das Christentum in Katholiken und Protestanten. Später regieren Könige mit fast unbeschränkter Macht, bis Aufklärung und Französische Revolution ihre Herrschaft infrage stellen.",
+      "en": "European sailors reach the Americas and sail around Africa to India, and Spain and Portugal conquer great empires overseas. Martin Luther criticises the Church, and the Reformation splits Western Christianity into Catholics and Protestants. Later, kings rule with almost unlimited power, until the Enlightenment and the French Revolution challenge their rule."
+    }
+  },
+  {
+    "id": "renaissance",
+    "name": { "de": "Renaissance", "en": "Renaissance" },
+    "parent": "fruehe-neuzeit",
+    "from": 1400,
+    "to": 1600,
+    "where": { "de": "von Italien aus in Europa", "en": "in Europe, starting in Italy" },
+    "show": 1500,
+    "keys": ["printing-press", "fall-constantinople", "columbus", "st-peters", "leonardo", "michelangelo", "Q5597", "copernicus", "Q43499"],
+    "at": [11, 44],
+    "aka": ["Humanismus", "Wiedergeburt", "Rinascimento", "Humanism"],
+    "text": {
+      "de": "„Renaissance“ heißt Wiedergeburt: Künstler und Gelehrte in Italien entdecken die Antike neu. Maler wie Leonardo da Vinci und Michelangelo stellen Menschen so lebensecht dar wie nie zuvor, und Forscher wollen die Welt mit eigenen Augen untersuchen. Von Italien aus breitet sich die neue Kunst über Europa aus.",
+      "en": "“Renaissance” means rebirth: artists and scholars in Italy rediscover antiquity. Painters such as Leonardo da Vinci and Michelangelo show people more lifelike than ever before, and scholars want to study the world with their own eyes. From Italy the new art spreads across Europe."
+    }
+  },
+  {
+    "id": "entdeckungen",
+    "name": { "de": "Zeitalter der Entdeckungen", "en": "Age of Discovery" },
+    "parent": "fruehe-neuzeit",
+    "from": 1450,
+    "to": 1600,
+    "where": { "de": "von Europa aus über die Meere", "en": "from Europe across the oceans" },
+    "show": 1492,
+    "keys": ["columbus", "Q180897", "magellan", "aztec-conquest", "inca-conquest", "atlantic-slave-trade", "Q7328", "Q1496", "Q7326"],
+    "aka": ["Entdeckungen", "Entdeckungsfahrten", "Entdecker", "Seefahrer", "Konquistadoren", "Eroberung Amerikas", "Age of Exploration", "Explorers", "Conquistadors"],
+    "text": {
+      "de": "Seefahrer aus Portugal und Spanien suchen einen Seeweg nach Indien, um mit Gewürzen zu handeln. Kolumbus erreicht 1492 Amerika, Vasco da Gama 1498 Indien, und Magellans Schiffe umsegeln die ganze Welt. Für die Menschen in Amerika ist es keine Entdeckung, sondern der Beginn von Eroberung, Seuchen und Sklaverei.",
+      "en": "Sailors from Portugal and Spain look for a sea route to India and its spices. Columbus reaches the Americas in 1492, Vasco da Gama reaches India in 1498, and Magellan's ships sail around the whole world. For the peoples of the Americas it is no discovery but the start of conquest, epidemics and slavery."
+    }
+  },
+  {
+    "id": "reformation",
+    "name": { "de": "Reformation und Glaubenskriege", "en": "Reformation and wars of religion" },
+    "parent": "fruehe-neuzeit",
+    "from": 1517,
+    "to": 1648,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1530,
+    "keys": ["luther-theses", "Q154031", "Q154577", "Q163891", "thirty-years-war", "Q150995", "luther", "Q37577", "Q32500", "elizabeth"],
+    "at": [11, 50],
+    "aka": ["Reformation", "Glaubenskriege", "Konfessionelles Zeitalter", "Gegenreformation", "Protestanten", "Protestantismus", "Counter-Reformation", "Protestantism", "Wars of religion"],
+    "text": {
+      "de": "1517 veröffentlicht der Mönch Martin Luther in Wittenberg 95 Thesen gegen den Ablasshandel der Kirche. Dank des Buchdrucks verbreitet sich seine Kritik rasend schnell, und es entstehen evangelische Kirchen. Der Streit zwischen Katholiken und Protestanten führt zu Kriegen, zuletzt zum Dreißigjährigen Krieg, der 1648 mit dem Westfälischen Frieden endet.",
+      "en": "In 1517 the monk Martin Luther publishes 95 theses in Wittenberg against the Church's sale of indulgences. Thanks to printing his criticism spreads fast, and Protestant churches arise. The conflict between Catholics and Protestants leads to wars, last of all the Thirty Years' War, which ends with the Peace of Westphalia in 1648."
+    }
+  },
+  {
+    "id": "absolutismus",
+    "name": { "de": "Absolutismus", "en": "Absolutism" },
+    "parent": "fruehe-neuzeit",
+    "from": 1648,
+    "to": 1789,
+    "where": { "de": "in Europa", "en": "in Europe" },
+    "show": 1700,
+    "keys": ["versailles", "Q200855", "Q33143", "Q6539", "french-revolution", "louis-xiv", "peter-the-great", "Q33550", "Q131706"],
+    "at": [4, 48],
+    "aka": ["Sonnenkönig", "Absolute Monarchie", "Absolute monarchy", "Sun King"],
+    "text": {
+      "de": "Könige und Fürsten regieren allein und ohne Parlament, ihre Macht sehen sie als Geschenk Gottes. Vorbild ist Ludwig XIV. von Frankreich, der „Sonnenkönig“, der sich das prächtige Schloss Versailles bauen lässt. Bezahlen müssen das vor allem die Bauern, mit hohen Steuern.",
+      "en": "Kings and princes rule alone, without a parliament, and see their power as a gift from God. The model is Louis XIV of France, the “Sun King”, who has the splendid palace of Versailles built. Peasants pay for it above all, through high taxes."
+    }
+  },
+  {
+    "id": "aufklaerung",
+    "name": { "de": "Aufklärung", "en": "Enlightenment" },
+    "parent": "fruehe-neuzeit",
+    "from": 1680,
+    "to": 1800,
+    "where": { "de": "in Europa und Nordamerika", "en": "in Europe and North America" },
+    "show": 1760,
+    "keys": ["us-independence", "french-revolution", "Q6539", "Q9068", "Q15975", "Q6527", "Q9312", "Q34969", "Q11812"],
+    "at": [2, 49],
+    "aka": ["Zeitalter der Aufklärung", "Age of Enlightenment", "Age of Reason"],
+    "text": {
+      "de": "Gelehrte wie Voltaire und Kant fordern, dass Menschen selbst denken, statt alles zu glauben, was Kirche und König sagen. Sie verlangen Menschenrechte für alle, Meinungsfreiheit und einen Staat, in dem die Macht geteilt ist. Diese Ideen prägen die Amerikanische Revolution 1776 und die Französische Revolution 1789.",
+      "en": "Thinkers such as Voltaire and Kant call on people to think for themselves instead of believing whatever Church and king say. They demand human rights for all, freedom of speech and a state in which power is divided. These ideas shape the American Revolution of 1776 and the French Revolution of 1789."
+    }
+  },
+  {
+    "id": "moderne",
+    "name": { "de": "Moderne", "en": "Modern era" },
+    "band": true,
+    "from": 1800,
+    "to": 2024,
+    "where": { "de": "weltweit", "en": "worldwide" },
+    "show": 1900,
+    "keys": ["Q46362", "german-empire", "ww1", "ww2", "moon-landing", "berlin-wall", "reunification", "napoleon", "Q9061", "bismarck", "Q352", "gandhi", "einstein", "Q8023"],
+    "aka": ["Neueste Zeit", "Neueste Geschichte", "19. Jahrhundert", "20. Jahrhundert", "Modern history", "Late modern period"],
+    "text": {
+      "de": "Seit etwa 1800 verändert sich das Leben schneller als je zuvor. Maschinen, Fabriken und Eisenbahnen machen aus Bauernländern Industriestaaten, aus Königreichen werden Nationalstaaten und Demokratien. Europäische Mächte erobern Kolonien in aller Welt. Im 20. Jahrhundert folgen zwei Weltkriege, der Kalte Krieg und eine Welt, die immer enger zusammenwächst.",
+      "en": "From about 1800 life changes faster than ever before. Machines, factories and railways turn farming countries into industrial nations, and kingdoms become nation states and democracies. European powers conquer colonies all over the world. The 20th century brings two world wars, the Cold War and a world that grows ever closer together."
+    }
+  },
+  {
+    "id": "industrialisierung",
+    "name": { "de": "Industrialisierung", "en": "Industrialization" },
+    "parent": "moderne",
+    "from": 1760,
+    "to": 1914,
+    "where": { "de": "von England aus in Europa und Nordamerika", "en": "in Europe and North America, starting in England" },
+    "show": 1870,
+    "keys": ["steam-engine", "railway", "Q3699", "german-empire", "telephone", "Q9041", "Q9061", "Q34787", "Q8743", "Q8768"],
+    "at": [3, 51],
+    "aka": ["Industrielle Revolution", "Fabriken", "Soziale Frage", "Kinderarbeit", "Industrial Revolution", "Industrialisation", "Factories"],
+    "text": {
+      "de": "In England treiben ab etwa 1760 Dampfmaschinen Webstühle und Pumpen an, bald auch Eisenbahnen und Schiffe. Waren entstehen in Fabriken statt in Handarbeit, und Millionen Menschen ziehen vom Land in die Städte. Viele Arbeiter, auch Kinder, schuften dort lange und unter gefährlichen Bedingungen. Deutschland wird ab etwa 1850 zum Industrieland.",
+      "en": "From about 1760 steam engines in England drive looms and pumps, and soon railways and ships too. Goods are made in factories instead of by hand, and millions of people move from the countryside into the cities. Many workers, children among them, toil there for long hours in dangerous conditions. Germany becomes an industrial country from about 1850."
+    }
+  },
+  {
+    "id": "imperialismus",
+    "name": { "de": "Imperialismus", "en": "Imperialism" },
+    "parent": "moderne",
+    "from": 1880,
+    "to": 1914,
+    "where": { "de": "weltweit", "en": "worldwide" },
+    "show": 1900,
+    "keys": ["Q13582", "Q150229", "Q215112", "Q312492", "Q302519", "ww1", "Q2677", "gandhi"],
+    "aka": ["Kolonialismus", "Kolonien", "Kolonialzeit", "Kolonialmächte", "Kolonialreiche", "Wettlauf um Afrika", "Colonialism", "Colonies", "Scramble for Africa", "New Imperialism"],
+    "text": {
+      "de": "Kolonien erobern Europäer schon seit 1500. Um 1900 teilen europäische Staaten, die USA und Japan fast die ganze Welt unter sich auf; Afrika verteilen die Europäer auf der Berliner Konferenz 1884/85, ohne die Menschen dort zu fragen. Die Kolonien liefern Rohstoffe, ihre Bewohner werden ausgebeutet und oft brutal unterdrückt.",
+      "en": "Europeans have been conquering colonies since 1500. Around 1900 European states, the United States and Japan divide almost the whole world among themselves; Europeans carve up Africa at the Berlin Conference of 1884/85 without asking the people who live there. The colonies supply raw materials, and their people are exploited and often brutally oppressed."
+    }
+  },
+  {
+    "id": "ns-zeit",
+    "name": { "de": "Zeit des Nationalsozialismus", "en": "Nazi era" },
+    "parent": "moderne",
+    "from": 1933,
+    "to": 1945,
+    "where": { "de": "in Deutschland und Europa", "en": "in Germany and Europe" },
+    "show": 1942,
+    "keys": ["nazi-seizure", "Q36756", "Q150812", "ww2", "Q2763", "Q38789", "Q105570", "Q8641370", "Q352", "Q4583", "Q8016", "Q855"],
+    "at": [15, 50],
+    "aka": ["Nationalsozialismus", "NS-Zeit", "NS-Diktatur", "Drittes Reich", "Nazizeit", "Nazis", "Nazi Germany", "Third Reich", "Nazism"],
+    "text": {
+      "de": "1933 kommen Adolf Hitler und die Nationalsozialisten in Deutschland an die Macht und errichten eine Diktatur. Wer anders denkt, wird verfolgt. Juden werden entrechtet und schließlich in Vernichtungslagern und bei Massenerschießungen ermordet, etwa sechs Millionen Menschen. 1939 beginnt Deutschland den Zweiten Weltkrieg, der 1945 mit seiner Niederlage endet.",
+      "en": "In 1933 Adolf Hitler and the Nazis come to power in Germany and set up a dictatorship. Anyone who thinks differently is persecuted. Jews are stripped of their rights and finally murdered in death camps and mass shootings, about six million people. In 1939 Germany starts the Second World War, which ends with its defeat in 1945."
+    }
+  },
+  {
+    "id": "zeitgeschichte",
+    "name": { "de": "Zeitgeschichte", "en": "Contemporary history" },
+    "parent": "moderne",
+    "from": 1945,
+    "to": 2024,
+    "where": { "de": "weltweit", "en": "worldwide" },
+    "show": 1975,
+    "keys": ["Q171328", "two-germanies", "Q5086", "moon-landing", "berlin-wall", "reunification", "www", "Q10806", "Q2492", "Q2514", "Q8027", "Q8023", "Q567"],
+    "aka": ["Nachkriegszeit", "Gegenwart", "Post-war era"],
+    "text": {
+      "de": "Nach dem Zweiten Weltkrieg stehen sich die USA und die Sowjetunion im Kalten Krieg gegenüber, Deutschland ist bis 1990 geteilt. Fast alle Kolonien werden unabhängig, viele neue Staaten entstehen. Seit 1990 wächst die Welt durch Handel, Reisen und das Internet immer enger zusammen.",
+      "en": "After the Second World War the United States and the Soviet Union face each other in the Cold War, and Germany is divided until 1990. Almost all colonies become independent, and many new states appear. Since 1990 trade, travel and the internet have drawn the world ever closer together."
+    }
+  }
+]

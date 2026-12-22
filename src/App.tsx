@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
+import { epoch as epochById, epochHighlights } from './lib/epochs';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
 import { tx } from './lib/lang';
@@ -87,14 +88,15 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [year, setYearRaw] = useState(initial.year);
   const [selection, setSelection] = useState<Selection>(initial.selection);
-  // Aus einer Lebenszeit heraus Gewähltes führt mit einem Knopf zu ihr zurück, bis das Panel schließt
+  // Aus einer Lebenszeit oder Epoche heraus Gewähltes führt mit einem Knopf zu ihr zurück, bis das Panel schließt
   const [back, setBack] = useState<Selection>(null);
   const prevSelection = useRef(selection);
   useEffect(() => {
     const prev = prevSelection.current;
     prevSelection.current = selection;
-    if (!selection || selection.kind === 'life') setBack(null);
-    else if (prev?.kind === 'life') setBack(prev);
+    const home = (s: Selection) => s?.kind === 'life' || s?.kind === 'epoch';
+    if (!selection || home(selection)) setBack(null);
+    else if (home(prev)) setBack(prev);
   }, [selection]);
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
   const [hint, setHint] = useState(() => {
@@ -218,7 +220,8 @@ export default function App() {
         (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
         (selection?.kind === 'ref' && refById(selection.id)) ||
         selection?.kind === 'place' ||
-        selection?.kind === 'life'),
+        selection?.kind === 'life' ||
+        (selection?.kind === 'epoch' && epochById(selection.id))),
   );
 
   // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
@@ -253,13 +256,22 @@ export default function App() {
     const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
     if (r) fly('point', false, r.at);
     else if (selection.kind === 'place') fly('point', false, selection.at);
-    else if (selection.kind !== 'life') fly('selection', false);
+    else if (selection.kind === 'epoch') {
+      const at = epochById(selection.id)?.at;
+      if (at) fly('point', false, at);
+    } else if (selection.kind !== 'life') fly('selection', false);
     // Nur beim Umschalten des Sheets
   }, [sheet]);
 
-  // Eine Lebenszeit trägt auf der Karte das bekannteste Ereignis des Jahres aus ihrer Liste
+  // Eine Lebenszeit oder Epoche trägt auf der Karte das bekannteste Ereignis des Jahres aus ihrer Liste
   const born = selection?.kind === 'life' ? selection.born : undefined;
-  const lifeList = useMemo(() => (atlas && born !== undefined ? lifeEvents(born) : []), [atlas, born]);
+  const epochId = selection?.kind === 'epoch' ? selection.id : undefined;
+  const lifeList = useMemo(() => {
+    if (!atlas) return [];
+    if (born !== undefined) return lifeEvents(born);
+    const e = epochId ? epochById(epochId) : undefined;
+    return e ? epochHighlights(e).events : [];
+  }, [atlas, born, epochId]);
 
   // Karten „zur selben Zeit“: die Auswahl (oder das Thema des Halts) immer, die übrigen, wenn eingeschaltet;
   // auf der Fahrt zwischen zwei Halten nur die bekanntesten
@@ -309,6 +321,12 @@ export default function App() {
       stopTour();
       setYear(y);
       setSelection(sel);
+      // Eine Epoche, die für eine Gegend gilt, zeigt diese Gegend
+      if (f.type === 'epoch') {
+        if (f.epoch.at) fly('point', true, f.epoch.at);
+        else fly('world', true);
+        return;
+      }
       // Mit Grenzen auf der Karte: dorthin einpassen. Sonst die Welt des Jahres samt der Karten zeigen.
       const hasArea =
         (sel?.kind === 'polity' && atlas.polities.get(sel.name)?.rows.some((r) => r.from <= y && y <= r.to)) ||
@@ -517,7 +535,13 @@ export default function App() {
             setSelection(s);
             if (s?.kind === 'place') fly('point', false, s.at);
             else if (s?.kind === 'life') fly('world');
-            else if (s) fly('selection', true);
+            else if (s?.kind === 'epoch') {
+              // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr und ihre Gegend
+              const e = epochById(s.id);
+              if (e) setYear(e.show);
+              if (e?.at) fly('point', true, e.at);
+              else fly('world');
+            } else if (s) fly('selection', true);
           }}
           back={back}
           onYear={setYear}
@@ -582,6 +606,11 @@ export default function App() {
           onTogglePlay={tour.togglePlay}
           activity={activity}
           compact={phone}
+          onEpoch={(id) => {
+            // Das Jahr bleibt, wo geklickt wurde; das Panel erklärt die Epoche dazu
+            stopTour();
+            setSelection({ kind: 'epoch', id });
+          }}
           marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
           activeMark={tour.chapter}
           onMark={tour.goChapter}

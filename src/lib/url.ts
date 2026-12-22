@@ -1,7 +1,7 @@
 // Jahr und Auswahl stehen in der Adresse, damit sich Links teilen lassen:
 //   ?jahr=-44&zivi=rome   oder   ?jahr=117&reich=Roman%20Empire   oder   ?jahr=-2580&bezug=giza-pyramid
 //   oder ein Ort: ?jahr=1500&ort=35.23,31.78 (Länge, Breite), aus einem Bezugspunkt heraus mit &bei=colosseum
-//   oder eine Lebenszeit: ?jahr=1990&geboren=1990
+//   oder eine Lebenszeit: ?jahr=1990&geboren=1990   oder eine Epoche: ?jahr=1200&epoche=mittelalter
 import type { LonLat } from './history';
 import { normalizeYear, parseBorn } from './year';
 
@@ -13,6 +13,8 @@ export type Selection =
   | { kind: 'place'; at: LonLat; ref?: string }
   /** Eine Lebenszeit: was seit einem Geburtsjahr geschah. */
   | { kind: 'life'; born: number }
+  /** Eine Epoche oder ein Zeitabschnitt aus src/data/epochs.json. */
+  | { kind: 'epoch'; id: string }
   | null;
 
 /** Ort aus „35.23,31.78“, oder null. */
@@ -42,6 +44,7 @@ export function readUrl(fallbackYear: number): UrlState {
   const place = parsePlace(q.get('ort'));
   const near = q.get('bei');
   const born = parseBorn(q.get('geboren'));
+  const epoch = q.get('epoche');
   const selection: Selection = civ
     ? { kind: 'civ', id: civ }
     : polity
@@ -52,7 +55,9 @@ export function readUrl(fallbackYear: number): UrlState {
           ? { kind: 'place', at: place, ...(near ? { ref: near } : {}) }
           : born !== null
             ? { kind: 'life', born }
-            : null;
+            : epoch
+              ? { kind: 'epoch', id: epoch }
+              : null;
   return { year, selection };
 }
 
@@ -67,6 +72,7 @@ export function writeUrl({ year, selection }: UrlState): void {
     if (selection.ref) q.set('bei', selection.ref);
   }
   if (selection?.kind === 'life') q.set('geboren', String(selection.born));
+  if (selection?.kind === 'epoch') q.set('epoche', selection.id);
   const next = `${window.location.pathname}?${q.toString()}`;
   if (next !== `${window.location.pathname}${window.location.search}`) {
     window.history.replaceState(null, '', next);

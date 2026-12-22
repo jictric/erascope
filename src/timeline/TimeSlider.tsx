@@ -1,7 +1,10 @@
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { ERAS, eraIndex, yearToPos, posToYear } from '../lib/eras';
+import { BAND, bandAt, epochSpan, type Epoch } from '../lib/epochs';
+import { yearToPos, posToYear } from '../lib/eras';
+import { t } from '../lib/history';
 import { tx } from '../lib/lang';
-import { formatYear, MAX_YEAR, MIN_YEAR, parseYear, stepYear } from '../lib/year';
+import { formatYear, formatYearShort, MAX_YEAR, MIN_YEAR, parseYear, stepYear } from '../lib/year';
+import { useWidth } from '../panel/LifeStory';
 
 interface Props {
   year: number;
@@ -21,15 +24,35 @@ interface Props {
   marks?: { key: string; year: number; title: string }[];
   activeMark?: number | null;
   onMark?: (i: number) => void;
-  /** Handy: Abschnitte als schmale Leiste, darunter Anfang, aktueller Abschnitt und Ende; ohne Kurve und Eingabefeld. */
+  /** Handy: Epochen als schmale Leiste, darunter Anfang, aktuelle Epoche und Ende; ohne Kurve und Eingabefeld. */
   compact?: boolean;
+  /** Klick auf eine Epoche unter der Kurve (oder auf dem Handy auf ihren Namen): ihr Panel öffnen. */
+  onEpoch?: (id: string) => void;
 }
+
+/** Die Hauptepochen als Stücke der Reglerbreite, 0 bis 1. */
+const SEGMENTS = BAND.map((e) => ({ e, a: yearToPos(Math.max(MIN_YEAR, e.from)), b: yearToPos(Math.min(MAX_YEAR, e.to)) }));
+
+/** Grob geschätzte Breite eines Namens in Pixeln, samt Rand; genau genug, um zwischen Lang- und Kurzform zu wählen. */
+const textWidth = (s: string) => s.length * 6.8 + 12;
+
+/** Der volle Name, wo er hinpasst, sonst die Kurzform („Hochkulturen“, „Fr. Neuzeit“). */
+function bandLabel(e: Epoch, px: number): string {
+  const full = t(e.name);
+  return textWidth(full) <= px || !e.short ? full : t(e.short);
+}
+
+/** Ein Klick, kein Ziehen: so weit darf sich der Zeiger dabei bewegen. */
+const CLICK_PX = 4;
 
 /** Kurzform für die Marke am Regler: „1250“ oder „500 v. Chr.“. */
 const bubbleText = (y: number) => (y < 0 ? formatYear(y) : String(y));
 
-export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark, compact }: Props) {
+export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark, compact, onEpoch }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [bandRef, bandW] = useWidth<HTMLDivElement>();
+  // Beginnt ein Druck auf einer Epoche und endet fast an derselben Stelle, war es ein Klick auf sie
+  const press = useRef<{ id: string; x: number } | null>(null);
   // Solange jemand tippt, gilt der Entwurf, sonst steht das aktuelle Jahr im Feld
   const [draft, setDraft] = useState<string | null>(null);
   const [inputError, setInputError] = useState(false);
@@ -44,7 +67,7 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
   }, [activity]);
 
   const pos = yearToPos(year);
-  const era = eraIndex(year);
+  const epoch = bandAt(year);
 
   const scrubTo = (e: PointerEvent<HTMLDivElement>) => {
     const rect = trackRef.current!.getBoundingClientRect();
@@ -128,29 +151,57 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
             aria-valuemin={MIN_YEAR}
             aria-valuemax={MAX_YEAR}
             aria-valuenow={year}
-            aria-valuetext={`${formatYear(year)}, ${tx('Abschnitt', 'section')} ${ERAS[era].label}`}
+            aria-valuetext={`${formatYear(year)}, ${t(epoch.name)}`}
             onKeyDown={onKey}
             onPointerDown={(e) => {
               scrubbing.current = true;
+              const id = (e.target as HTMLElement).closest<HTMLElement>('[data-epoch]')?.dataset.epoch;
+              press.current = id && onEpoch && !compact ? { id, x: e.clientX } : null;
               e.currentTarget.setPointerCapture(e.pointerId);
               scrubTo(e);
             }}
             onPointerMove={(e) => scrubbing.current && scrubTo(e)}
-            onPointerUp={() => (scrubbing.current = false)}
-            onPointerCancel={() => (scrubbing.current = false)}
+            onPointerUp={(e) => {
+              scrubbing.current = false;
+              if (press.current && Math.abs(e.clientX - press.current.x) <= CLICK_PX) onEpoch?.(press.current.id);
+              press.current = null;
+            }}
+            onPointerCancel={() => {
+              scrubbing.current = false;
+              press.current = null;
+            }}
           >
             {!compact && (
               <svg className="slider-curve" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
                 <path d={curve} />
               </svg>
             )}
-            <div className="slider-eras" aria-hidden="true">
-              {ERAS.map((e, i) => (
-                <div key={e.label} className={`slider-era${i === era ? ' is-current' : ''}`} style={{ width: `${e.weight}%` }}>
-                  {e.label}
+            <div className="slider-eras" ref={bandRef} aria-hidden="true">
+              {SEGMENTS.map(({ e, a, b }) => (
+                <div
+                  key={e.id}
+                  data-epoch={e.id}
+                  className={`slider-era${e === epoch ? ' is-current' : ''}`}
+                  style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }}
+                  title={
+                    compact
+                      ? undefined
+                      : `${t(e.name)}, ${epochSpan(e)}. ${tx('Klicken für mehr über die Epoche', 'Click for more about the epoch')}`
+                  }
+                >
+                  <span className="slider-era-name">{bandLabel(e, (b - a) * bandW)}</span>
                 </div>
               ))}
             </div>
+            {!compact && (
+              <div className="slider-bounds" aria-hidden="true">
+                {SEGMENTS.slice(1).map(({ e, a }) => (
+                  <span key={e.id} style={{ left: `${a * 100}%` }}>
+                    {formatYearShort(e.from)}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="slider-thumb" style={{ left: `${pos * 100}%` }} aria-hidden="true">
               <div className="slider-bubble" style={{ transform: `translateX(${bubbleShift})` }}>
                 {bubbleText(year)}
@@ -160,7 +211,13 @@ export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, 
           {compact && (
             <div className="slider-ends" aria-hidden="true">
               <span>{formatYear(MIN_YEAR)}</span>
-              <span className="slider-ends-era">{ERAS[era].label}</span>
+              {onEpoch ? (
+                <button type="button" className="slider-ends-era" onClick={() => onEpoch(epoch.id)}>
+                  {t(epoch.name)}
+                </button>
+              ) : (
+                <span className="slider-ends-era">{t(epoch.name)}</span>
+              )}
               <span>{tx('heute', 'today')}</span>
             </div>
           )}

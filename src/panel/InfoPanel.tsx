@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
 import { civDistances, refDistances } from '../lib/distances';
+import { epoch as epochById } from '../lib/epochs';
 import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
@@ -13,6 +14,7 @@ import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
 import { Distances } from './Distances';
+import { EpochView } from './EpochView';
 import { LifeView } from './LifeView';
 import { civOthers, LifeStory, neighborOthers } from './LifeStory';
 import { PlaceView } from './PlaceView';
@@ -27,7 +29,7 @@ interface Props {
   /** Handy: Das Panel ist ein Sheet von unten, eingeklappt (nur der Kopf) oder offen. */
   sheet?: 'peek' | 'full';
   onSheet?: (s: 'peek' | 'full') => void;
-  /** Von hier kam man: eine Lebenszeit, zu der ein Knopf oben zurückführt. */
+  /** Von hier kam man: eine Lebenszeit oder Epoche, zu der ein Knopf oben zurückführt. */
   back?: Selection;
 }
 
@@ -467,7 +469,9 @@ export function InfoPanel(props: Props) {
   const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
   const place = selection?.kind === 'place' ? selection : undefined;
   const life = selection?.kind === 'life' ? selection : undefined;
-  if (!civ && !polity && !r && !place && !life) return null;
+  const ep = selection?.kind === 'epoch' ? epochById(selection.id) : undefined;
+  if (!civ && !polity && !r && !place && !life && !ep) return null;
+  const backEpoch = back?.kind === 'epoch' ? epochById(back.id) : undefined;
   const title = civ
     ? t(civ.name)
     : r
@@ -476,7 +480,9 @@ export function InfoPanel(props: Props) {
         ? polity.label
         : life
           ? tx(`Geboren ${life.born}`, `Born in ${life.born}`)
-          : tx('Wer herrschte hier?', 'Who ruled here?');
+          : ep
+            ? t(ep.name)
+            : tx('Wer herrschte hier?', 'Who ruled here?');
 
   return (
     <aside
@@ -522,6 +528,15 @@ export function InfoPanel(props: Props) {
             {tx(`Geboren ${back.born}`, `Born in ${back.born}`)}
           </button>
         )}
+        {backEpoch && !ep && (
+          <button type="button" className="panel-back" onClick={() => onSelect({ kind: 'epoch', id: backEpoch.id })}>
+            <span aria-hidden="true">←</span>
+            <span className="kind-badge" data-kind="epoch">
+              <KindIcon kind="epoch" size={12} />
+            </span>
+            {t(backEpoch.name)}
+          </button>
+        )}
         {civ ? (
           <CivView civ={civ} {...props} />
         ) : r ? (
@@ -534,6 +549,8 @@ export function InfoPanel(props: Props) {
           <PlaceView at={place.at} refId={place.ref} {...props} />
         ) : life ? (
           <LifeView born={life.born} {...props} />
+        ) : ep ? (
+          <EpochView epoch={ep} {...props} />
         ) : null}
       </div>
     </aside>

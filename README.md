@@ -135,6 +135,12 @@ Erascope opens in the present (2024) and frames the states of that year.
   Pyramid), the new borders since the birth (the Soviet Union into 15 states, the GDR into Germany, South Sudan
   from Sudan, found by laying the map of the birth year over today's) and well-known people who were over 60 at
   the time or were born the same year. What is opened from there leads back with a button at the top.
+- **School epochs:** the slider names the epochs used in school (Frühe Hochkulturen, Antike, Mittelalter, Frühe
+  Neuzeit, Moderne) with the years where they meet; clicking one opens it. The search also finds 16 periods
+  (Steinzeit, Völkerwanderung, Reformation, Industrialisierung, Zeit des Nationalsozialismus …) and words from
+  class ("Ritter", "Germanen", "Kolonialismus"). An epoch's panel explains it in a few sentences, shows the
+  period of the selected year, its periods, key events and people picked by hand, and what existed elsewhere at
+  the time (the Maya during the Middle Ages).
 - **Distances in time:** the panel of a reference point or civilization shows comparisons as small bars. "Was
   näher liegt": Cleopatra lived closer to the World Wide Web than to the Great Pyramid. "Gleich weit zurück":
   for Caesar, Alexander the Great lay as far back as George Washington does for us. "Wie lange": Rome lasted
@@ -152,9 +158,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   and streams.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
   `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`, a lifetime as
-  `?jahr=1990&geboren=1990`).
+  `?jahr=1990&geboren=1990`, an epoch as `?jahr=1200&epoche=mittelalter`).
 - **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or
-  off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the era
+  off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the epoch
   below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up
   opens the full panel from about two fifths of the height, and the map moves the selection above it. Zoom with
   two fingers. In portrait the world is framed up to 1.4 times closer than the width would allow, towards the
@@ -169,6 +175,7 @@ public/data/                built data (sample data included)
 src/data/civilizations.json curated civilizations: phases, peak, region, texts, matching to Cliopatria
 src/data/references.json    reference points: buildings, people, inventions, events
 src/data/chapters.json      key moments for playing as a documentary, each tied to a reference point or civilization
+src/data/epochs.json        school epochs and periods: texts, dates, keywords, key events and people
 src/data/wikidata.json      generated: Wikidata ID, fame (Wikipedia languages), German title
 scripts/wikidata.mjs        fetches src/data/wikidata.json
 scripts/import-refs.mjs     imports well-known events, people, buildings, inventions from Wikidata
@@ -178,6 +185,7 @@ src/theme.ts                map styles Clear, Atlas, Night: colors, fonts, size 
 src/lib/lang.ts             interface language: detection, switch, tx('Deutsch', 'English') for short texts
 src/lib/year.ts             year logic (no year 0), formatting in both languages, parsing input
 src/lib/eras.ts             time slider in era sections, activity curve
+src/lib/epochs.ts           school epochs: on the slider, in the search, key events and people
 src/lib/tones.ts            colors that stay the same per state and differ between neighbors
 src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
@@ -198,16 +206,17 @@ src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, 
 src/search/SearchBox.tsx    search field with results
 src/streams/Streams.tsx     streams view above the time slider
 src/tour/                   playing as a documentary: the loop with stops (useTour) and the caption
-src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
+src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year, epoch)
 src/ui/LangSwitch.tsx       button that switches the language
 src/ui/StyleSwitch.tsx      map style picker with a small preview per style
 src/ui/useMapStyle.ts       hook: redraw when the map style changes
 src/ui/PhoneTools.tsx       phone: search and menu buttons at the top right
-src/timeline/TimeSlider.tsx time slider with era sections
+src/timeline/TimeSlider.tsx time slider with the school epochs
 src/panel/Distances.tsx     distances in time as labelled bars
 src/panel/InfoPanel.tsx     details panel on the right, on phones a sheet from the bottom
 src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries as bars
 src/panel/LifeView.tsx      a lifetime in the panel: strip, events, comparisons, new borders, people
+src/panel/EpochView.tsx     an epoch in the panel: text, periods, key events and people, elsewhere at the time
 src/panel/PlaceView.tsx     a place in the panel: its rulers as a strip and as bars
 ```
 
