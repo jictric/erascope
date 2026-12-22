@@ -272,10 +272,26 @@ Said on 22 December 2026: right now Erascope offers little. You watch and read t
 look at the time slider for a bit, search for a few things, and the search does not find everything because only
 145 reference points are entered.
 
-- Next: close the gap in events. Import well-known events, people, buildings and inventions from Wikidata
-  (about 4,000, chosen by the number of Wikipedia languages), with the Wikidata short description and the
-  Wikipedia extract on click instead of own texts. Script `scripts/import-refs.mjs` (`npm run refs`), queried
-  through QLever because the Wikidata Query Service stops such queries after 60 seconds.
+- Done on 22 December 2026: the gap in events is closed with 2,911 well-known events, people, buildings and
+  inventions from Wikidata (798 events, 1,148 people, 749 buildings, 216 inventions), chosen by the number of
+  Wikipedia languages, with the Wikidata short
+  description and the Wikipedia extract on click instead of own texts. Script `scripts/import-refs.mjs`
+  (`npm run refs`), queried through QLever because the Wikidata Query Service stops such queries after 60
+  seconds.
+- Seen while importing: Wikidata's property for inventions also holds discoveries, so of about 2,000 items
+  with 40 languages most were asteroids, moons, galaxies, chemical elements, islands and countries ("Brasilien,
+  1500"); they are filtered by class now, about 200 real inventions remain. Buildings brought stadiums,
+  airports and modern cities, which are filtered too; ancient cities stay. Dates before Christ are right
+  (Marathon −490, Actium −31): Wikidata counts a year 0, Erascope does not.
+- Seen after importing: the many famous people filled the cards "at the same time" (in 1950 Donald Trump,
+  four years old, came first). People now count from the age of 20, and each further entry of the same kind
+  counts 20 % less, so the kinds mix.
+- Open: earthquakes, volcanic eruptions, floods and spaceflights (the Lisbon earthquake, the Moon landing) are
+  missing. Adding them as further classes, and going down to 30 languages, made the event query so expensive
+  that QLever's budget of 600 seconds per hour ran out; they need their own, smaller query. That would also
+  bring the total closer to the planned 4,000.
+- Open: a few odd inventions remain (red blood cell, natural selection, the semicolon); the imported entries
+  have no `civ`, so they do not appear in a civilization's context.
 - Keep in mind: Erascope needs more things you can do with it and more reasons to come back. Not designed yet;
   collect ideas once the events are in.
 
@@ -440,7 +456,8 @@ Important because Erascope should earn money at some point:
 
 - **Cliopatria** (CC BY 4.0): commercial use allowed with attribution.
 - **Natural Earth:** public domain.
-- **Wikidata** (CC0): free to use, a good source for people and events.
+- **Wikidata** (CC0): free to use, a good source for people and events. The imported reference points come
+  from here (via QLever).
 - **Wikipedia texts** (CC BY-SA): share-alike, anyone who adapts them has to release their version under the
   same license. Better to use own texts for core content.
 - **Wikimedia images:** license varies per image, check each one.

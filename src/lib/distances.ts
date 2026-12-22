@@ -107,6 +107,8 @@ function anchors(): Anchor[] {
     const own = r.sitelinks === undefined;
     const f = fame('ref', r.id);
     if (!own && f < ANCHOR_FAME) continue;
+    // Bei übernommenen Erfindungen geht es im Artikel um die Sache, nicht um den Moment („Fußball“)
+    if (!own && r.kind === 'invention') continue;
     if (r.kind === 'person' ? !own : apart(r.when[0], r.when[1]) > 30) continue;
     list.push({ ref: r, mark: refMark(r), score: f + (own ? OWN_BONUS : 0), home: homeOf(r) });
   }

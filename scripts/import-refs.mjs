@@ -1,0 +1,309 @@
+// Holt bekannte Ereignisse, Personen, Bauwerke und Erfindungen aus Wikidata, damit die Suche mehr findet als
+// die 145 eigenen Bezugspunkte. Bekanntheit ist die Zahl der Wikipedia-Sprachausgaben (Sitelinks).
+//
+//   npm run refs              schreibt public/data/references-wikidata.json; fragt nur ab, was in data/raw/ fehlt
+//   npm run refs -- --refresh  fragt alles neu ab
+//
+// Quelle: Wikidata, CC0. Abgefragt über QLever (Universität Freiburg), weil der Wikidata Query Service
+// solche Abfragen nach 60 Sekunden abbricht. QLever erlaubt 600 Sekunden Rechenzeit je Stunde.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+
+const ENDPOINT = 'https://qlever.dev/api/wikidata';
+const HEADERS = {
+  'User-Agent': 'history-atlas-data/0.1 (Node.js)',
+  Accept: 'application/sparql-results+json',
+  'Content-Type': 'application/x-www-form-urlencoded',
+};
+const RAW = 'data/raw/wikidata-refs';
+const OUT = 'public/data/references-wikidata.json';
+const MIN_YEAR = -3400;
+const MAX_YEAR = 2024;
+
+const PREFIX = `
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX psv: <http://www.wikidata.org/prop/statement/value/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX schema: <http://schema.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+`;
+
+/** Was alle Arten gemeinsam haben: Namen, Kurzbeschreibung, Wikipedia-Titel, deutsche Zweitnamen, Klassen. */
+const COMMON_SELECT = `
+  (MAX(?sl0) AS ?sl) (SAMPLE(?de0) AS ?de) (SAMPLE(?en0) AS ?en) (SAMPLE(?ds0) AS ?desc)
+  (SAMPLE(?wd0) AS ?wde) (SAMPLE(?we0) AS ?wen)
+  (GROUP_CONCAT(DISTINCT ?al; separator="|") AS ?aka) (GROUP_CONCAT(DISTINCT STR(?cls); separator="|") AS ?classes)
+  (GROUP_CONCAT(DISTINCT STR(?flag); separator="|") AS ?flags)`;
+const COMMON_WHERE = `
+  OPTIONAL { ?i rdfs:label ?de0 . FILTER(LANG(?de0) = "de") }
+  OPTIONAL { ?i rdfs:label ?en0 . FILTER(LANG(?en0) = "en") }
+  OPTIONAL { ?i schema:description ?ds0 . FILTER(LANG(?ds0) = "de") }
+  OPTIONAL { ?a1 schema:about ?i ; schema:isPartOf <https://de.wikipedia.org/> ; schema:name ?wd0 }
+  OPTIONAL { ?a2 schema:about ?i ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?we0 }
+  OPTIONAL { ?i skos:altLabel ?al . FILTER(LANG(?al) = "de") }
+  OPTIONAL { ?i wdt:P31 ?cls }`;
+
+/** Ort samt deutschem Namen über eine Eigenschaft, z. B. Geburtsort. */
+const place = (prop, key) => `
+  OPTIONAL { ?i wdt:${prop} ?${key}x . ?${key}x wdt:P625 ?${key}c0 .
+    OPTIONAL { ?${key}x rdfs:label ?${key}l0 . FILTER(LANG(?${key}l0) = "de") } }`;
+const placeSelect = (key) => `(SAMPLE(?${key}c0) AS ?${key}c) (SAMPLE(?${key}l0) AS ?${key}l)`;
+
+/** Datum mit Genauigkeit (9 = Jahr, 8 = Jahrzehnt, 7 = Jahrhundert). */
+const dated = (prop, key) => `?i p:${prop}/psv:${prop} [ wikibase:timeValue ?${key}0 ; wikibase:timePrecision ?${key}p0 ] .`;
+
+// Wurzelklassen der Ereignisse; Unterklassen zählen mit
+const EVENT_ROOTS = {
+  Q198: 'Krieg',
+  Q178561: 'Schlacht',
+  Q188055: 'Belagerung',
+  Q645883: 'Militäroperation',
+  Q467011: 'Invasion',
+  Q10931: 'Revolution',
+  Q124734: 'Aufstand',
+  Q45382: 'Staatsstreich',
+  Q131569: 'Vertrag',
+  Q3839081: 'Katastrophe',
+  Q44512: 'Epidemie',
+  Q3199915: 'Massaker',
+  Q2223653: 'Anschlag',
+  Q3882219: 'Attentat',
+  Q2401485: 'Expedition',
+  Q273120: 'Protest',
+  Q13418847: 'historisches Ereignis',
+};
+
+/**
+ * Oberklassen, die bei einer Art aussortiert werden (oder bei Siedlungen nur unter Bedingungen bleiben).
+ * Die Abfrage meldet je Eintrag, unter welche davon er fällt; entschieden wird erst in toRef, so lässt sich
+ * die Auswahl ändern, ohne neu abzufragen.
+ */
+const FLAGS = {
+  event: {},
+  person: {},
+  building: {
+    Q486972: 'Siedlung',
+    Q839954: 'Ausgrabungsstätte',
+    Q15661340: 'antike Stadt',
+    Q148837: 'Polis',
+    Q483110: 'Stadion',
+    Q1076486: 'Sportstätte',
+    Q2338524: 'Rennstrecke',
+    Q1248784: 'Flughafen',
+    Q62447: 'Flugplatz',
+    Q6256: 'Land',
+    Q3624078: 'souveräner Staat',
+    Q3024240: 'Mikronation',
+  },
+  invention: {
+    Q6999: 'Himmelskörper',
+    Q8928: 'Sternbild',
+    Q11344: 'chemisches Element',
+    Q618123: 'geografisches Objekt',
+    Q2221906: 'geografischer Ort',
+    Q82794: 'Region',
+    Q56061: 'Verwaltungseinheit',
+    Q6256: 'Land',
+    Q16521: 'Taxon',
+    Q22675015: 'Teilchenart',
+    Q43116: 'Elementarteilchen',
+    Q17737: 'Theorie',
+  },
+};
+
+/** Fragt ab, unter welche der Oberklassen einer Art ein Eintrag fällt. */
+const flagWhere = (kind) =>
+  Object.keys(FLAGS[kind]).length
+    ? `OPTIONAL { VALUES ?flag { ${Object.keys(FLAGS[kind]).map((q) => `wd:${q}`).join(' ')} } ?i wdt:P31/wdt:P279* ?flag }`
+    : '';
+
+const QUERIES = {
+  event: `SELECT ?i ${COMMON_SELECT}
+  (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp) (MAX(?e0) AS ?end)
+  (SAMPLE(?c0) AS ?c) ${placeSelect('loc')} ${placeSelect('cty')}
+WHERE {
+  VALUES ?root { ${Object.keys(EVENT_ROOTS).map((q) => `wd:${q}`).join(' ')} }
+  ?i wdt:P31/wdt:P279* ?root .
+  ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 40)
+  { ${dated('P585', 't')} } UNION { ${dated('P580', 't')} }
+  OPTIONAL { ?i wdt:P582 ?e0 }
+  OPTIONAL { ?i wdt:P625 ?c0 }
+  ${place('P276', 'loc')}
+  ${place('P17', 'cty')}
+  ${COMMON_WHERE}
+} GROUP BY ?i`,
+
+  person: `SELECT ?i ${COMMON_SELECT}
+  (MIN(?b0) AS ?t) (MIN(?bp0) AS ?tp) (MIN(?d0) AS ?end)
+  ${placeSelect('born')} ${placeSelect('died')} ${placeSelect('cit')}
+WHERE {
+  ?i wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 100)
+  ${dated('P569', 'b')}
+  OPTIONAL { ?i wdt:P570 ?d0 }
+  ${place('P19', 'born')}
+  ${place('P20', 'died')}
+  ${place('P27', 'cit')}
+  ${COMMON_WHERE}
+} GROUP BY ?i`,
+
+  building: `SELECT ?i ${COMMON_SELECT}
+  (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp)
+  (SAMPLE(?c0) AS ?c) ${placeSelect('adm')} ${placeSelect('cty')}
+WHERE {
+  VALUES ?root { wd:Q811979 wd:Q839954 }
+  ?i wdt:P31/wdt:P279* ?root .
+  ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 40)
+  ${dated('P571', 't')}
+  ?i wdt:P625 ?c0 .
+  ${place('P131', 'adm')}
+  ${place('P17', 'cty')}
+  ${flagWhere('building')}
+  ${COMMON_WHERE}
+} GROUP BY ?i`,
+
+  invention: `SELECT ?i ${COMMON_SELECT}
+  (MIN(?t0) AS ?t) (MIN(?tp0) AS ?tp)
+  (SAMPLE(?c0) AS ?c) ${placeSelect('by')} ${placeSelect('orig')}
+WHERE {
+  ?i wikibase:sitelinks ?sl0 . FILTER(?sl0 >= 40)
+  ${dated('P575', 't')}
+  OPTIONAL { ?i wdt:P625 ?c0 }
+  OPTIONAL { ?i wdt:P61/wdt:P19 ?byx . ?byx wdt:P625 ?byc0 .
+    OPTIONAL { ?byx rdfs:label ?byl0 . FILTER(LANG(?byl0) = "de") } }
+  ${place('P495', 'orig')}
+  ${flagWhere('invention')}
+  ${COMMON_WHERE}
+} GROUP BY ?i`,
+};
+
+async function query(kind) {
+  const file = `${RAW}/${kind}.json`;
+  if (existsSync(file) && !process.argv.includes('--refresh')) return JSON.parse(readFileSync(file, 'utf8'));
+  const t0 = Date.now();
+  const res = await fetch(ENDPOINT, { method: 'POST', headers: HEADERS, body: new URLSearchParams({ query: PREFIX + QUERIES[kind] }) });
+  if (!res.ok) throw new Error(`${kind}: HTTP ${res.status} ${(await res.text()).slice(0, 400)}`);
+  const j = await res.json();
+  const rows = j.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
+  mkdirSync(RAW, { recursive: true });
+  writeFileSync(file, JSON.stringify(rows));
+  console.log(`${kind}: ${rows.length} Zeilen in ${Math.round((Date.now() - t0) / 1000)} s`);
+  return rows;
+}
+
+/**
+ * Jahr aus einem Wikidata-Datum. Die RDF-Ausgabe zählt wie XSD 1.1 mit einem Jahr 0 (= 1 v. Chr.):
+ * „-0043-03-15“ ist der 15. März 44 v. Chr. Erascope kennt kein Jahr 0.
+ */
+export function yearOf(value) {
+  const m = /^(-?)(\d+)-/.exec(value ?? '');
+  if (!m) return null;
+  const astro = Number(m[2]) * (m[1] ? -1 : 1);
+  return astro <= 0 ? astro - 1 : astro;
+}
+
+/** „Point(13.4 52.5)“ → [13.4, 52.5], auf zwei Nachkommastellen. */
+function lonLat(wkt) {
+  const m = /Point\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/i.exec(wkt ?? '');
+  if (!m) return null;
+  return [Math.round(Number(m[1]) * 100) / 100, Math.round(Number(m[2]) * 100) / 100];
+}
+
+const qid = (uri) => uri.slice(uri.lastIndexOf('/') + 1);
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** Der erste Ort mit Koordinaten; als Name der erste deutsche Ortsname, etwa der des Landes. */
+function firstPlace(row, keys) {
+  for (const k of keys) {
+    const at = lonLat(row[`${k}c`]);
+    if (at) return { at, name: row[`${k}l`] ?? keys.map((x) => row[`${x}l`]).find(Boolean) };
+  }
+  return null;
+}
+
+const PLACES = {
+  event: ['', 'loc', 'cty'],
+  person: ['born', 'died', 'cit'],
+  building: ['', 'adm', 'cty'],
+  invention: ['', 'by', 'orig'],
+};
+
+/** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
+const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
+
+/** Ob ein Eintrag zu seiner Art passt: keine Stadien und heutigen Städte als Bauwerk, keine Planeten als Erfindung. */
+function fits(kind, row, start) {
+  const flags = new Set((row.flags ?? '').split('|').filter(Boolean).map(qid));
+  if (kind === 'invention') return flags.size === 0;
+  if (kind === 'building') {
+    // Über Unterklassen gilt fast jede Stadt irgendwie als Ausgrabungsstätte, darum zählen hier nur die
+    // direkten Klassen: Antike Städte (Troja, Karthago, Alexandria) bleiben, heutige Städte nicht
+    const classes = (row.classes ?? '').split('|').map(qid);
+    const ancient = start < 1000 && ANCIENT.some((q) => classes.includes(q));
+    if (flags.has('Q486972') && !ancient) return false;
+    return !['Q483110', 'Q1076486', 'Q2338524', 'Q1248784', 'Q62447', 'Q6256', 'Q3624078', 'Q3024240'].some((q) => flags.has(q));
+  }
+  return true;
+}
+
+function toRef(kind, row, curated) {
+  const id = qid(row.i);
+  if (curated.has(id)) return null;
+  const name = row.de ?? row.en;
+  if (!name || /^Q\d+$/.test(name)) return null;
+  const start = yearOf(row.t);
+  if (start === null || start < MIN_YEAR || start > MAX_YEAR || !fits(kind, row, start)) return null;
+  // Personen ab 1961 sind (noch) keine Geschichte, sonst füllen Sportler und Stars die Gegenwart
+  if (kind === 'person' && start > 1960) return null;
+  // Ohne Todesjahr lebt eine Person noch, außer sie ist vor 1900 geboren: Dann fehlt nur die Angabe
+  if (kind === 'person' && !row.end && start < 1900) return null;
+  let end = kind === 'person' ? (yearOf(row.end) ?? MAX_YEAR) : (yearOf(row.end) ?? start);
+  if (end < start) end = start;
+  end = Math.min(end, MAX_YEAR);
+  const where = firstPlace(row, PLACES[kind]);
+  if (!where) return null;
+  const precision = Number(row.tp ?? 9);
+  // Gröber als ein Jahrhundert sagt das Jahr zu wenig
+  if (precision < 7) return null;
+  const aka = (row.aka ?? '')
+    .split('|')
+    .filter((a) => a && a !== name && a.length <= 40)
+    .slice(0, 4);
+  return {
+    id,
+    kind,
+    name: row.en && row.en !== name ? { de: name, en: row.en } : { de: name },
+    ...(aka.length ? { aka } : {}),
+    when: [start, end],
+    ...(precision < 9 ? { approx: true } : {}),
+    at: where.at,
+    place: { de: where.name ?? '' },
+    text: { de: cap(row.desc ?? '') },
+    wiki: { ...(row.wen ? { en: row.wen } : {}), ...(row.wde ? { de: row.wde } : {}) },
+    sitelinks: Number(row.sl),
+  };
+}
+
+const curated = new Set(Object.values(JSON.parse(readFileSync('src/data/wikidata.json', 'utf8'))).map((e) => e.qid));
+const out = [];
+const seen = new Set();
+for (const kind of ['event', 'person', 'building', 'invention']) {
+  const rows = await query(kind);
+  let n = 0;
+  for (const row of rows) {
+    const r = toRef(kind, row, curated);
+    if (!r || seen.has(r.id)) continue;
+    seen.add(r.id);
+    out.push(r);
+    n++;
+  }
+  console.log(`${kind}: ${n} von ${rows.length} übernommen`);
+}
+out.sort((a, b) => b.sitelinks - a.sitelinks);
+writeFileSync(OUT, JSON.stringify(out));
+console.log(`${out.length} Einträge → ${OUT} (${Math.round(JSON.stringify(out).length / 1024)} kB)`);

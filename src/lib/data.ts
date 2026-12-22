@@ -3,7 +3,7 @@ import type { Feature, Geometry, Position } from 'geojson';
 import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
 import { assignTones, type ToneNode } from './tones';
-import { civs as civData, type CivData } from './history';
+import { addRefs, civs as civData, type CivData, type Ref } from './history';
 import { displayName } from './names';
 import { anyToFeatures } from './topo';
 import { overlap } from './year';
@@ -249,12 +249,15 @@ async function fetchJson(url: string): Promise<unknown | null> {
 
 export async function loadAtlas(): Promise<Atlas> {
   const base = import.meta.env.BASE_URL;
-  const [real, land, lakes] = await Promise.all([
+  const [real, land, lakes, imported] = await Promise.all([
     fetchJson(`${base}data/polities.json`),
     fetchJson(landUrl),
     // Ohne Seen geht es auch: Dann liegen dort graue Flecken
     fetchJson(`${base}data/lakes.json`).catch(() => null),
+    // Ohne Import gibt es nur die eigenen Bezugspunkte
+    fetchJson(`${base}data/references-wikidata.json`).catch(() => null),
   ]);
+  if (Array.isArray(imported)) addRefs(imported as Ref[]);
   if (!land) throw new Error('Küstenlinien (world-atlas) konnten nicht geladen werden.');
   if (real) return buildAtlas(real, land, false, lakes);
   const sample = await fetchJson(`${base}data/sample-polities.json`);

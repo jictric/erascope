@@ -306,7 +306,8 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
     <>
       <header className="panel-head">
         <span className="panel-eyebrow">
-          {t(KIND_NAMES[r.kind])} · {t(r.place)}
+          {t(KIND_NAMES[r.kind])}
+          {t(r.place) && ` · ${t(r.place)}`}
         </span>
         <h2>
           <span className="kind-badge lg" data-kind={r.kind}>
@@ -319,7 +320,7 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {length > 0 && ` · ${r.approx ? 'ca. ' : ''}${formatNumber(length)} Jahre`}
         </p>
       </header>
-      <p className="panel-text">{t(r.text)}</p>
+      {t(r.text) && <p className="panel-text">{t(r.text)}</p>}
       <div className="panel-now-box">
         <span className="panel-now-label">Im Jahr {formatYear(year)}</span>
         <p>{refNow(r, year)}</p>

@@ -138,10 +138,21 @@ export interface WikidataEntry {
 const wikidata = wikidataJson as Record<string, WikidataEntry>;
 
 export const civs = civsJson as CivData[];
-export const refs = refsJson as Ref[];
+/** Die eigenen Bezugspunkte; die aus Wikidata kommen mit `addRefs` dazu, sobald sie geladen sind. */
+export const refs: Ref[] = [...(refsJson as Ref[])];
 
 const civById = new Map(civs.map((c) => [c.id, c]));
 const refById = new Map(refs.map((r) => [r.id, r]));
+
+/** Bezugspunkte aus dem Wikidata-Import dazunehmen. Eigene gehen vor. */
+export function addRefs(list: Ref[]): void {
+  for (const r of list) {
+    if (refById.has(r.id)) continue;
+    refs.push(r);
+    refById.set(r.id, r);
+  }
+  index = null;
+}
 
 export const civ = (id: string) => civById.get(id);
 export const ref = (id: string) => refById.get(id);
@@ -152,7 +163,7 @@ export function wikidataFor(kind: 'civ' | 'ref', id: string): WikidataEntry | un
 
 /** Bekanntheit: Zahl der Wikipedia-Sprachen. Fehlt der Wert, zählt der Eintrag als wenig bekannt. */
 export function fame(kind: 'civ' | 'ref', id: string): number {
-  return wikidataFor(kind, id)?.sitelinks ?? 0;
+  return wikidataFor(kind, id)?.sitelinks ?? (kind === 'ref' ? refById.get(id)?.sitelinks : undefined) ?? 0;
 }
 
 /** Deutscher Wikipedia-Titel: von Hand gesetzt oder aus Wikidata. */
