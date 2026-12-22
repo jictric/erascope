@@ -102,10 +102,24 @@ Erascope opens in the present (2024) and frames the states of that year.
 - **Click a state:** the panel on the right shows its time span, its area in the selected year, the
   civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
   a short Wikipedia extract and its life story (see below). Picking a civilization there flies the map to it.
-- **Wikipedia extracts** show their first whole sentences, about four lines, with "Weiterlesen" for the rest
-  (`teaser` in `src/lib/wiki.ts`, which does not end a sentence at "bzw.", "8." or "Osman I."). Where there is
-  no own text, for states and imported reference points, the extract stands right under the title; for
-  civilizations and curated points it closes the panel.
+- **Wikipedia text** shows its first whole sentences, about four lines (`teaser` in `src/lib/wiki.ts`, which does
+  not end a sentence at "bzw.", "8." or "Osman I."). "Weiterlesen" shows the whole introduction of the article,
+  usually two to nine times as long as the extract, fetched when the panel opens. For states and reference points
+  the text stands under the title; a civilization shows it after its phases, under "Aus Wikipedia".
+- **Pictures:** the panel of a civilization, state or reference point shows the article's lead image under the
+  title and up to eight more images from the article as a strip ("Bilder"). A click shows an image large over
+  the map with its caption, the arrows or the buttons go through all of them, Esc or a click beside it closes.
+  Under each image: who made it and the licence, linked to the file on Commons. Only files from Wikimedia
+  Commons are shown, so nothing the English Wikipedia may only show as a quotation (`src/lib/media.ts`). For
+  public-domain images the creator is only named when the line is short like a name, since Commons often has a
+  description there instead.
+- **Fact file ("Steckbrief"):** from Wikidata, by kind (`src/lib/facts.ts`). People: born in, died in,
+  occupation, offices, notable works, awards, parents. Events: place, participants, winner, part of, cause,
+  effects, deaths. Buildings: place, architect, commissioned by, style, height, part of, events. Inventions:
+  inventor, origin. States and civilizations: capital, government, languages, religion, currency, preceded by,
+  succeeded by. Values the atlas knows are links; if the selected year lies outside their time, the year moves
+  to the nearest year within it, so "Nachfolger: Ostfrankenreich" from 800 opens East Francia in 850 on the map.
+  Values without a name in the interface language are left out rather than mixing languages.
 - **Life story:** the panel of a civilization or state shows its area over time from Cliopatria, with the
   largest extent marked ("Am größten 117: 5,3 Mio. km²"), a civilization's curated peak as a light band and the
   selected year as a blue line. A line under the heading says how to read it. Hovering reads off area, year
@@ -210,6 +224,8 @@ src/lib/place.ts            who ruled here: all states that covered a place over
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (interface language first, the other as fallback)
+src/lib/media.ts            pictures from the article: lead image, gallery, sizes, creator and licence from Commons
+src/lib/facts.ts            fact file from Wikidata per kind, values that lead to entries of the atlas
 src/lib/url.ts              year and selection in the address
 src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, cards)
 src/search/SearchBox.tsx    search field with results
@@ -227,6 +243,7 @@ src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries 
 src/panel/LifeView.tsx      a lifetime in the panel: strip, events, comparisons, new borders, people
 src/panel/EpochView.tsx     an epoch in the panel: text, periods, key events and people, elsewhere at the time
 src/panel/PlaceView.tsx     a place in the panel: its rulers as a strip and as bars
+src/panel/WikiMore.tsx      lead image, Wikipedia text, fact file, gallery and the large image view
 ```
 
 ## Civilizations and reference points
@@ -308,7 +325,10 @@ How school licences for learning apps work and what could fit Erascope: [SCHOOLS
   Databank, CC BY 4.0 – the attribution is shown in the time slider.
 - Coastlines: Natural Earth (public domain) via the `world-atlas` package. Lakes: Natural Earth (public domain).
 - Font: Inter (SIL Open Font License) via Fontsource, self-hosted.
-- Short texts in the panel: Wikipedia, CC BY-SA, fetched live.
+- Texts in the panel: Wikipedia, CC BY-SA, fetched live.
+- Pictures in the panel: Wikimedia Commons, each under its own licence (named under the image, with a link to the
+  file page), loaded live from the Wikimedia servers like the texts.
+- Fact file: [Wikidata](https://www.wikidata.org), CC0, fetched live.
 - Fame and German article titles: [Wikidata](https://www.wikidata.org), CC0.
 - Imported reference points (names, dates, places, short descriptions): Wikidata, CC0, queried through
   [QLever](https://qlever.dev).

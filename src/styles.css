@@ -985,6 +985,270 @@ button {
   text-decoration: underline;
 }
 
+/* Titelbild unter dem Kopf: ganz zu sehen, nicht beschnitten (Münzen, Karten, Bildnisse), auf ruhigem Grund */
+.wiki-lead {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wiki-lead button {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hover);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.wiki-lead img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  animation: fade-in 240ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wiki-credit {
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiki-credit:hover {
+  text-decoration: underline;
+}
+
+.panel-wiki .panel-h3 {
+  margin-bottom: 6px;
+}
+
+/* Steckbrief: Name links, Werte rechts, Werte aus dem Atlas als Links */
+.fact-sheet {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(92px, auto) 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.fact-sheet > div {
+  display: contents;
+}
+
+.fact-sheet dt {
+  color: var(--muted);
+}
+
+.fact-sheet dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.fact-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fact-link:hover {
+  text-decoration: underline;
+}
+
+.fact-source {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.fact-source:hover {
+  text-decoration: underline;
+}
+
+/* Galerie: eine Leiste zum Wischen, gleich hohe Vorschaubilder */
+.gallery-count {
+  margin-left: 4px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.gallery {
+  display: flex;
+  gap: 8px;
+  margin: 6px -20px 0;
+  padding: 0 20px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.gallery li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.gallery button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hover);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.gallery img {
+  display: block;
+  width: 112px;
+  height: 84px;
+  object-fit: cover;
+}
+
+.gallery button:focus-visible,
+.wiki-lead button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Großansicht über allem: dunkler Grund, Bild ganz, darunter Unterschrift und Urheber */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 56px 64px 24px;
+  background: rgba(10, 13, 20, 0.94);
+  animation: fade-in 160ms ease-out;
+}
+
+.lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(1100px, 100%);
+  max-height: 100%;
+}
+
+.lightbox-figure img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 200px);
+  max-height: calc(100dvh - 200px);
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lightbox-figure figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 640px;
+  text-align: center;
+}
+
+.lightbox-caption {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #f3f4f6;
+}
+
+.lightbox-meta {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.lightbox-meta .wiki-credit {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.lightbox-close,
+.lightbox-nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.lightbox-close {
+  top: 12px;
+  right: 12px;
+}
+
+.lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-nav.is-prev {
+  left: 12px;
+}
+
+.lightbox-nav.is-next {
+  right: 12px;
+}
+
+/* Auf dem Handy: Bild über die ganze Breite, Blättern unten */
+@media (max-width: 640px) {
+  .lightbox {
+    padding: 60px 12px 84px;
+  }
+
+  .lightbox-nav {
+    top: auto;
+    bottom: 20px;
+    transform: none;
+  }
+
+  .lightbox-nav.is-prev {
+    left: calc(50% - 56px);
+  }
+
+  .lightbox-nav.is-next {
+    right: calc(50% - 56px);
+  }
+}
+
 /* „Weiterlesen“ am Ende des eingeklappten Kurztexts, im Fluss des Satzes */
 .panel-more {
   padding: 0;
@@ -2472,6 +2736,12 @@ button.slider-ends-era {
 }
 
 /* Die Knöpfe liegen auf einer weißen Fläche, darunter scrollt der Inhalt durch */
+/* Im Sheet ist der Rand schmaler: Die Bildleiste reicht genau bis an den Rand */
+.panel.sheet .gallery {
+  margin-inline: -16px;
+  padding-inline: 16px;
+}
+
 .sheet-actions {
   position: absolute;
   top: 14px;

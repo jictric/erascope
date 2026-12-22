@@ -1,11 +1,18 @@
 // Kurztexte aus Wikipedia: bevorzugt der Artikel in der Sprache der Oberfläche, sonst der in der anderen.
 import { LANG, type Lang } from './lang';
+import { leadPicture, type Picture } from './media';
 
 export interface Summary {
   title: string;
+  /** Titel, wie ihn die Schnittstellen erwarten: mit Unterstrichen. */
+  key: string;
   extract: string;
   url: string;
   lang: 'de' | 'en';
+  /** Wikidata-ID des gefundenen Artikels. */
+  qid?: string;
+  /** Das Bild, das Wikipedia für den Artikel zeigt, nur von Wikimedia Commons. */
+  image?: Picture;
 }
 
 export interface WikiRef {
@@ -25,9 +32,12 @@ async function fetchSummary(lang: 'de' | 'en', title: string): Promise<Summary |
   if (!j.extract) return null;
   return {
     title: j.title,
+    key: j.titles?.canonical ?? title.replace(/ /g, '_'),
     extract: j.extract,
     url: j.content_urls?.desktop?.page ?? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
     lang,
+    qid: j.wikibase_item,
+    image: leadPicture(j.thumbnail, j.originalimage),
   };
 }
 
@@ -112,4 +122,41 @@ export function wikiSummary(ref: WikiRef, lang: Lang = LANG): Promise<Summary | 
     cache.set(key, p);
   }
   return p;
+}
+
+const intros = new Map<string, Promise<string[] | null>>();
+
+/**
+ * Die ganze Einleitung des Artikels als Absätze, für „Weiterlesen“. Der Kurztext ist nur ihr erster Absatz; die
+ * Einleitung ist meist zwei- bis neunmal so lang. Null, wenn sie nicht mehr sagt als der Kurztext.
+ */
+export function wikiIntro(s: Summary): Promise<string[] | null> {
+  const key = `${s.lang}|${s.key}`;
+  let p = intros.get(key);
+  if (!p) {
+    p = (async () => {
+      try {
+        const res = await fetch(
+          `https://${s.lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1` +
+            `&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(s.key.replace(/_/g, ' '))}`,
+        );
+        if (!res.ok) return null;
+        const j = await res.json();
+        return introParagraphs(j.query?.pages?.[0]?.extract ?? '', s.extract);
+      } catch {
+        return null;
+      }
+    })();
+    intros.set(key, p);
+  }
+  return p;
+}
+
+/** Absätze der Einleitung; null, wenn sie kaum länger ist als der Kurztext. */
+export function introParagraphs(text: string, extract: string): string[] | null {
+  const paras = text
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return paras.join(' ').length > extract.length + 40 ? paras : null;
 }

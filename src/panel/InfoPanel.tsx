@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
 import { civDistances, refDistances } from '../lib/distances';
 import { epoch as epochById } from '../lib/epochs';
+import { qidOf } from '../lib/facts';
 import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
 import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
-import { teaser, wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
 import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
@@ -18,6 +18,7 @@ import { EpochView } from './EpochView';
 import { LifeView } from './LifeView';
 import { civOthers, LifeStory, neighborOthers } from './LifeStory';
 import { PlaceView } from './PlaceView';
+import { FactSheet, Gallery, LeadImage, Lightbox, useWiki, WikiText } from './WikiMore';
 
 interface Props {
   atlas: Atlas;
@@ -31,54 +32,6 @@ interface Props {
   onSheet?: (s: 'peek' | 'full') => void;
   /** Von hier kam man: eine Lebenszeit oder Epoche, zu der ein Knopf oben zurückführt. */
   back?: Selection;
-}
-
-function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: boolean } {
-  const [state, setState] = useState<{ summary: Summary | null; loading: boolean }>({ summary: null, loading: false });
-  const key = ref ? `${ref.deTitle}|${ref.wikidata}|${ref.enTitle}` : '';
-  useEffect(() => {
-    if (!ref) {
-      setState({ summary: null, loading: false });
-      return;
-    }
-    let alive = true;
-    setState({ summary: null, loading: true });
-    wikiSummary(ref).then((summary) => alive && setState({ summary, loading: false }));
-    return () => {
-      alive = false;
-    };
-  }, [key]);
-  return state;
-}
-
-/** Der Kurztext aus Wikipedia, lange Texte erst mit ihren ersten Sätzen und „Weiterlesen“. */
-function WikiBlock({ refInfo }: { refInfo: WikiRef | null }) {
-  const { summary, loading } = useSummary(refInfo);
-  // Aufgeklappt gilt nur für diesen Artikel: Beim nächsten steht wieder der Anfang da
-  const [openUrl, setOpenUrl] = useState<string | null>(null);
-  if (loading) return <p className="panel-muted">{tx('Lade Kurztext aus Wikipedia …', 'Loading extract from Wikipedia …')}</p>;
-  if (!summary) return null;
-  const short = teaser(summary.extract);
-  const folds = short !== summary.extract;
-  const open = openUrl === summary.url;
-  return (
-    <div className="panel-wiki">
-      <p>
-        {open || !folds ? summary.extract : short}
-        {folds && (
-          <>
-            {' '}
-            <button type="button" className="panel-more" aria-expanded={open} onClick={() => setOpenUrl(open ? null : summary.url)}>
-              {open ? tx('Weniger', 'Less') : tx('Weiterlesen', 'Read more')}
-            </button>
-          </>
-        )}
-      </p>
-      <a href={summary.url} target="_blank" rel="noreferrer">
-        Wikipedia{summary.lang !== LANG ? tx(' (englisch)', ' (German)') : ''}: {summary.title} ↗
-      </a>
-    </div>
-  );
 }
 
 function Facts({ items }: { items: [string, string][] }) {
@@ -134,6 +87,8 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   const distances = useMemo(() => civDistances(civ), [civ]);
   const story = useMemo(() => civStory(civ, atlas.rows), [civ, atlas.rows]);
   const others = useMemo(() => civOthers(contemporaries(atlas.civs, civ.from, civ.to, civ.id)), [civ, atlas.civs]);
+  const qid = qidOf('civ', civ.id);
+  const wiki = useWiki({ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en, wikidata: qid });
   return (
     <>
       <header className="panel-head">
@@ -149,6 +104,7 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
           {formatNumber(duration(civ))} {tx('Jahre', 'years')}
         </p>
       </header>
+      <LeadImage wiki={wiki} />
       <p className="panel-text">{t(civ.summary)}</p>
       <Facts
         items={[
@@ -188,6 +144,17 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         </button>
       )}
       <Phases civ={civ} year={year} onYear={onYear} />
+      <WikiText wiki={wiki} heading />
+      <FactSheet
+        qid={qid ?? wiki.summary?.qid}
+        kind="state"
+        skip={civ.capital ? ['P36'] : []}
+        atlas={atlas}
+        year={year}
+        current={{ kind: 'civ', id: civ.id }}
+        onSelect={onSelect}
+        onYear={onYear}
+      />
       <LifeStory
         story={story}
         tone={civ.tone}
@@ -199,8 +166,9 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         others={others}
         onSelect={onSelect}
       />
+      <Gallery wiki={wiki} />
       <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
-      <WikiBlock refInfo={{ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en }} />
+      <Lightbox wiki={wiki} />
     </>
   );
 }
@@ -296,6 +264,7 @@ function Ties({ polity, atlas, onSelect }: { polity: Polity; atlas: Atlas; onSel
 function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Props, 'selection'>) {
   const rel = polity.relation!;
   const sides = [rel.a, rel.b].map((n) => atlas.polities.get(n)).filter((p): p is Polity => Boolean(p));
+  const wiki = useWiki({ wikidata: polity.wikidata, enTitle: polity.wikipedia });
   return (
     <>
       <header className="panel-head">
@@ -320,7 +289,7 @@ function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Pro
           </span>
         </button>
       ))}
-      <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
+      <WikiText wiki={wiki} />
     </>
   );
 }
@@ -337,9 +306,8 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   const length = yearsBetween(r.when[0], r.when[1]);
   const inside = r.when[0] <= year && year <= r.when[1];
   const distances = useMemo(() => refDistances(r), [r]);
-  const wiki = <WikiBlock refInfo={{ deTitle: deTitle('ref', r), enTitle: r.wiki.en }} />;
-  // Aus Wikidata kommt nur eine Zeile Beschreibung: Dann erklärt Wikipedia gleich darunter, was es ist
-  const lead = r.sitelinks !== undefined || !t(r.text);
+  const qid = qidOf('ref', r.id);
+  const wiki = useWiki({ deTitle: deTitle('ref', r), enTitle: r.wiki.en, wikidata: qid });
   return (
     <>
       <header className="panel-head">
@@ -358,8 +326,18 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
           {length > 0 && ` · ${r.approx ? CIRCA[LANG] : ''}${formatNumber(length)} ${tx('Jahre', 'years')}`}
         </p>
       </header>
+      <LeadImage wiki={wiki} />
       {t(r.text) && <p className="panel-text">{t(r.text)}</p>}
-      {lead && wiki}
+      <WikiText wiki={wiki} />
+      <FactSheet
+        qid={qid ?? wiki.summary?.qid}
+        kind={r.kind}
+        atlas={atlas}
+        year={year}
+        current={{ kind: 'ref', id: r.id }}
+        onSelect={onSelect}
+        onYear={onYear}
+      />
       <div className="panel-now-box">
         <span className="panel-now-label">{tx(`Im Jahr ${formatYear(year)}`, `In ${formatYear(year)}`)}</span>
         <p>{refNow(r, year)}</p>
@@ -391,9 +369,10 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
         </span>
         {tx('Wer herrschte hier?', 'Who ruled here?')}
       </button>
+      <Gallery wiki={wiki} />
       <Distances list={distances} since={mid} current={{ kind: 'ref', id: r.id }} onSelect={onSelect} />
       <SameTime year={mid} exclude={`ref:${r.id}`} onSelect={onSelect} />
-      {!lead && wiki}
+      <Lightbox wiki={wiki} />
     </>
   );
 }
@@ -414,6 +393,7 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
   }, [polity, atlas]);
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
   const exists = polity.from <= year && year <= polity.to;
+  const wiki = useWiki({ wikidata: polity.wikidata, enTitle: polity.wikipedia });
   return (
     <>
       <header className="panel-head">
@@ -427,6 +407,7 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         </p>
         {polity.label !== polity.name.replace(/^\((.*)\)$/, '$1') && <p className="panel-formal">{polity.name}</p>}
       </header>
+      <LeadImage wiki={wiki} />
       {civ && (
         <button type="button" className="panel-chip" onClick={() => onSelect({ kind: 'civ', id: civ.id })}>
           <span className="swatch" style={{ background: swatchFor(civ.tone) }} />
@@ -436,7 +417,16 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
           </span>
         </button>
       )}
-      <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
+      <WikiText wiki={wiki} />
+      <FactSheet
+        qid={polity.wikidata ?? wiki.summary?.qid}
+        kind="state"
+        atlas={atlas}
+        year={year}
+        current={{ kind: 'polity', name: polity.name }}
+        onSelect={onSelect}
+        onYear={onYear}
+      />
       <Facts
         items={[
           [
@@ -456,6 +446,8 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         onSelect={onSelect}
       />
       <Ties polity={polity} atlas={atlas} onSelect={onSelect} />
+      <Gallery wiki={wiki} />
+      <Lightbox wiki={wiki} />
     </>
   );
 }
@@ -486,6 +478,13 @@ export function InfoPanel(props: Props) {
   const { atlas, selection, onSelect, sheet, onSheet, back } = props;
   const swipe = useSheetSwipe(sheet, onSheet);
   const scroller = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
+  // Etwas Neues gewählt, etwa über den Steckbrief: Es beginnt oben, nicht mitten im vorigen Text
+  const picked = JSON.stringify(selection);
+  useEffect(() => {
+    box.current?.scrollTo({ top: 0 });
+    scroller.current?.scrollTo({ top: 0 });
+  }, [picked]);
   // Eingeklappt beginnt das Sheet wieder oben
   useEffect(() => {
     if (sheet === 'peek') scroller.current?.scrollTo({ top: 0 });
@@ -512,6 +511,7 @@ export function InfoPanel(props: Props) {
 
   return (
     <aside
+      ref={box}
       className={`panel card${sheet ? ` sheet is-${sheet}` : ''}`}
       aria-label={`Details: ${title}`}
       {...(sheet === 'peek' ? swipe : {})}

@@ -453,6 +453,14 @@ Built so far:
   Deutschland · Geteiltes Deutschland") wrap as one text instead of splitting into two columns.
 - On the phone the search opens focused, but its examples only appeared after tapping the field again; now they
   show right away.
+- More to read and see when a state, person or event is clicked (asked for on 22 December 2026): the lead image
+  of the Wikipedia article under the title, a fact file from Wikidata ("Steckbrief": born in, offices,
+  participants, capital, preceded and succeeded by …), "Weiterlesen" with the whole introduction instead of one
+  paragraph, and up to eight more images from the article, large on a click with caption, creator and licence.
+  Links in the fact file lead through the atlas: from the Frankish Kingdom to East Francia, with the year moved
+  into its time. A new selection now starts at the top of the panel. Open: whether teachers want the images
+  without a network to Wikimedia (some school networks filter), and whether the fact file should name its
+  source per line.
 
 #### Unit: civilizations
 
