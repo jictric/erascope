@@ -1,6 +1,7 @@
 // Kurztexte aus Wikipedia: bevorzugt der Artikel in der Sprache der Oberfläche, sonst der in der anderen.
 import { LANG, type Lang } from './lang';
 import { leadPicture, type Picture } from './media';
+import { getJson, remember } from './remember';
 
 export interface Summary {
   title: string;
@@ -24,12 +25,10 @@ export interface WikiRef {
 const cache = new Map<string, Promise<Summary | null>>();
 
 async function fetchSummary(lang: 'de' | 'en', title: string): Promise<Summary | null> {
-  const res = await fetch(
+  const j = await getJson(
     `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`,
   );
-  if (!res.ok) return null;
-  const j = await res.json();
-  if (!j.extract) return null;
+  if (!j?.extract) return null;
   return {
     title: j.title,
     key: j.titles?.canonical ?? title.replace(/ /g, '_'),
@@ -43,13 +42,11 @@ async function fetchSummary(lang: 'de' | 'en', title: string): Promise<Summary |
 
 /** Artikeltitel in einer Sprache über die Wikidata-ID. */
 async function titleFor(qid: string, lang: Lang): Promise<string | null> {
-  const res = await fetch(
+  const j = await getJson(
     `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}` +
       `&props=sitelinks&sitefilter=${lang}wiki&format=json&origin=*`,
   );
-  if (!res.ok) return null;
-  const j = await res.json();
-  return j.entities?.[qid]?.sitelinks?.[`${lang}wiki`]?.title ?? null;
+  return j?.entities?.[qid]?.sitelinks?.[`${lang}wiki`]?.title ?? null;
 }
 
 /** Cliopatria speichert den englischen Artikel teils mit „wiki/“-Präfix oder als URL. */
@@ -71,13 +68,9 @@ async function inLang(ref: WikiRef, lang: Lang): Promise<Summary | null> {
   return null;
 }
 
+/** Der Artikel in der Sprache der Oberfläche, sonst in der anderen. Ohne Verbindung wirft es. */
 async function resolve(ref: WikiRef, lang: Lang): Promise<Summary | null> {
-  try {
-    return (await inLang(ref, lang)) ?? (await inLang(ref, lang === 'de' ? 'en' : 'de'));
-  } catch {
-    // offline oder blockiert: das Panel zeigt dann einfach keinen Kurztext
-  }
-  return null;
+  return (await inLang(ref, lang)) ?? (await inLang(ref, lang === 'de' ? 'en' : 'de'));
 }
 
 /** Abkürzungen, nach deren Punkt kein Satz endet. Ordnungszahlen, einzelne Buchstaben und römische Zahlen fängt
@@ -116,12 +109,7 @@ export function teaser(text: string, min = 200, rest = 120): string {
 
 export function wikiSummary(ref: WikiRef, lang: Lang = LANG): Promise<Summary | null> {
   const key = `${lang}|${ref.deTitle ?? ''}|${ref.wikidata ?? ''}|${ref.enTitle ?? ''}`;
-  let p = cache.get(key);
-  if (!p) {
-    p = resolve(ref, lang);
-    cache.set(key, p);
-  }
-  return p;
+  return remember(cache, key, () => resolve(ref, lang));
 }
 
 const intros = new Map<string, Promise<string[] | null>>();
@@ -131,25 +119,13 @@ const intros = new Map<string, Promise<string[] | null>>();
  * Einleitung ist meist zwei- bis neunmal so lang. Null, wenn sie nicht mehr sagt als der Kurztext.
  */
 export function wikiIntro(s: Summary): Promise<string[] | null> {
-  const key = `${s.lang}|${s.key}`;
-  let p = intros.get(key);
-  if (!p) {
-    p = (async () => {
-      try {
-        const res = await fetch(
-          `https://${s.lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1` +
-            `&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(s.key.replace(/_/g, ' '))}`,
-        );
-        if (!res.ok) return null;
-        const j = await res.json();
-        return introParagraphs(j.query?.pages?.[0]?.extract ?? '', s.extract);
-      } catch {
-        return null;
-      }
-    })();
-    intros.set(key, p);
-  }
-  return p;
+  return remember(intros, `${s.lang}|${s.key}`, async () => {
+    const j = await getJson(
+      `https://${s.lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1` +
+        `&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(s.key.replace(/_/g, ' '))}`,
+    );
+    return introParagraphs(j?.query?.pages?.[0]?.extract ?? '', s.extract);
+  });
 }
 
 /** Absätze der Einleitung; null, wenn sie kaum länger ist als der Kurztext. */

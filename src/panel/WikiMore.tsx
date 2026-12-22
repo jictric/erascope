@@ -27,6 +27,9 @@ const BIG_W = 960;
 export interface Wiki {
   summary: Summary | null;
   loading: boolean;
+  /** Wikipedia war nicht erreichbar; retry fragt noch einmal. */
+  failed: boolean;
+  retry: () => void;
   /** Titelbild zuerst, dann die Galerie. */
   pictures: Picture[];
   credits: Map<string, Credit>;
@@ -37,11 +40,12 @@ export interface Wiki {
 /** Kurztext, Bilder und Bildnachweise zu einem Artikel; jeder neue Artikel beginnt von vorn. */
 export function useWiki(ref: WikiRef): Wiki {
   const key = `${ref.deTitle ?? ''}|${ref.wikidata ?? ''}|${ref.enTitle ?? ''}`;
-  const [state, setState] = useState<{ key: string; summary: Summary | null; loading: boolean }>({
+  const [state, setState] = useState<{ key: string; summary: Summary | null; loading: boolean; failed?: boolean }>({
     key: '',
     summary: null,
     loading: true,
   });
+  const [attempt, setAttempt] = useState(0);
   const [gallery, setGallery] = useState<{ key: string; list: Picture[] }>({ key: '', list: [] });
   const [credits, setCredits] = useState<Map<string, Credit>>(new Map());
   const [shown, show] = useState<number | null>(null);
@@ -51,26 +55,33 @@ export function useWiki(ref: WikiRef): Wiki {
     let alive = true;
     setState({ key, summary: null, loading: true });
     show(null);
-    load().then((summary) => {
-      if (!alive) return;
-      setState({ key, summary, loading: false });
-      if (!summary) return;
-      wikiGallery(summary.lang, summary.key, summary.image?.file).then((list) => {
+    load()
+      .then((summary) => {
         if (!alive) return;
-        setGallery({ key, list });
-        const files = [...(summary.image ? [summary.image.file] : []), ...list.map((p) => p.file)];
-        if (files.length) commonsCredits(files).then((c) => alive && setCredits(c));
-      });
-    });
+        setState({ key, summary, loading: false });
+        if (!summary) return;
+        wikiGallery(summary.lang, summary.key, summary.image?.file)
+          .then((list) => {
+            if (!alive) return;
+            setGallery({ key, list });
+            const files = [...(summary.image ? [summary.image.file] : []), ...list.map((p) => p.file)];
+            if (files.length) commonsCredits(files).then((c) => alive && setCredits(c));
+          })
+          // Ohne Galerie bleibt das Titelbild; beim nächsten Öffnen wird neu gefragt
+          .catch(() => {});
+      })
+      .catch(() => alive && setState({ key, summary: null, loading: false, failed: true }));
     return () => {
       alive = false;
     };
-  }, [key]);
+  }, [key, attempt]);
 
   const summary = state.key === key ? state.summary : null;
   const list = gallery.key === key ? gallery.list : [];
   const pictures = summary?.image ? [summary.image, ...list] : list;
-  return { summary, loading: state.key !== key || state.loading, pictures, credits, shown, show };
+  const failed = state.key === key && Boolean(state.failed);
+  const retry = () => setAttempt((n) => n + 1);
+  return { summary, loading: state.key !== key || state.loading, failed, retry, pictures, credits, shown, show };
 }
 
 // Das doppelt so große Bild für scharfe Bildschirme, aber nie über 1280 Pixel
@@ -112,13 +123,17 @@ export function WikiText({ wiki, heading }: { wiki: Wiki; heading?: boolean }) {
   useEffect(() => {
     if (!summary) return;
     let alive = true;
-    wikiIntro(summary).then((paras) => alive && setIntro({ url: summary.url, paras }));
+    wikiIntro(summary)
+      .then((paras) => alive && setIntro({ url: summary.url, paras }))
+      // Ohne die ganze Einleitung zeigt „Weiterlesen“ den Kurztext ganz
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, [summary]);
 
   if (loading) return <p className="panel-muted">{tx('Lade Text aus Wikipedia …', 'Loading text from Wikipedia …')}</p>;
+  if (wiki.failed) return <Unreachable what={tx('Wikipedia', 'Wikipedia')} onRetry={wiki.retry} />;
   if (!summary) return null;
   const paras = intro?.url === summary.url ? intro.paras : null;
   const short = teaser(summary.extract);
@@ -153,6 +168,18 @@ export function WikiText({ wiki, heading }: { wiki: Wiki; heading?: boolean }) {
   );
 }
 
+/** Eine Quelle antwortet nicht: das sagen und einen neuen Versuch anbieten, statt „keine Angaben“. */
+function Unreachable({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <p className="panel-muted">
+      {tx(`${what} ist gerade nicht erreichbar.`, `${what} can't be reached right now.`)}{' '}
+      <button type="button" className="panel-more" onClick={onRetry}>
+        {tx('Noch einmal versuchen', 'Try again')}
+      </button>
+    </p>
+  );
+}
+
 interface FactProps {
   qid?: string;
   kind: FactKind;
@@ -182,27 +209,40 @@ export function FactSheet({
   onYear,
   children,
 }: FactProps & { children?: ReactNode }) {
-  const [facts, setFacts] = useState<{ qid: string; list: Fact[] } | null>(null);
+  const [facts, setFacts] = useState<{ qid: string; list: Fact[] | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const skipKey = skip?.join(',') ?? '';
   useEffect(() => {
     if (!qid) return;
     let alive = true;
-    wikiFacts(qid, kind, skipKey ? skipKey.split(',') : undefined).then((list) => alive && setFacts({ qid, list }));
+    wikiFacts(qid, kind, skipKey ? skipKey.split(',') : undefined)
+      .then((list) => alive && setFacts({ qid, list }))
+      .catch(() => alive && setFacts({ qid, list: null }));
     return () => {
       alive = false;
     };
-  }, [qid, kind, skipKey]);
+  }, [qid, kind, skipKey, attempt]);
   const targets = atlasTargets(atlas);
   const go = (target: Target) => {
     if (year < target.from) onYear(target.from);
     else if (year > target.to) onYear(target.to);
     onSelect(target.select);
   };
-  const ready = qid && facts?.qid === qid ? facts.list : null;
+  const answered = qid && facts?.qid === qid;
+  const ready = answered ? facts.list : null;
   return (
     <>
-      {qid && !ready && (
+      {qid && !answered && (
         <p className="panel-muted">{tx('Lade Steckbrief aus Wikidata …', 'Loading fact file from Wikidata …')}</p>
+      )}
+      {answered && !ready && (
+        <Unreachable
+          what="Wikidata"
+          onRetry={() => {
+            setFacts(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
       )}
       {ready && ready.length > 0 && (
         <div>

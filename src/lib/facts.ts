@@ -4,6 +4,7 @@
 import type { Atlas, Polity } from './data';
 import { civs, refs, wikidataFor, type RefKind, type Text } from './history';
 import { LANG, LOCALE } from './lang';
+import { getJson, remember } from './remember';
 import type { Selection } from './url';
 
 export type FactKind = RefKind | 'state';
@@ -145,45 +146,34 @@ async function wbget(
   ids: string[],
   props: string,
 ): Promise<Record<string, { claims?: Record<string, Claim[]>; labels?: Record<string, { value: string }> }>> {
-  const res = await fetch(
+  const j = await getJson(
     `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=${props}` +
       `&languages=de|en|mul&ids=${ids.join('|')}`,
   );
-  if (!res.ok) throw new Error(`wikidata ${res.status}`);
-  return (await res.json()).entities ?? {};
+  return j?.entities ?? {};
 }
 
 const cache = new Map<string, Promise<Fact[]>>();
 
 /** Der Steckbrief zu einem Wikidata-Eintrag: erst die Aussagen, dann die Namen aller Werte in einer Abfrage. */
 export function wikiFacts(qid: string, kind: FactKind, skip: string[] = []): Promise<Fact[]> {
-  const key = `${qid}|${kind}|${skip.join(',')}`;
-  let p = cache.get(key);
-  if (!p) {
-    p = (async () => {
-      try {
-        const entity = (await wbget([qid], 'claims'))[qid];
-        const raw = pickFacts(entity?.claims ?? {}, kind, qid, skip);
-        const ids = [...new Set(raw.flatMap((f) => f.ids))].slice(0, 50);
-        const named = ids.length ? await wbget(ids, 'labels') : {};
-        return raw
-          .map((f) => ({
-            label: f.label,
-            values: f.text
-              ? [{ label: f.text }]
-              : f.ids.flatMap((id) => {
-                  const label = labelOf(named[id]?.labels);
-                  return label ? [{ label, qid: id }] : [];
-                }),
-          }))
-          .filter((f) => f.values.length);
-      } catch {
-        return [];
-      }
-    })();
-    cache.set(key, p);
-  }
-  return p;
+  return remember(cache, `${qid}|${kind}|${skip.join(',')}`, async () => {
+    const entity = (await wbget([qid], 'claims'))[qid];
+    const raw = pickFacts(entity?.claims ?? {}, kind, qid, skip);
+    const ids = [...new Set(raw.flatMap((f) => f.ids))].slice(0, 50);
+    const named = ids.length ? await wbget(ids, 'labels') : {};
+    return raw
+      .map((f) => ({
+        label: f.label,
+        values: f.text
+          ? [{ label: f.text }]
+          : f.ids.flatMap((id) => {
+              const label = labelOf(named[id]?.labels);
+              return label ? [{ label, qid: id }] : [];
+            }),
+      }))
+      .filter((f) => f.values.length);
+  });
 }
 
 /** Wohin ein Wert im Atlas führt: zuerst eine Zivilisation, dann ein Staat, dann ein Bezugspunkt. */

@@ -2,6 +2,7 @@
 // Commons, die frei lizenziert oder gemeinfrei sind; Bilder, die nur die englische Wikipedia als Zitat zeigen darf,
 // bleiben weg.
 import { LANG } from './lang';
+import { getJson, remember } from './remember';
 
 export interface Picture {
   /** Dateiname auf Commons, mit Unterstrichen. */
@@ -113,22 +114,10 @@ const galleries = new Map<string, Promise<Picture[]>>();
 
 /** Die Galerie zum Artikel, aus der Medienliste von Wikipedia. */
 export function wikiGallery(lang: 'de' | 'en', key: string, lead?: string): Promise<Picture[]> {
-  const id = `${lang}|${key}`;
-  let p = galleries.get(id);
-  if (!p) {
-    p = (async () => {
-      try {
-        const res = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(key)}`);
-        if (!res.ok) return [];
-        const j = await res.json();
-        return galleryFrom(j.items ?? [], lead);
-      } catch {
-        return [];
-      }
-    })();
-    galleries.set(id, p);
-  }
-  return p;
+  return remember(galleries, `${lang}|${key}`, async () => {
+    const j = await getJson(`https://${lang}.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(key)}`);
+    return galleryFrom(j?.items ?? [], lead);
+  });
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -202,7 +191,8 @@ export function commonsCredits(files: string[]): Promise<Map<string, Credit>> {
           }
         }
       } catch {
-        // ohne Angaben steht unter dem Bild nur der Link zu Commons
+        // Ohne Angaben steht unter dem Bild nur der Link zu Commons; beim nächsten Öffnen wird neu gefragt
+        for (const f of ask) credits.delete(f);
       }
       return found;
     })();
