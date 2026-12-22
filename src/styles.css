@@ -1303,6 +1303,17 @@ button {
   background: var(--hover);
 }
 
+/* Beziehungen: ein gestricheltes Feld, wie die Beziehung auf der Karte */
+.swatch.tie {
+  outline: 1.5px dashed var(--ink-3);
+  outline-offset: 1px;
+}
+
+.panel-list button:disabled {
+  cursor: default;
+  background: transparent;
+}
+
 .panel-list small {
   display: block;
   font-size: 12px;

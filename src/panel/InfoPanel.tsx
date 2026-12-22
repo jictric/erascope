@@ -4,6 +4,7 @@ import { ago, civDistances, refDistances, roundYears, type Comparison, type Comp
 import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
+import { relationVerb } from '../lib/relations';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
@@ -316,6 +317,69 @@ function SameTime({ year, exclude, onSelect }: { year: number; exclude: string; 
   );
 }
 
+/** Bündnisse, Abhängigkeiten und Personalunionen eines Staats, aus den Beziehungen von Cliopatria. */
+function Ties({ polity, atlas, onSelect }: { polity: Polity; atlas: Atlas; onSelect: (s: Selection) => void }) {
+  const ties = atlas.relations
+    .filter((p) => p.relation!.a === polity.name || p.relation!.b === polity.name)
+    .sort((a, b) => a.from - b.from);
+  if (!ties.length) return null;
+  return (
+    <div className="panel-section">
+      <h3 className="panel-h3">{tx('Bündnisse und Abhängigkeiten', 'Alliances and dependencies')}</h3>
+      <ul className="panel-list">
+        {ties.map((p) => {
+          const rel = p.relation!;
+          const other = atlas.polities.get(rel.a === polity.name ? rel.b : rel.a);
+          const name = other?.label ?? (rel.a === polity.name ? rel.b : rel.a);
+          return (
+            <li key={p.name}>
+              <button type="button" disabled={!other} onClick={() => other && onSelect({ kind: 'polity', name: other.name })}>
+                <span className="swatch tie" style={{ background: other ? swatchFor(other.tone) : undefined }} />
+                <span className="grow">
+                  {relationVerb(rel, polity.name)} {name}
+                  <small>{formatSpan(p.from, p.to)}</small>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Eine Beziehung selbst: wer mit wem und wie lange; eine Fläche oder ein Lebenslauf sagen hier nichts. */
+function RelationView({ polity, atlas, onSelect }: { polity: Polity } & Omit<Props, 'selection'>) {
+  const rel = polity.relation!;
+  const sides = [rel.a, rel.b].map((n) => atlas.polities.get(n)).filter((p): p is Polity => Boolean(p));
+  return (
+    <>
+      <header className="panel-head">
+        <span className="panel-eyebrow">{tx('Beziehung zwischen zwei Staaten', 'Relation between two states')}</span>
+        <h2>{polity.label}</h2>
+        <p className="panel-span">
+          {formatSpan(polity.from, polity.to)} · {formatNumber(yearsBetween(polity.from, polity.to))} {tx('Jahre', 'years')}
+        </p>
+        <p className="panel-formal">{polity.name.replace(/^\((.*)\)$/, '$1')}</p>
+      </header>
+      <p className="panel-text">
+        {tx(
+          'Auf der Karte gestrichelt: das Gebiet beider Staaten zusammen. Cliopatria führt die Beziehung als eigenen Eintrag.',
+          'Dashed on the map: the area of both states together. Cliopatria keeps the relation as an entry of its own.',
+        )}
+      </p>
+      {sides.map((p) => (
+        <button key={p.name} type="button" className="panel-chip" onClick={() => onSelect({ kind: 'polity', name: p.name })}>
+          <span className="swatch" style={{ background: swatchFor(p.tone) }} />
+          {p.label}
+          <span className="panel-chip-phase">· {formatSpan(p.from, p.to)}</span>
+        </button>
+      ))}
+      <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
+    </>
+  );
+}
+
 function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 'selection'>) {
   const mid = midYear(r.when);
   // Ohne kuratierte Zivilisation (alle aus Wikidata) zeigt die Karte, wo der Ort damals lag
@@ -430,6 +494,7 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
         othersTitle={others.title}
         onSelect={onSelect}
       />
+      <Ties polity={polity} atlas={atlas} onSelect={onSelect} />
       <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
     </>
   );
@@ -510,6 +575,8 @@ export function InfoPanel(props: Props) {
           <CivView civ={civ} {...props} />
         ) : r ? (
           <RefView r={r} {...props} />
+        ) : polity?.relation ? (
+          <RelationView polity={polity} {...props} />
         ) : polity ? (
           <PolityView polity={polity} {...props} />
         ) : null}

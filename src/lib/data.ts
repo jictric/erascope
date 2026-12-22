@@ -6,6 +6,7 @@ import { assignTones, type ToneNode } from './tones';
 import { addRefs, civs as civData, type CivData, type Ref } from './history';
 import { LANG, tx } from './lang';
 import { displayName } from './names';
+import { parseRelation, relationTitle, type Relation } from './relations';
 import { anyToFeatures } from './topo';
 import { overlap } from './year';
 
@@ -43,6 +44,8 @@ export interface Polity {
   tone: number;
   wikipedia?: string;
   wikidata?: string;
+  /** Bei Einträgen vom Typ RELATION: wer mit wem, aus dem Namen gelesen. */
+  relation?: Relation;
 }
 
 export interface Atlas {
@@ -54,6 +57,8 @@ export interface Atlas {
   lakes: Feature[];
   /** Jahre aller Momentaufnahmen, für die Aktivitätskurve am Zeitregler. */
   changeYears: number[];
+  /** Bündnisse, Abhängigkeiten und Personalunionen zwischen zwei Staaten. */
+  relations: Polity[];
   sample: boolean;
 }
 
@@ -236,6 +241,16 @@ export function buildAtlas(
   }
   for (const p of polities.values())
     p.label = names?.[p.name] ?? names?.[p.name.replace(/^\((.*)\)$/, '$1')] ?? displayName(p.name, p.to);
+  // Beziehungen heißen nach den beiden Staaten, in der Sprache der Oberfläche
+  const relations: Polity[] = [];
+  for (const p of polities.values()) {
+    if (!p.rows.every((r) => r.relation)) continue;
+    const rel = parseRelation(p.name, (n) => polities.has(n));
+    if (!rel) continue;
+    p.relation = rel;
+    p.label = relationTitle(rel, (n) => polities.get(n)?.label ?? displayName(n, p.to));
+    relations.push(p);
+  }
 
   const changeYears = rows.filter((r) => !r.relation).flatMap((r) => [r.from, r.to]);
 
@@ -246,6 +261,7 @@ export function buildAtlas(
     land: withoutAntarctica(anyToFeatures(landData).map(fixWinding)),
     lakes: lakesData ? anyToFeatures(lakesData).map(fixWinding) : [],
     changeYears,
+    relations,
     sample,
   };
 }

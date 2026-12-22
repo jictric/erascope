@@ -110,6 +110,11 @@ Erascope opens in the present (2024) and frames the states of that year.
   ends and cut off square where it goes on beyond the axis. When the first six civilizations all span a state's
   whole time (South Africa, 92 years), the bars show its neighbours instead: states whose borders came within
   about 100 km of its own while both existed, those with the longest common border first.
+- **Alliances and dependencies:** Cliopatria records 50 relations between two states as entries of their own
+  (12 alliances, 20 nominal and 6 real dependencies, 12 personal unions). The panel of a state lists its
+  relations ("Nominell abhängig von Ming-Dynastie, 1395 – 1571"); clicking one opens the other state. The
+  relation itself, which the map draws dashed over the area of both states, can be found through search and
+  has a panel of its own with links to both sides.
 - **Civilization view:** what defined the civilization in the selected year and how far along it was, its
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
@@ -161,6 +166,7 @@ src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
 src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
+src/lib/relations.ts        relations between two states: alliance, dependency, personal union, read from the name
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year, mixing kinds
 src/lib/distances.ts        distances in time: comparisons that make a point in time tangible

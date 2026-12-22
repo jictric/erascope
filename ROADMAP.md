@@ -547,7 +547,12 @@ Important because Erascope should earn money at some point:
   ("Wheel" 167, "Chess" 203), and countries more than their history ("France" 339, "Ancient Rome" 150). For
   civilizations that reach the present, the "History of …" article is used instead. Good enough for ranking
   cards; page views could refine it later.
-- Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
+- ~~Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.~~
+  Done on 22 December 2026: the 50 relations (377 snapshots) name two states and how they relate: 12
+  alliances, 20 nominal and 6 real dependencies, 12 personal unions. Their area is that of both states
+  together. `src/lib/relations.ts` reads them from the name; a state's panel lists its relations, and a
+  relation has a panel of its own. Two sides have no state of that name on the map ("Delhi Sultanate",
+  "Polish-Lithuania Kingdom"); their link stays inactive.
 - Wikipedia extracts are fetched live on click.
 - Cliopatria stores borders as snapshots, often per decade. A new snapshot does not always mean a real border
   change: 41 % of all follow-up snapshots change the area by 1 % or less. The pulses used to appear only when the
