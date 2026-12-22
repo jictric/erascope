@@ -5,12 +5,14 @@ import type { Polity, PolityRow } from './data';
 import { midYear, normalize, search, type CivData, type Hit, type LonLat } from './history';
 import { isCollective } from './names';
 import type { Selection } from './url';
-import { parseYear } from './year';
+import { parseBornQuery, parseYear, validBorn } from './year';
 
 export type Found =
   | Hit
   | { type: 'polity'; polity: Polity; score: number }
-  | { type: 'year'; year: number; score: number };
+  | { type: 'year'; year: number; score: number }
+  /** Eine Lebenszeit: was seit diesem Geburtsjahr geschah. */
+  | { type: 'life'; born: number; score: number };
 
 /** Staaten aus Cliopatria zählen weniger als kuratierte Einträge mit gleich gutem Namen. */
 const POLITY_WEIGHT = 0.75;
@@ -37,6 +39,10 @@ export function find(query: string, polities: Iterable<Polity>, limit = 8): Foun
   const out: Found[] = [];
   const year = parseYear(query);
   if (year !== null) out.push({ type: 'year', year, score: 200 });
+  // „geboren 1990“ meint die Lebenszeit; eine Jahreszahl der letzten gut hundert Jahre bietet sie gleich darunter an
+  const born = parseBornQuery(query);
+  if (born !== null) out.push({ type: 'life', born, score: 210 });
+  else if (year !== null && validBorn(year)) out.push({ type: 'life', born: year, score: 199 });
   out.push(...search(query, limit));
 
   // Staaten mit gleichem Anzeigenamen nur einmal, Sammelgebilde („(Russian Federation)“) zuletzt
@@ -86,6 +92,8 @@ export function foundYear(f: Found, rows: PolityRow[]): number {
       return midYear(f.ref.when);
     case 'polity':
       return largestYear(f.polity);
+    case 'life':
+      return f.born;
   }
 }
 
@@ -101,6 +109,8 @@ export function foundSelection(f: Found): Selection {
       return { kind: 'ref', id: f.ref.id };
     case 'polity':
       return { kind: 'polity', name: f.polity.name };
+    case 'life':
+      return { kind: 'life', born: f.born };
   }
 }
 

@@ -5,7 +5,7 @@
 import { civ as civById, civAt, civs, fame, midYear, refs, t, type CivData, type LonLat, type Ref } from './history';
 import { tx } from './lang';
 import type { Selection } from './url';
-import { MAX_YEAR, MIN_YEAR, stepYear, yearsBetween } from './year';
+import { formatNumber, MAX_YEAR, MIN_YEAR, stepYear, yearsBetween } from './year';
 
 /** Ein Punkt in der Zeit, mit Namen und, wenn es ihn auf der Karte gibt, einer Auswahl. */
 export interface Mark {
@@ -20,9 +20,11 @@ export interface Bar {
   years: number;
   /** Der Balken des gewählten Eintrags. */
   own?: boolean;
+  /** Steht neben den Jahren, etwa „15 Leben“. */
+  note?: string;
 }
 
-export type ComparisonType = 'same' | 'closer' | 'length';
+export type ComparisonType = 'same' | 'closer' | 'length' | 'lives';
 
 export interface Comparison {
   type: ComparisonType;
@@ -226,6 +228,51 @@ export function refDistances(r: Ref, now = new Date().getFullYear()): Comparison
 export function civDistances(c: CivData, now = new Date().getFullYear()): Comparison[] {
   const out = length(civMark(c), duration(c), contrast(c), new Set(), now);
   return out ? [out] : [];
+}
+
+/** Wie oft ein Leben zurückreicht: einmal in die Neuzeit, einmal ins Altertum, einmal noch weiter. */
+const LIVES_BANDS: [number, number][] = [
+  [4, 25],
+  [25, 100],
+  [100, Infinity],
+];
+
+/**
+ * Vergleiche für ein Leben: was bei der Geburt so weit zurücklag wie die Geburt heute (für 1990 der
+ * Koreakrieg), und wie viele Leben dieser Länge bis zu bekannten Dingen zurückreichen.
+ */
+export function lifeDistances(born: number, now = new Date().getFullYear()): Comparison[] {
+  const age = now - born;
+  const out: Comparison[] = [];
+  const birth: Mark = { label: tx('deine Geburt', 'your birth'), year: born };
+  if (age >= 5) {
+    // Enger als bei den Bezugspunkten: Bei 36 Jahren sind zwei Jahre Abweichung schon viel
+    const b = nearest(born - age, Math.max(1, Math.round(age * 0.06)), new Set());
+    if (b)
+      out.push({
+        type: 'same',
+        bars: [
+          { parts: [b.mark, birth], years: apart(b.mark.year, born) },
+          { parts: [birth, today(now)], years: age, own: true },
+        ],
+      });
+  }
+  if (age >= 3) {
+    const bars: Bar[] = [{ parts: [birth, today(now)], years: age, own: true }];
+    for (const [lo, hi] of LIVES_BANDS) {
+      const a = anchors().find((x) => {
+        if (x.mark.year >= born) return false;
+        const n = apart(x.mark.year, now) / age;
+        return n >= lo && n < hi;
+      });
+      if (!a) continue;
+      const years = apart(a.mark.year, now);
+      const n = Math.round(years / age);
+      bars.push({ parts: [a.mark, today(now)], years, note: tx(`${formatNumber(n)} Leben`, `${formatNumber(n)} lives`) });
+    }
+    if (bars.length > 1) out.push({ type: 'lives', bars });
+  }
+  return out;
 }
 
 /** Wie lange etwas her ist, in Jahren und Generationen. */

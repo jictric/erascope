@@ -4,6 +4,7 @@ import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, t, type LonLat } from './lib/history';
 import { tx } from './lib/lang';
+import { eventIn, lifeEvents } from './lib/lifetime';
 import { placeRulers, rulerIn } from './lib/place';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
@@ -86,6 +87,15 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [year, setYearRaw] = useState(initial.year);
   const [selection, setSelection] = useState<Selection>(initial.selection);
+  // Aus einer Lebenszeit heraus Gewähltes führt mit einem Knopf zu ihr zurück, bis das Panel schließt
+  const [back, setBack] = useState<Selection>(null);
+  const prevSelection = useRef(selection);
+  useEffect(() => {
+    const prev = prevSelection.current;
+    prevSelection.current = selection;
+    if (!selection || selection.kind === 'life') setBack(null);
+    else if (prev?.kind === 'life') setBack(prev);
+  }, [selection]);
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
   const [hint, setHint] = useState(() => {
     try {
@@ -207,7 +217,8 @@ export default function App() {
       ((selection?.kind === 'civ' && atlas.civs.some((c) => c.id === selection.id)) ||
         (selection?.kind === 'polity' && atlas.polities.has(selection.name)) ||
         (selection?.kind === 'ref' && refById(selection.id)) ||
-        selection?.kind === 'place'),
+        selection?.kind === 'place' ||
+        selection?.kind === 'life'),
   );
 
   // Handy: Das Sheet nimmt unten Platz weg, der Regler sitzt darüber; offen deckt es den Regler zu
@@ -242,9 +253,13 @@ export default function App() {
     const r = selection.kind === 'ref' ? refById(selection.id) : undefined;
     if (r) fly('point', false, r.at);
     else if (selection.kind === 'place') fly('point', false, selection.at);
-    else fly('selection', false);
+    else if (selection.kind !== 'life') fly('selection', false);
     // Nur beim Umschalten des Sheets
   }, [sheet]);
+
+  // Eine Lebenszeit trägt auf der Karte das bekannteste Ereignis des Jahres aus ihrer Liste
+  const born = selection?.kind === 'life' ? selection.born : undefined;
+  const lifeList = useMemo(() => (atlas && born !== undefined ? lifeEvents(born) : []), [atlas, born]);
 
   // Karten „zur selben Zeit“: die Auswahl (oder das Thema des Halts) immer, die übrigen, wenn eingeschaltet;
   // auf der Fahrt zwischen zwei Halten nur die bekanntesten
@@ -252,7 +267,7 @@ export default function App() {
     if (!atlas) return [];
     const refId = chapterStop?.ref ?? (selection?.kind === 'ref' ? selection.id : undefined);
     const civId = chapterStop ? chapterStop.civ : selection?.kind === 'civ' ? selection.id : undefined;
-    const r = refId ? refById(refId) : undefined;
+    const r = refId ? refById(refId) : !chapterStop && lifeList.length ? eventIn(lifeList, year) : undefined;
     const c = civId ? civById(civId) : undefined;
     const pinned = r ? refMoment(r) : c && c.from <= year && year <= c.to ? civMoment(c, year) : undefined;
     const n = !playing || tour.holding ? MOMENT_CANDIDATES : TRAVEL_CANDIDATES;
@@ -276,7 +291,7 @@ export default function App() {
       ...(pinned ? [toMapMoment(pinned, true)] : []),
       ...rest.filter((m) => m.key !== pinned?.key).map((m) => toMapMoment(m, false)),
     ];
-  }, [atlas, year, selection, showMoments, playing, tour.holding, chapterStop]);
+  }, [atlas, year, selection, showMoments, playing, tour.holding, chapterStop, lifeList]);
 
   const pickMoment = useCallback((key: string) => {
     // Der gewählte Ort ist schon ausgewählt
@@ -501,8 +516,10 @@ export default function App() {
           onSelect={(s) => {
             setSelection(s);
             if (s?.kind === 'place') fly('point', false, s.at);
+            else if (s?.kind === 'life') fly('world');
             else if (s) fly('selection', true);
           }}
+          back={back}
           onYear={setYear}
           sheet={phone && !land ? sheet : undefined}
           onSheet={setSheet}

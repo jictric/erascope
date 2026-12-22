@@ -1367,6 +1367,87 @@ button {
   white-space: nowrap;
 }
 
+/* Lebenszeit: die Jahrzehnte des Lebens als Leiste, die Ereignisse als Punkte darauf */
+.life-decade {
+  fill: var(--line-strong);
+  opacity: 0.45;
+}
+
+.life-dot {
+  fill: var(--k);
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+
+.life-span {
+  fill: var(--k);
+  opacity: 0.5;
+}
+
+.life-happening {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.life-events li.is-now button,
+.life-borders li.is-now button {
+  background: var(--accent-soft);
+}
+
+.life-events li.is-now .grow {
+  font-weight: 600;
+}
+
+.life-events li.is-now small {
+  font-weight: 400;
+}
+
+.life-borders button {
+  align-items: baseline;
+}
+
+.life-borders .num {
+  flex: none;
+  width: 34px;
+}
+
+.life-people-title {
+  margin: 6px 0 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.life-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Zurück zur Lebenszeit, aus der man kam */
+.panel-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 -4px;
+  padding: 2px 8px 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 12px;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.panel-back:hover {
+  background: var(--hover);
+}
+
+.panel-back .kind-badge {
+  width: 18px;
+  height: 18px;
+}
+
 /* Beziehungen: ein gestricheltes Feld, wie die Beziehung auf der Karte */
 .swatch.tie {
   outline: 1.5px dashed var(--ink-3);
@@ -1582,6 +1663,9 @@ button {
 }
 [data-kind='place'] {
   --k: #0f766e;
+}
+[data-kind='life'] {
+  --k: #2a6fb0;
 }
 
 .kind-badge {

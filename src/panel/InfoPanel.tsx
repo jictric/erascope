@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Atlas, Civ, Polity } from '../lib/data';
-import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
+import { civDistances, refDistances } from '../lib/distances';
 import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
 import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
@@ -12,6 +12,8 @@ import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, ye
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
+import { Distances } from './Distances';
+import { LifeView } from './LifeView';
 import { civOthers, LifeStory, neighborOthers } from './LifeStory';
 import { PlaceView } from './PlaceView';
 
@@ -25,6 +27,8 @@ interface Props {
   /** Handy: Das Panel ist ein Sheet von unten, eingeklappt (nur der Kopf) oder offen. */
   sheet?: 'peek' | 'full';
   onSheet?: (s: 'peek' | 'full') => void;
+  /** Von hier kam man: eine Lebenszeit, zu der ein Knopf oben zurückführt. */
+  back?: Selection;
 }
 
 function useSummary(ref: WikiRef | null): { summary: Summary | null; loading: boolean } {
@@ -55,85 +59,6 @@ function WikiBlock({ refInfo }: { refInfo: WikiRef | null }) {
       <a href={summary.url} target="_blank" rel="noreferrer">
         Wikipedia{summary.lang !== LANG ? tx(' (englisch)', ' (German)') : ''}: {summary.title} ↗
       </a>
-    </div>
-  );
-}
-
-const DISTANCE_TITLES: Record<ComparisonType, string> = {
-  same: tx('Gleich weit zurück', 'As far back'),
-  closer: tx('Was näher liegt', 'What lies closer'),
-  length: tx('Wie lange', 'How long'),
-};
-
-/** Ein Name im Vergleich; was es auf der Karte gibt, lässt sich anklicken. */
-function MarkName({ m, current, onSelect }: { m: Mark; current: Selection; onSelect: (s: Selection) => void }) {
-  if (!m.select || JSON.stringify(m.select) === JSON.stringify(current)) return <span>{m.label}</span>;
-  const select = m.select;
-  return (
-    <button type="button" className="dist-link" title={formatYear(m.year)} onClick={() => onSelect(select)}>
-      {m.label}
-    </button>
-  );
-}
-
-/** Abstände in der Zeit: Vergleiche als Balken, der eigene hervorgehoben. */
-function Distances({
-  list,
-  since,
-  current,
-  onSelect,
-}: {
-  list: Comparison[];
-  since?: number;
-  current: Selection;
-  onSelect: (s: Selection) => void;
-}) {
-  if (!list.length && since === undefined) return null;
-  const back = since !== undefined ? ago(since) : undefined;
-  return (
-    <div className="panel-section">
-      <h3 className="panel-h3">{tx('Abstände in der Zeit', 'Distances in time')}</h3>
-      {back && back.years >= 50 && (
-        <p className="dist-ago">
-          {tx(
-            `Vor rund ${formatNumber(roundYears(back.years))} Jahren, etwa ${formatNumber(back.generations)} Generationen.`,
-            `About ${formatNumber(roundYears(back.years))} years ago, some ${formatNumber(back.generations)} generations.`,
-          )}
-        </p>
-      )}
-      {list.map((c) => {
-        const max = Math.max(...c.bars.map((b) => b.years));
-        return (
-          <div className="dist" key={c.type}>
-            <p className="dist-title">
-              {DISTANCE_TITLES[c.type]}
-              {c.type === 'same' &&
-                tx(` · je rund ${formatNumber(roundYears(c.bars[0].years))} Jahre`, ` · about ${formatNumber(roundYears(c.bars[0].years))} years each`)}
-            </p>
-            {c.bars.map((b, i) => (
-              <div className="dist-bar" key={i}>
-                <div className="dist-label">
-                  <span className="dist-names">
-                    {b.parts.map((m, j) => (
-                      <Fragment key={j}>
-                        {j > 0 && <span className="dist-arrow">→</span>}
-                        <MarkName m={m} current={current} onSelect={onSelect} />
-                      </Fragment>
-                    ))}
-                  </span>
-                  {c.type !== 'same' && (
-                    // Dauern sind Daten und stehen genau da; Abstände zwischen Lebensmitten nur gerundet
-                    <span className="dist-years">{formatNumber(c.type === 'length' ? b.years : roundYears(b.years))} Jahre</span>
-                  )}
-                </div>
-                <div className="dist-track" aria-hidden="true">
-                  <span className={b.own ? 'is-own' : undefined} style={{ width: `${(c.type === 'same' ? 1 : b.years / max) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -530,7 +455,7 @@ function useSheetSwipe(sheet: Props['sheet'], onSheet: Props['onSheet']) {
 }
 
 export function InfoPanel(props: Props) {
-  const { atlas, selection, onSelect, sheet, onSheet } = props;
+  const { atlas, selection, onSelect, sheet, onSheet, back } = props;
   const swipe = useSheetSwipe(sheet, onSheet);
   const scroller = useRef<HTMLDivElement>(null);
   // Eingeklappt beginnt das Sheet wieder oben
@@ -541,8 +466,17 @@ export function InfoPanel(props: Props) {
   const polity = selection?.kind === 'polity' ? atlas.polities.get(selection.name) : undefined;
   const r = selection?.kind === 'ref' ? refById(selection.id) : undefined;
   const place = selection?.kind === 'place' ? selection : undefined;
-  if (!civ && !polity && !r && !place) return null;
-  const title = civ ? t(civ.name) : r ? t(r.name) : polity ? polity.label : tx('Wer herrschte hier?', 'Who ruled here?');
+  const life = selection?.kind === 'life' ? selection : undefined;
+  if (!civ && !polity && !r && !place && !life) return null;
+  const title = civ
+    ? t(civ.name)
+    : r
+      ? t(r.name)
+      : polity
+        ? polity.label
+        : life
+          ? tx(`Geboren ${life.born}`, `Born in ${life.born}`)
+          : tx('Wer herrschte hier?', 'Who ruled here?');
 
   return (
     <aside
@@ -579,6 +513,15 @@ export function InfoPanel(props: Props) {
         </button>
       </div>
       <div className="panel-inner" ref={scroller}>
+        {back?.kind === 'life' && !life && (
+          <button type="button" className="panel-back" onClick={() => onSelect(back)}>
+            <span aria-hidden="true">←</span>
+            <span className="kind-badge" data-kind="life">
+              <KindIcon kind="life" size={12} />
+            </span>
+            {tx(`Geboren ${back.born}`, `Born in ${back.born}`)}
+          </button>
+        )}
         {civ ? (
           <CivView civ={civ} {...props} />
         ) : r ? (
@@ -589,6 +532,8 @@ export function InfoPanel(props: Props) {
           <PolityView polity={polity} {...props} />
         ) : place ? (
           <PlaceView at={place.at} refId={place.ref} {...props} />
+        ) : life ? (
+          <LifeView born={life.born} {...props} />
         ) : null}
       </div>
     </aside>

@@ -66,6 +66,24 @@ export function parseYear(input: string): number | null {
   return normalizeYear(bc ? -n : n);
 }
 
+/** Geburtsjahre für „deine Lebenszeit“: Früher Geborene leben kaum noch, die Karte reicht bis MAX_YEAR. */
+export const MIN_BORN = 1900;
+
+export const validBorn = (y: number) => Number.isInteger(y) && y >= MIN_BORN && y <= MAX_YEAR;
+
+/** Geburtsjahr aus der Adresse, oder null. */
+export function parseBorn(s: string | null): number | null {
+  if (!s || !/^\d{4}$/.test(s.trim())) return null;
+  const y = Number(s);
+  return validBorn(y) ? y : null;
+}
+
+/** „geboren 1990“, „born 1990“, „*1990“, „Jahrgang 1990“: ausdrücklich ein Geburtsjahr, oder null. */
+export function parseBornQuery(query: string): number | null {
+  const m = /^(?:geb(?:oren|\.)?|born|b\.|jahrgang|jg\.?|\*)\s*(?:in\s+|im\s+jahr\s+)?(\d{4})$/i.exec(query.trim());
+  return m ? parseBorn(m[1]) : null;
+}
+
 /** Überlappung zweier Zeitspannen oder null. */
 export function overlap(
   a: readonly [number, number],

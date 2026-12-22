@@ -25,7 +25,7 @@ interface Span {
   b: number;
 }
 
-interface Part {
+export interface Part {
   box: [number, number, number, number];
   rings: Position[][];
   /** Ungefähre Fläche in km² (Außenring, eben gerechnet). */
@@ -36,14 +36,14 @@ interface Part {
  * Splitter großer Staaten zählen nicht: Cliopatria hat etwa 1936 bis 1944 ein Stück „Nazi Germany“ von 7 mal 7 km
  * mitten in Istanbul, die Türkei dort ein Loch. Kleinstaaten wie der Vatikan sind eigene Einträge und bleiben.
  */
-const SCRAP_KM2 = 100;
-const BIG_KM2 = 10_000;
+export const SCRAP_KM2 = 100;
+export const BIG_KM2 = 10_000;
 const KM_PER_DEG = 111.32;
 
 const parts = new WeakMap<PolityRow, Part[]>();
 
 /** Die Teilflächen eines Stands mit ihrem Rechteck, je Stand einmal berechnet. */
-function partsOf(r: PolityRow): Part[] {
+export function partsOf(r: PolityRow): Part[] {
   let list = parts.get(r);
   if (list) return list;
   const g = r.feature.geometry;

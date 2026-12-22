@@ -332,9 +332,35 @@ Reasons to come back:
 2. **On this day.** "1 November 1755: the Lisbon earthquake." Needs the exact date, which the import
    drops (it keeps only the year); Wikidata has it for most events and many births. Small once the dates are
    kept.
-3. **Your own lifetime.** Enter a birth year (yours, your grandparents'): the map at that year, what happened
+3. ~~**Your own lifetime.** Enter a birth year (yours, your grandparents'): the map at that year, what happened
    in your lifetime, and comparisons ("Born in 1990: the Moon landing lay about as far back for you as the end
-   of the Second World War did for the Moon landing"). Builds on the distances in time. Small.
+   of the Second World War did for the Moon landing"). Builds on the distances in time. Small.~~ Built on
+   22 December 2026 (`src/lib/lifetime.ts`, `src/panel/LifeView.tsx`):
+   - The way in is the search: "geboren 1990", "born 1990", "*1990" or "Jahrgang 1990" give the lifetime as the
+     first hit, a bare year since 1900 as the second after the jump to the year; "geboren 1990" is also one of
+     the examples under the empty search field. In the address as `geboren=`. Years from 1900 to 2024.
+   - The panel: the age in the selected year with the events of that year as links; a strip from the birth to
+     2024 with every second decade of the life shaded and the events as dots (dragging sets the year); 14
+     events as a list, taken in turns from each decade by fame, because newer events have more Wikipedia
+     editions and would otherwise leave the first years of a life empty. On the map the best-known event of the
+     year is pinned. Imported inventions do not count, as with the anchors ("Baseball" 1900).
+   - Comparisons, as bars: something as far before the birth as the birth lies before today (1990: the Korean
+     War; within 6 % instead of 3 %, otherwise nothing fits for short lives), and how many lives of this length
+     reach back to well-known anchors, one each in three bands (1990: 15 lives to Leonardo, 56 to Jesus, 128 to
+     the Great Pyramid). The example from above was dropped: two distances in one sentence read badly.
+   - New borders since: the map of the birth year and that of 2024 as grids of half a degree (a scanline fill
+     of the polygons, 30 to 50 ms a year), laid over each other. Each state of the birth year with what lies on
+     its area today: broken up (the Soviet Union), merged (the GDR into Germany), lost a part that became a
+     state (Sudan and South Sudan) or only a new name or order (Burma, Zaire). Up to 12 upheavals, the largest,
+     in order of years; names and orders follow on a button. Only a different entry with the same display name
+     (Bulgaria, Nepal) does not count, nor a border that moved between states that both existed before.
+   - People: well-known people over 60 at the birth who were still alive, and those born the same year.
+   - What is opened from the lifetime (an event, a person, a state on the map) shows a button back to it at the
+     top of the panel until the panel closes.
+   - Seen while building: Cliopatria draws Czechoslovakia from 1969 to 1991 as part of the Soviet Union, so its
+     split is dated by the first year of the Czech Republic, not by its own end in 1968. Wikidata gives the Gaza
+     war of 2023 the start "2020s" next to 7 October 2023 and Yemen as one of its places; the import took the
+     coarse date, now fixed by hand in `scripts/import-refs.mjs`.
 
 Things to do in one visit:
 
@@ -374,7 +400,7 @@ For classrooms (ties in with education licences, see open questions and [SCHOOLS
 
 Order suggested from the work and the gain: 4 (Who ruled here) and 3 (Your own lifetime) are small and
 build on what exists; 1 (Daily puzzle) gives the reason to come back and can reuse 4; 2 needs a change to
-the import first.
+the import first. 4 and 3 are built.
 
 #### Unit: civilizations
 

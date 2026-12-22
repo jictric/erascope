@@ -127,6 +127,14 @@ Erascope opens in the present (2024) and frames the states of that year.
   link, and a card on the map names it ("Ayyubid Sultanate, here 1177 – 1249"). Where states overlap the
   smaller one counts, a port that falls just into the sea through Cliopatria's coarse coasts takes the state
   around it, and gaps of ten years or more show as "Kein Staat verzeichnet".
+- **Your own lifetime:** search for a birth year ("geboren 1990", or a year since 1900 and the second hit):
+  the map jumps to that year and the panel follows a life until today. A strip of the years with the best-known
+  events on it (dragging it moves the year, the map then carries the event of that year), the events as a list
+  with the age at the time ("Terroranschläge am 11. September 2001, mit 11"), comparisons ("Koreakrieg → deine
+  Geburt" as far back as "deine Geburt → heute"; 15 lives like this one back to Leonardo, 128 to the Great
+  Pyramid), the new borders since the birth (the Soviet Union into 15 states, the GDR into Germany, South Sudan
+  from Sudan, found by laying the map of the birth year over today's) and well-known people who were over 60 at
+  the time or were born the same year. What is opened from there leads back with a button at the top.
 - **Distances in time:** the panel of a reference point or civilization shows comparisons as small bars. "Was
   näher liegt": Cleopatra lived closer to the World Wide Web than to the Great Pyramid. "Gleich weit zurück":
   for Caesar, Alexander the Great lay as far back as George Washington does for us. "Wie lange": Rome lasted
@@ -143,7 +151,8 @@ Erascope opens in the present (2024) and frames the states of that year.
   and the streams take the colors of the chosen style. Night also darkens the controls: cards, slider, panel
   and streams.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
-  `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`).
+  `?jahr=-2577&bezug=giza-pyramid`, a place as `?jahr=1500&ort=35.23,31.78`, a lifetime as
+  `?jahr=1990&geboren=1990`).
 - **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or
   off, language, sources) are two buttons at the top right, and the slider shrinks to a bar with the era
   below it. A selection opens as a sheet from the bottom: first only its name and dates, a tap or a swipe up
@@ -179,6 +188,7 @@ src/lib/find.ts             one search for everything (adds years and Cliopatria
 src/lib/sametime.ts         what counts as "at the same time" around a year, mixing kinds
 src/lib/distances.ts        distances in time: comparisons that make a point in time tangible
 src/lib/lifestory.ts        life story: area over time, largest extent, contemporaries, neighbours, axis years
+src/lib/lifetime.ts         your own lifetime: events, people and the new borders since a birth year
 src/lib/place.ts            who ruled here: all states that covered a place over time, in order
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
@@ -194,8 +204,10 @@ src/ui/StyleSwitch.tsx      map style picker with a small preview per style
 src/ui/useMapStyle.ts       hook: redraw when the map style changes
 src/ui/PhoneTools.tsx       phone: search and menu buttons at the top right
 src/timeline/TimeSlider.tsx time slider with era sections
+src/panel/Distances.tsx     distances in time as labelled bars
 src/panel/InfoPanel.tsx     details panel on the right, on phones a sheet from the bottom
 src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries as bars
+src/panel/LifeView.tsx      a lifetime in the panel: strip, events, comparisons, new borders, people
 src/panel/PlaceView.tsx     a place in the panel: its rulers as a strip and as bars
 ```
 

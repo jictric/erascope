@@ -21,6 +21,12 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
   switch (f.type) {
     case 'year':
       return { kind: 'year', title: formatYear(f.year), sub: tx('Zu diesem Jahr springen', 'Jump to this year') };
+    case 'life':
+      return {
+        kind: 'life',
+        title: tx(`Geboren ${f.born}`, `Born in ${f.born}`),
+        sub: tx('Was seitdem geschah, ein Leben lang', 'What happened since, over a lifetime'),
+      };
     case 'civ':
       return { kind: 'civ', title: t(f.civ.name), sub: `${tx('Zivilisation', 'Civilization')} · ${formatSpan(f.civ.from, f.civ.to, f.civ.approx)}` };
     case 'phase':
@@ -45,7 +51,7 @@ export function describeFound(f: Found): { kind: IconKind; title: string; sub: s
   }
 }
 
-const EXAMPLES = [tx('Pyramiden', 'Pyramids'), 'Maya', 'Caesar', '1492'];
+const EXAMPLES = [tx('Pyramiden', 'Pyramids'), 'Maya', 'Caesar', '1492', tx('geboren 1990', 'born 1990')];
 
 export function SearchBox({ polities, onPick, autoFocus, onClose }: Props) {
   const [query, setQuery] = useState('');

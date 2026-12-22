@@ -1,8 +1,9 @@
 // Jahr und Auswahl stehen in der Adresse, damit sich Links teilen lassen:
 //   ?jahr=-44&zivi=rome   oder   ?jahr=117&reich=Roman%20Empire   oder   ?jahr=-2580&bezug=giza-pyramid
 //   oder ein Ort: ?jahr=1500&ort=35.23,31.78 (Länge, Breite), aus einem Bezugspunkt heraus mit &bei=colosseum
+//   oder eine Lebenszeit: ?jahr=1990&geboren=1990
 import type { LonLat } from './history';
-import { normalizeYear } from './year';
+import { normalizeYear, parseBorn } from './year';
 
 export type Selection =
   | { kind: 'civ'; id: string }
@@ -10,6 +11,8 @@ export type Selection =
   | { kind: 'ref'; id: string }
   /** Ein Ort: wer dort herrschte. `ref` nennt den Bezugspunkt, von dem aus er gewählt wurde. */
   | { kind: 'place'; at: LonLat; ref?: string }
+  /** Eine Lebenszeit: was seit einem Geburtsjahr geschah. */
+  | { kind: 'life'; born: number }
   | null;
 
 /** Ort aus „35.23,31.78“, oder null. */
@@ -38,6 +41,7 @@ export function readUrl(fallbackYear: number): UrlState {
   const ref = q.get('bezug');
   const place = parsePlace(q.get('ort'));
   const near = q.get('bei');
+  const born = parseBorn(q.get('geboren'));
   const selection: Selection = civ
     ? { kind: 'civ', id: civ }
     : polity
@@ -46,7 +50,9 @@ export function readUrl(fallbackYear: number): UrlState {
         ? { kind: 'ref', id: ref }
         : place
           ? { kind: 'place', at: place, ...(near ? { ref: near } : {}) }
-          : null;
+          : born !== null
+            ? { kind: 'life', born }
+            : null;
   return { year, selection };
 }
 
@@ -60,6 +66,7 @@ export function writeUrl({ year, selection }: UrlState): void {
     q.set('ort', selection.at.join(','));
     if (selection.ref) q.set('bei', selection.ref);
   }
+  if (selection?.kind === 'life') q.set('geboren', String(selection.born));
   const next = `${window.location.pathname}?${q.toString()}`;
   if (next !== `${window.location.pathname}${window.location.search}`) {
     window.history.replaceState(null, '', next);
