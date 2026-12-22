@@ -27,8 +27,19 @@ describe('Karten auf der Karte', () => {
   it('meiden Bedienelemente und den Bildrand', () => {
     const panel: Rect = [600, 0, 1000, 800];
     expect(placeCards([card('a', 700, 400)], [panel], screen, 10)).toEqual([]);
-    expect(placeCards([card('a', 30, 400)], [], screen, 10)).toEqual([]);
+    // Am linken Rand rechts neben den Ort, außerhalb des Bilds gar nicht
+    expect(placeCards([card('a', 30, 400)], [], screen, 10)[0].side).toBe('right');
+    expect(placeCards([card('a', 1003, 400)], [], screen, 10)).toEqual([]);
     expect(placeCards([card('a', 500, 20)], [], screen, 10)[0].side).toBe('below');
+  });
+
+  it('weichen zur Seite aus, wenn über und unter dem Ort besetzt ist', () => {
+    // Über und unter dem Ort liegt je etwas, rechts ist frei
+    const above: Rect = [440, 357, 480, 380];
+    const below: Rect = [440, 420, 480, 443];
+    const [b] = placeCards([card('b', 500, 400)], [above, below], screen, 10);
+    expect(b.side).toBe('right');
+    expect(b.rect).toEqual([500 + PIN_GAP, 400 - 17, 500 + PIN_GAP + 120, 400 + 17]);
   });
 
   it('zeigen höchstens die gewünschte Zahl', () => {

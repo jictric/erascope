@@ -2438,6 +2438,8 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
+  /* Sonst schrumpft die frei stehende Karte auf das längste Wort, sobald der Titel umbrechen darf */
+  width: max-content;
   max-width: 220px;
   padding: 4px 11px 4px 4px;
   border: 1px solid var(--card-border);
@@ -2454,6 +2456,23 @@ button {
 .moment[data-side='below'] .moment-card {
   top: 9px;
   bottom: auto;
+}
+
+/* Seitlich mittig neben dem Ort; 9 px wie PIN_GAP in cards.ts */
+.moment[data-side='right'] .moment-card,
+.moment[data-side='left'] .moment-card {
+  top: 0;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.moment[data-side='right'] .moment-card {
+  left: 9px;
+}
+
+.moment[data-side='left'] .moment-card {
+  left: auto;
+  right: 9px;
 }
 
 .moment-card:hover {
@@ -2473,10 +2492,16 @@ button {
   text-overflow: ellipsis;
 }
 
+/* Lange Titel brechen auf eine zweite Zeile um, statt mitten im Wort abzubrechen */
 .moment-text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
+  white-space: normal;
 }
 
 .moment-text small {
