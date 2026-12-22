@@ -290,7 +290,12 @@ look at the time slider for a bit, search for a few things, and the search does 
   missing. Adding them as further classes, and going down to 30 languages, made the event query so expensive
   that QLever's budget of 600 seconds per hour ran out; they need their own, smaller query. That would also
   bring the total closer to the planned 4,000.
-- Open: a few odd inventions remain (red blood cell, natural selection, the semicolon).
+- ~~Open: a few odd inventions remain (red blood cell, natural selection, the semicolon).~~ Done on 22 December
+  2026 after reading all 216: 92 were discoveries, not inventions (finds such as the Venus de Milo dated by
+  their discovery, laws and effects of physics, mathematics, diseases, substances, pulsars, a letter, a gnome);
+  a hand list of their IDs drops them, because Wikidata's classes are too uneven for a filter (59 had none).
+  124 remain, among them sports, dishes, algorithms and notations; the semicolon (1494) and the equals sign
+  (1557) are real inventions and stay. In total 2,819 entries now.
 - Done on 22 December 2026: the imported entries have no `civ`. Their panel now names the civilization or state
   that covered their place at their time, found on the map ("Then in: United States · World power"; a state
   without a civilization links to its own panel). Port cities that fall just into the sea because Cliopatria's
@@ -427,6 +432,12 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
   - Years, numbers and areas follow the language: "44 BC", "117 AD", "5.3 million km²", "1,228 yrs".
   - English for every curated text: 47 civilizations (summary, capital, short name), their 190 phases, 145
     reference points (text and place) and the 33 chapters. AI drafts in the tone of the German ones.
+  - Imported Wikidata entries get the English short description and English place names through a small extra
+    query over the kept IDs (cached per ID in `data/raw/wikidata-refs/en.json`). Without an English
+    description the English interface shows none instead of the German one. All 2,819 have one; 1,247 place
+    names differ in English. The query goes to the Wikidata Query Service in batches of 150 (about 20 s
+    each): on QLever it kept waiting for the hourly budget after the large queries. English names of things
+    start with a capital ("Penicillin", not Wikidata's "penicillin").
   - Wikipedia extracts come in the interface language first, the other one as fallback, with a note when the
     language differs.
   - The search also knows the English names of phases, and several words in any order ("battle hastings").

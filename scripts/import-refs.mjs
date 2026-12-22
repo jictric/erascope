@@ -5,7 +5,9 @@
 //   npm run refs -- --refresh  fragt alles neu ab
 //
 // Quelle: Wikidata, CC0. Abgefragt über QLever (Universität Freiburg), weil der Wikidata Query Service
-// solche Abfragen nach 60 Sekunden abbricht. QLever erlaubt 600 Sekunden Rechenzeit je Stunde.
+// solche Abfragen nach 60 Sekunden abbricht. QLever erlaubt 600 Sekunden Rechenzeit je Stunde. Die englischen
+// Texte zu den übernommenen Kennungen kommen vom Wikidata Query Service: Dafür reicht er, und QLevers Budget
+// bleibt für die großen Abfragen.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 const ENDPOINT = 'https://qlever.dev/api/wikidata';
+const WDQS = 'https://query.wikidata.org/sparql';
 const HEADERS = {
   'User-Agent': 'history-atlas-data/0.1 (Node.js)',
   Accept: 'application/sparql-results+json',
@@ -182,13 +185,31 @@ WHERE {
 } GROUP BY ?i`,
 };
 
+/**
+ * Schickt eine Abfrage, an QLever oder den Wikidata Query Service. Ist QLevers Zeitbudget aufgebraucht (600 s
+ * Rechenzeit je Stunde), nennt die Antwort, wann es wieder geht; der Query Service sagt es im Kopf
+ * `Retry-After`. So lange wird gewartet, höchstens eine Stunde, dann noch einmal gefragt. Fehler des Servers
+ * werden zweimal nach einer halben Minute wiederholt.
+ */
+async function sparql(label, body, endpoint = ENDPOINT) {
+  for (let waited = 0, failed = 0; ; ) {
+    const res = await fetch(endpoint, { method: 'POST', headers: HEADERS, body: new URLSearchParams({ query: body }) });
+    if (res.ok) return res.json();
+    const text = await res.text();
+    const hint = Number(res.headers.get('retry-after') ?? /retry in (\d+)\s*s/i.exec(text)?.[1] ?? 60);
+    const wait = res.status === 429 ? hint + 5 : res.status >= 500 && failed++ < 2 ? 30 : 0;
+    if (!wait || waited + wait > 3600) throw new Error(`${label}: HTTP ${res.status} ${text.slice(0, 400)}`);
+    console.log(`${label}: HTTP ${res.status}, warte ${wait} s`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    waited += wait;
+  }
+}
+
 async function query(kind) {
   const file = `${RAW}/${kind}.json`;
   if (existsSync(file) && !process.argv.includes('--refresh')) return JSON.parse(readFileSync(file, 'utf8'));
   const t0 = Date.now();
-  const res = await fetch(ENDPOINT, { method: 'POST', headers: HEADERS, body: new URLSearchParams({ query: PREFIX + QUERIES[kind] }) });
-  if (!res.ok) throw new Error(`${kind}: HTTP ${res.status} ${(await res.text()).slice(0, 400)}`);
-  const j = await res.json();
+  const j = await sparql(kind, PREFIX + QUERIES[kind]);
   const rows = j.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
   mkdirSync(RAW, { recursive: true });
   writeFileSync(file, JSON.stringify(rows));
@@ -233,13 +254,40 @@ const PLACES = {
   invention: ['', 'by', 'orig'],
 };
 
+/**
+ * Einträge mit Erfindungsdatum, die keine Erfindungen sind. Wikidatas Eigenschaft gilt auch für Entdeckungen,
+ * und die Klassen sind zu uneinheitlich, um sie sicher auszusortieren (59 der Einträge haben gar keine). Darum
+ * von Hand, nach dem Lesen aller 216. Erfundenes bleibt, auch Verfahren, Sportarten, Speisen, Algorithmen und
+ * Schreibweisen (das Semikolon 1494, das Gleichheitszeichen 1557).
+ */
+const NOT_INVENTIONS = new Set([
+  // Funde: das Jahr ist der Fund, der Text beschreibt das alte Stück
+  'Q151952', 'Q131397', 'Q216402', 'Q157094', 'Q368138', 'Q405008', 'Q465338', 'Q856544', 'Q245388', 'Q179234',
+  // Natur, Körper und Krankheiten: entdeckt oder beschrieben, nicht erfunden
+  'Q37187', 'Q43478', 'Q187181', 'Q47051', 'Q207551', 'Q412563', 'Q17153', 'Q188154', 'Q116907', 'Q122043',
+  'Q159683', 'Q37129', 'Q2270', 'Q102296', 'Q71969', 'Q190564', 'Q917357', 'Q535364', 'Q642598', 'Q258450',
+  'Q841408', 'Q647574',
+  // Himmel und Erde; das Tunguska-Ereignis ist ein Ereignis
+  'Q4360', 'Q15605', 'Q194256', 'Q193223', 'Q42523', 'Q202145', 'Q125953', 'Q33558',
+  // Physikalische Effekte, Gesetze und Konstanten
+  'Q12969754', 'Q123300', 'Q76436', 'Q171516', 'Q25424022', 'Q201805', 'Q244040', 'Q220620', 'Q178036',
+  'Q988780', 'Q83152', 'Q122894', 'Q35875', 'Q179380', 'Q177045', 'Q179916', 'Q212986', 'Q220060', 'Q182333',
+  'Q5997', 'Q327158', 'Q217785', 'Q40590', 'Q504186', 'Q464794',
+  // Mathematik
+  'Q173853', 'Q184871', 'Q226843', 'Q23638', 'Q12141', 'Q182505', 'Q273023', 'Q270513', 'Q694114', 'Q622679',
+  'Q179692', 'Q208416', 'Q33401', 'Q215169',
+  // Begriffe, Theorien, Schachzüge, ein Buchstabe und ein Fabelwesen
+  'Q978', 'Q131246', 'Q212737', 'Q304726', 'Q154619', 'Q182667', 'Q215551', 'Q214270', 'Q2545446', 'Q9739',
+  'Q188215', 'Q188566', 'Q194506',
+]);
+
 /** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
 const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 
 /** Ob ein Eintrag zu seiner Art passt: keine Stadien und heutigen Städte als Bauwerk, keine Planeten als Erfindung. */
 function fits(kind, row, start) {
   const flags = new Set((row.flags ?? '').split('|').filter(Boolean).map(qid));
-  if (kind === 'invention') return flags.size === 0;
+  if (kind === 'invention') return flags.size === 0 && !NOT_INVENTIONS.has(qid(row.i));
   if (kind === 'building') {
     // Über Unterklassen gilt fast jede Stadt irgendwie als Ausgrabungsstätte, darum zählen hier nur die
     // direkten Klassen: Antike Städte (Troja, Karthago, Alexandria) bleiben, heutige Städte nicht
@@ -270,6 +318,8 @@ function toRef(kind, row, curated) {
   const precision = Number(row.tp ?? 9);
   // Gröber als ein Jahrhundert sagt das Jahr zu wenig
   if (precision < 7) return null;
+  // Englische Namen von Begriffen stehen bei Wikidata klein („penicillin“); als Titel groß, außer „iPhone“
+  const enName = row.en && /^[a-z][A-Z]/.test(row.en) ? row.en : cap(row.en ?? '');
   const aka = (row.aka ?? '')
     .split('|')
     .filter((a) => a && a !== name && a.length <= 40)
@@ -277,7 +327,7 @@ function toRef(kind, row, curated) {
   return {
     id,
     kind,
-    name: row.en && row.en !== name ? { de: name, en: row.en } : { de: name },
+    name: enName && enName !== name ? { de: name, en: enName } : { de: name },
     ...(aka.length ? { aka } : {}),
     when: [start, end],
     ...(precision < 9 ? { approx: true } : {}),
@@ -287,6 +337,46 @@ function toRef(kind, row, curated) {
     wiki: { ...(row.wen ? { en: row.wen } : {}), ...(row.wde ? { de: row.wde } : {}) },
     sitelinks: Number(row.sl),
   };
+}
+
+/**
+ * Englische Kurzbeschreibung und englische Ortsnamen für die übernommenen Einträge. Eine eigene, kleine
+ * Abfrage über die Kennungen, damit die großen Abfragen nicht teurer werden; 150 Kennungen brauchen beim
+ * Query Service etwa 20 Sekunden, unter seiner Grenze von 60. Je Ort kommt das Paar
+ * „deutscher Name§englischer Name“, so passt der englische Name sicher zum deutschen. Zwischengespeichert
+ * je Kennung: Neu gefragt wird nur, was fehlt.
+ */
+const EN_FILE = `${RAW}/en.json`;
+const EN_BATCH = 150;
+const PLACE_PATH = 'wdt:P19|wdt:P20|wdt:P27|wdt:P276|wdt:P17|wdt:P131|wdt:P495|wdt:P61/wdt:P19';
+
+async function english(ids) {
+  const cache = existsSync(EN_FILE) && !process.argv.includes('--refresh') ? JSON.parse(readFileSync(EN_FILE, 'utf8')) : {};
+  const missing = ids.filter((id) => !(id in cache));
+  for (let i = 0; i < missing.length; i += EN_BATCH) {
+    const batch = missing.slice(i, i + EN_BATCH);
+    const q = `${PREFIX}
+SELECT ?i (SAMPLE(?ds0) AS ?desc) (GROUP_CONCAT(DISTINCT ?pair; separator="|") AS ?pairs) WHERE {
+  VALUES ?i { ${batch.map((id) => `wd:${id}`).join(' ')} }
+  OPTIONAL { ?i schema:description ?ds0 . FILTER(LANG(?ds0) = "en") }
+  OPTIONAL { ?i ${PLACE_PATH} ?x .
+    ?x rdfs:label ?xd . FILTER(LANG(?xd) = "de") ?x rdfs:label ?xe . FILTER(LANG(?xe) = "en")
+    BIND(CONCAT(STR(?xd), "§", STR(?xe)) AS ?pair) }
+} GROUP BY ?i`;
+    for (const b of (await sparql('en', q, WDQS)).results.bindings) {
+      const places = {};
+      for (const p of (b.pairs?.value ?? '').split('|').filter(Boolean)) {
+        const [de, en] = p.split('§');
+        if (de && en && !(de in places)) places[de] = en;
+      }
+      cache[qid(b.i.value)] = { desc: b.desc?.value ?? '', places };
+    }
+    for (const id of batch) cache[id] ??= { desc: '', places: {} };
+    mkdirSync(RAW, { recursive: true });
+    writeFileSync(EN_FILE, JSON.stringify(cache));
+    console.log(`en: ${Math.min(i + EN_BATCH, missing.length)} von ${missing.length} nachgefragt`);
+  }
+  return cache;
 }
 
 const curated = new Set(Object.values(JSON.parse(readFileSync('src/data/wikidata.json', 'utf8'))).map((e) => e.qid));
@@ -303,6 +393,14 @@ for (const kind of ['event', 'person', 'building', 'invention']) {
     n++;
   }
   console.log(`${kind}: ${n} von ${rows.length} übernommen`);
+}
+// Fehlt die englische Beschreibung, bleibt sie leer statt deutsch: Die Karte zeigt dann keinen Text.
+// Ortsnamen ohne englische Fassung bleiben deutsch, meist ist es derselbe Name.
+const en = await english(out.map((r) => r.id));
+for (const r of out) {
+  const e = en[r.id];
+  r.text.en = cap(e?.desc ?? '');
+  if (r.place.de) r.place.en = e?.places[r.place.de] ?? r.place.de;
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);
 writeFileSync(OUT, JSON.stringify(out));

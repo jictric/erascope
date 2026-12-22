@@ -208,10 +208,11 @@ Fame is the number of Wikipedia language editions with an article. `npm run wiki
 entries. `npm run data` lists which Cliopatria names each civilization matched and which listed names are
 missing.
 
-Next to the curated ones come about 2,900 reference points from Wikidata, so the search finds more than the
+Next to the curated ones come about 2,800 reference points from Wikidata, so the search finds more than the
 145 own ones: `npm run refs` writes `public/data/references-wikidata.json` (`scripts/import-refs.mjs`), the app
-loads it with the map data. They have no own text: the panel shows the Wikidata short description and the
-Wikipedia extract. Where they belong comes from the map: the panel names the
+loads it with the map data. They have no own text: the panel shows the Wikidata short description (German and
+English, fetched for the kept entries in a small extra query; when there is no English one, the English
+interface shows none) and the Wikipedia extract. Where they belong comes from the map: the panel names the
 civilization or state that covered their place at their time ("Then in: United States"). Chosen by the number of
 Wikipedia languages:
 
@@ -222,12 +223,14 @@ Wikipedia languages:
   cities (ancient cities such as Troy or Carthage stay);
 - inventions from 40 languages with a date of invention, without celestial bodies, chemical elements,
   countries, islands, species, particles and theories (Wikidata uses one property for inventions and
-  discoveries).
+  discoveries). A hand list in the script drops what remains of discoveries: finds such as the Venus de Milo,
+  laws and effects of physics, mathematics, diseases, natural substances.
 
 Curated entries win: a Wikidata item that is already one of the own reference points is left out. Raw answers
 are cached in `data/raw/wikidata-refs/` (not in git), so filters can be changed without asking again;
 `npm run refs -- --refresh` asks again. The queries go to QLever (University of Freiburg), because the Wikidata
-Query Service stops them after 60 seconds; QLever allows 600 seconds of query time per hour.
+Query Service stops them after 60 seconds; QLever allows 600 seconds of query time per hour and the script
+waits when it is used up. The small English lookup over the kept IDs goes to the Wikidata Query Service.
 
 "At the same time" counts people from the age of 20, and every further entry of the same kind counts 20 % less,
 so people, events, buildings, inventions and civilizations mix instead of the many famous people filling every
