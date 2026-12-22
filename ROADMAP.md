@@ -243,10 +243,13 @@ documentary. What is left for phase 2: checking the texts, distances in time, an
   frame is sharp, and the pulses are gone. It eases in after a stop and slows down before the next one. At each
   chapter it stops for 6 to 12 seconds depending on the text length: the camera flies to the place (or fits the
   civilization's borders), a caption at the bottom left tells what happened, the cards "at the same time"
-  appear. "Weiter" in the caption ends the stop and play goes on from that year; the arrows jump to the previous
-  or next chapter. Between stops the camera returns to the whole world and only the five best-known cards are
-  candidates. The chapters are dots on the slider. Pausing keeps the stop; dragging ends it and play eases in
-  again from there. With Reduce Motion, play keeps the steps to round years.
+  appear. A stop works like a pause with a countdown: the play button shows ▶ and a ring that fills up; pressing
+  it goes on from that year at once, and while the mouse or keyboard focus rests on the caption the ring stands
+  still. There is only this one button for going on; a separate "Weiter" button in the caption doubled the play
+  button and was dropped. The arrows in the caption jump to the previous or next chapter. Between stops the
+  camera returns to the whole world and only the five best-known cards are candidates. The chapters are dots on
+  the slider. Dragging the slider ends a stop and play eases in again from there. With Reduce Motion, play keeps
+  the steps to round years.
 - Follow a civilization: with a civilization selected, play only runs through its time and stops at each phase.
   The panel stays open. The rest of the map does not step back yet.
 - The chapter texts are AI drafts like the others.

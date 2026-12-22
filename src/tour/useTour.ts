@@ -39,9 +39,11 @@ export interface Tour {
   holding: boolean;
   /** Wie lange der aktuelle Halt steht, in Millisekunden. */
   holdFor: number;
+  /** Jemand verweilt auf dem Untertitel: Solange steht der Halt still. */
+  lingering: boolean;
+  /** Abspielen oder anhalten. Am Halt heißt der Knopf „Weiter“: Dann geht es sofort weiter. */
   togglePlay: () => void;
-  /** Am Halt nicht warten: ab hier weiter abspielen, ohne zum nächsten Kapitel zu springen. */
-  resume: () => void;
+  linger: (on: boolean) => void;
   stop: () => void;
   goChapter: (i: number) => void;
   closeCaption: () => void;
@@ -58,6 +60,7 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
   const [chapter, setChapter] = useState<number | null>(null);
   const [holding, setHolding] = useState(false);
   const [holdFor, setHoldFor] = useState(0);
+  const [lingering, setLingering] = useState(false);
 
   const followCiv = follow ? civById(follow) : undefined;
   const stops = useMemo(() => (followCiv ? civStops(followCiv) : worldStops()), [followCiv]);
@@ -74,6 +77,7 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     next: 0,
     end: MAX_YEAR,
     hold: null as null | { left: number },
+    linger: false,
   });
   const yearRef = useRef(year);
   yearRef.current = year;
@@ -161,7 +165,7 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
         }
       }
       if (L.hold) {
-        L.hold.left -= dt * 1000;
+        if (!L.linger) L.hold.left -= dt * 1000;
         if (L.hold.left <= 0) departRef.current();
         return;
       }
@@ -209,11 +213,16 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
   }, [year, playing, chapter, stops]);
 
   const togglePlay = useCallback(() => {
+    const L = loop.current;
     if (playing) {
-      setPlaying(false);
+      // Am Halt nicht anhalten, sondern sofort weiter
+      if (L.hold) depart();
+      else setPlaying(false);
       return;
     }
-    const L = loop.current;
+    // Ein Halt, an dem angehalten wurde, ist vorbei: ▶ heißt am Kapitel immer weiter
+    L.hold = null;
+    setHolding(false);
     const c = selection?.kind === 'civ' ? civById(selection.id) : undefined;
     const id = c?.id ?? null;
     let list = stopsRef.current;
@@ -224,7 +233,6 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
       setFollow(id);
       setChapter(null);
       shown = null;
-      L.hold = null;
     }
     // Die Weltgeschichte zeigt Untertitel statt Panel
     if (!c && selection) setSelection(null);
@@ -238,24 +246,18 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     L.y = y;
     L.sent = [year, y];
     L.next = nextStopIndex(list, y);
-    if (!L.hold) {
-      const at = list.findIndex((s) => s.year === y);
-      // Steht man genau an einem Halt, der noch nicht gezeigt wurde: dort beginnen
-      if (at >= 0 && shown !== at) arrive(at, true, list);
-      else if (at >= 0) depart();
-      else if (y !== year) send(y);
-    } else setHolding(true);
+    const at = list.findIndex((s) => s.year === y);
+    // Steht man genau an einem Halt, der noch nicht gezeigt wurde: dort beginnen; ist er zu sehen: weiter
+    if (at >= 0 && shown !== at) arrive(at, true, list);
+    else if (at >= 0) depart();
+    else if (y !== year) send(y);
     setPlaying(true);
   }, [playing, selection, follow, chapter, year, setSelection, send, arrive, depart]);
 
-  const resume = useCallback(() => {
-    if (playing) depart();
-    else {
-      // Auch ein angehaltener Halt ist damit vorbei; das Abspielen beginnt am gezeigten Kapitel
-      loop.current.hold = null;
-      togglePlay();
-    }
-  }, [playing, depart, togglePlay]);
+  const linger = useCallback((on: boolean) => {
+    loop.current.linger = on;
+    setLingering(on);
+  }, []);
 
   const stop = useCallback(() => setPlaying(false), []);
 
@@ -275,5 +277,5 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     setChapter(null);
   }, []);
 
-  return { playing, follow, stops, chapter, holding, holdFor, togglePlay, resume, stop, goChapter, closeCaption };
+  return { playing, follow, stops, chapter, holding, holdFor, lingering, togglePlay, linger, stop, goChapter, closeCaption };
 }

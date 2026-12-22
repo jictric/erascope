@@ -9,6 +9,8 @@ interface Props {
   /** Eingetipptes Jahr: ein Sprung, die Kamera passt die Staaten neu ein. */
   onJump: (year: number) => void;
   playing: boolean;
+  /** Steht beim Abspielen an einem Kapitel: Der Knopf heißt „Weiter“, ein Ring zeigt, wann es von selbst weitergeht. */
+  hold?: { key: string; ms: number; paused: boolean } | null;
   onTogglePlay: () => void;
   /** Aktivitätskurve, Werte 0 bis 1 über die Reglerbreite. */
   activity: number[];
@@ -23,7 +25,7 @@ interface Props {
 /** Kurzform für die Marke am Regler: „1250“ oder „500 v. Chr.“. */
 const bubbleText = (y: number) => (y < 0 ? formatYear(y) : String(y));
 
-export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activity, above, marks, activeMark, onMark }: Props) {
+export function TimeSlider({ year, onYear, onJump, playing, hold, onTogglePlay, activity, above, marks, activeMark, onMark }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   // Solange jemand tippt, gilt der Entwurf, sonst steht das aktuelle Jahr im Feld
   const [draft, setDraft] = useState<string | null>(null);
@@ -80,8 +82,14 @@ export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activi
     <section className="slider card" aria-label="Zeitregler">
       {above}
       <div className="slider-row">
-        <button type="button" className="slider-play" onClick={onTogglePlay} aria-label={playing ? 'Anhalten' : 'Abspielen'}>
-          {playing ? (
+        <button
+          type="button"
+          className="slider-play"
+          onClick={onTogglePlay}
+          aria-label={hold ? 'Weiter' : playing ? 'Anhalten' : 'Abspielen'}
+          title={hold ? 'Weiter, ohne zu warten' : undefined}
+        >
+          {playing && !hold ? (
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
               <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
@@ -89,6 +97,20 @@ export function TimeSlider({ year, onYear, onJump, playing, onTogglePlay, activi
           ) : (
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4v16l13-8z" fill="currentColor" />
+            </svg>
+          )}
+          {hold && (
+            <svg className="slider-ring" viewBox="0 0 48 48" aria-hidden="true">
+              <circle className="slider-ring-track" cx="24" cy="24" r="22" />
+              <circle
+                key={`${hold.key}:${hold.ms}`}
+                className="slider-ring-fill"
+                cx="24"
+                cy="24"
+                r="22"
+                pathLength={100}
+                style={{ animationDuration: `${hold.ms}ms`, animationPlayState: hold.paused ? 'paused' : 'running' }}
+              />
             </svg>
           )}
         </button>

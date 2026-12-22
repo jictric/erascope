@@ -72,9 +72,10 @@ Erascope opens in the present (2024) and frames the states of that year.
   even pace. Borders switch without crossfading, so the map stays sharp while it runs, and a few of the
   best-known cards stay on. It slows down before each of 33 key moments (the first writing, the pyramids,
   Caesar, Genghis Khan, Columbus, the Moon landing …). At each stop the camera flies there, a caption tells what
-  happened and the cards show what else was going on; a bar shows when it moves on, and "Weiter" goes on right
-  away from there instead of waiting. The dots on the slider are the chapters: click one to jump there. "Mehr
-  dazu" opens the topic in the panel. Dragging the slider ends a stop and play goes on from there.
+  happened and the cards show what else was going on; a stop works like a pause: the play button turns into ▶
+  with a ring that fills up until play moves on by itself, and pressing it goes on right away. While the mouse
+  rests on the caption, the ring stands still. The dots on the slider are the chapters: click one to jump there.
+  "Mehr dazu" opens the topic in the panel. Dragging the slider ends a stop and play goes on from there.
 - **Follow a civilization:** with a civilization selected, play runs through its time only and stops at the
   start of each of its phases; the dots on the slider then mark its phases.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page

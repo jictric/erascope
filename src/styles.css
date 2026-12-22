@@ -249,6 +249,7 @@ button {
 }
 
 .slider-play {
+  position: relative;
   width: 48px;
   height: 48px;
   flex: none;
@@ -263,6 +264,41 @@ button {
 
 .slider-play:hover {
   background: #111827;
+}
+
+/* Am Halt: Der Ring füllt sich, bis es von selbst weitergeht */
+.slider-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.slider-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.slider-ring-track {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+.slider-ring-fill {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: slider-ring linear forwards;
+}
+
+@keyframes slider-ring {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .slider-axis {
@@ -533,54 +569,9 @@ button {
   cursor: default;
 }
 
-.caption-bar {
-  flex: 1;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.caption-bar.is-idle {
-  background: transparent;
-}
-
-.caption-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
-  animation: caption-hold linear forwards;
-}
-
-@keyframes caption-hold {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.caption-go {
-  height: 30px;
-  padding: 0 12px 0 10px;
-  flex: none;
-  border: 0;
-  border-radius: 8px;
-  background: var(--dark);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.caption-go:hover {
-  background: #111827;
-}
-
 .caption-more {
   height: 30px;
+  margin-left: auto;
   padding: 0 12px;
   flex: none;
   border: 0;

@@ -353,12 +353,10 @@ export default function App() {
           index={tour.chapter}
           count={tour.stops.length}
           followName={tour.follow ? t(civById(tour.follow)?.short ?? civById(tour.follow)?.name) : undefined}
-          holding={tour.holding}
-          playing={playing}
-          holdFor={tour.holdFor}
+          holding={playing && tour.holding}
           onPrev={() => tour.goChapter(tour.chapter! - 1)}
           onNext={() => tour.goChapter(tour.chapter! + 1)}
-          onContinue={tour.resume}
+          onLinger={tour.linger}
           onMore={
             tour.follow
               ? undefined
@@ -396,6 +394,9 @@ export default function App() {
             fly('world');
           }}
           playing={playing}
+          hold={
+            playing && tour.holding && chapterStop ? { key: chapterStop.key, ms: tour.holdFor, paused: tour.lingering } : null
+          }
           onTogglePlay={tour.togglePlay}
           activity={activity}
           marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
