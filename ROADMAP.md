@@ -367,7 +367,7 @@ Things to do in one visit:
 8. **Share a view as a picture.** The map at a year with the selection and a caption, as an image for chat
    or social media, with the link to open it. Small to medium; also brings new people.
 
-For classrooms (ties in with education licences, see open questions):
+For classrooms (ties in with education licences, see open questions and [SCHOOLS.md](SCHOOLS.md)):
 
 9. **Tasks for students.** Short questions with the answer on the map ("Which empire was larger in 117,
    Rome or Han China?"), checked automatically. Builds on the life story and the search. Medium.
@@ -655,7 +655,8 @@ Important because Erascope should earn money at some point:
 
 ## Open questions
 
-- Business model: freemium, donations, education licenses or something else.
+- Business model: freemium, donations, education licenses or something else. How schools license learning
+  apps and what of that could fit Erascope: [SCHOOLS.md](SCHOOLS.md).
 - How fame is measured: Wikidata sitelinks, page views, a hand-picked list, or a mix.
 - Which civilizations make the first list, and where the remaining borderlines run (for example when Rome
   ends and Byzantium begins, or whether Mesopotamia is one civilization or Sumer, Babylon and Assyria).
