@@ -17,6 +17,7 @@ import { SearchBox } from './search/SearchBox';
 import { Streams } from './streams/Streams';
 import { TimeSlider } from './timeline/TimeSlider';
 import { Caption } from './tour/Caption';
+import { ErrorBoundary, PanelFailed } from './ui/ErrorBoundary';
 import { LangSwitch } from './ui/LangSwitch';
 import { PhoneTools } from './ui/PhoneTools';
 import { StyleSwitch } from './ui/StyleSwitch';
@@ -535,6 +536,10 @@ export default function App() {
       )}
 
       {atlas && panelOpen && (
+        <ErrorBoundary
+          resetKey={JSON.stringify(selection)}
+          fallback={(reset) => <PanelFailed onRetry={reset} onClose={() => setSelection(null)} />}
+        >
         <InfoPanel
           atlas={atlas}
           year={year}
@@ -556,6 +561,7 @@ export default function App() {
           sheet={phone && !land ? sheet : undefined}
           onSheet={setSheet}
         />
+        </ErrorBoundary>
       )}
 
       {atlas && chapterStop && tour.chapter !== null && (

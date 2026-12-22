@@ -107,6 +107,35 @@ button {
   color: var(--ink-3);
 }
 
+/* Fehler beim Zeichnen: eine Karte mitten auf dem Meer, das Panel bleibt ein Panel */
+.app-failed {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--sea);
+}
+
+.app-failed-card {
+  max-width: 420px;
+  padding: 28px;
+}
+
+.app-failed-card h1,
+.panel-failed h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.app-failed-card p,
+.panel-failed p {
+  margin: 0 0 20px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
 .banner {
   position: absolute;
   top: 20px;
