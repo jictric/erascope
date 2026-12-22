@@ -67,14 +67,14 @@ Erascope opens in the present (2024) and frames the states of that year.
   Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its
   peak and thin white lines mark its phases. Hover a band for its phase in that year; click it to jump there and
   select the civilization; click empty space or drag to move the year.
-- **Play as a documentary:** the play button runs through history in steps to round years (250 years apart
-  in the earliest section, 25 around 1600, 10 in modern times): the map crossfades and then stands still for a
-  moment, so you can see what changed; only the largest changes pulse, and a few of the best-known cards stay
-  on. It stops at 33 key moments (the first writing, the pyramids, Caesar, Genghis Khan, Columbus, the Moon
-  landing …). At each stop the camera flies
-  there, a caption tells what happened and the cards show what else was going on; a bar shows when it moves
-  on. The dots on the slider are the chapters: click one to jump there. "Mehr dazu" opens the topic in the
-  panel. Dragging the slider ends a stop and play goes on from there.
+- **Play as a documentary:** the play button runs through history year by year, faster where little happens (60
+  years a second in the earliest section, about 13 around 1600, 5 to 6 in modern times); the slider moves at an
+  even pace. Borders switch without crossfading, so the map stays sharp while it runs, and a few of the
+  best-known cards stay on. It slows down before each of 33 key moments (the first writing, the pyramids,
+  Caesar, Genghis Khan, Columbus, the Moon landing …). At each stop the camera flies there, a caption tells what
+  happened and the cards show what else was going on; a bar shows when it moves on, and "Weiter" goes on right
+  away from there instead of waiting. The dots on the slider are the chapters: click one to jump there. "Mehr
+  dazu" opens the topic in the panel. Dragging the slider ends a stop and play goes on from there.
 - **Follow a civilization:** with a civilization selected, play runs through its time only and stops at the
   start of each of its phases; the dots on the slider then mark its phases.
 - **Pick a year:** drag on the time slider at the bottom, use the arrow keys (Shift for steps of ten, Page
@@ -91,8 +91,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
   built"), the civilization it belongs to and what else happened at the same time.
-- **Watch the changes:** borders crossfade while you scrub or play; rings pulse where a border really changed.
-  With "reduce motion" switched on in the system, borders switch, the camera jumps and the rings stand still.
+- **Watch the changes:** borders crossfade while you scrub; while playing they switch year by year. With
+  "reduce motion" switched on in the system, borders switch, the camera jumps and play moves in steps to round
+  years (250 years apart early on, 10 in modern times).
 - **Zoom:** mouse wheel, dragging or the buttons at the bottom right; the lowest button frames the states of
   the year again.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
@@ -111,7 +112,6 @@ scripts/wikidata.mjs        fetches src/data/wikidata.json
 src/theme.ts                map style "Clear": colors, fonts, size classes (UI colors in styles.css)
 src/lib/year.ts             year logic (no year 0), formatting, parsing input
 src/lib/eras.ts             time slider in era sections, activity curve
-src/lib/changes.ts          real border changes vs. mere new snapshots (for the pulses)
 src/lib/tones.ts            colors that stay the same per state and differ between neighbors
 src/lib/names.ts            short display names for modern states
 src/lib/topo.ts             small TopoJSON decoder
@@ -123,7 +123,7 @@ src/lib/streams.ts          layout of the streams: lanes per region, band width 
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
 src/lib/url.ts              year and selection in the address
-src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, pulses, cards)
+src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, cards)
 src/search/SearchBox.tsx    search field with results
 src/streams/Streams.tsx     streams view above the time slider
 src/tour/                   playing as a documentary: the loop with stops (useTour) and the caption

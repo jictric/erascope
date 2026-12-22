@@ -101,12 +101,13 @@ Showing the whole globe, 78 % of the picture is sea or empty corners and 6 % sho
 
 ### Motion
 
-- **Crossfade borders** while scrubbing or playing instead of hard jumps.
+- **Crossfade borders** while scrubbing instead of hard jumps. While playing, borders switch year by year:
+  crossfades every frame pile up (see [Play as a documentary](#play-as-a-documentary)).
 - **Camera glide** to a picked state or search result, with the panel sliding in.
-- **Pulses** where a border really changed in the current year, not where Cliopatria merely starts a new
-  snapshot.
-- Only change moves, nothing decorative. UI 150–250 ms, camera 600–900 ms. With Reduce Motion, borders switch,
-  the camera jumps and pulses become still dots.
+- ~~Pulses where a border really changed~~: removed in phase 2. While playing, rings appeared everywhere
+  without showing why.
+- Only change moves, nothing decorative. UI 150–250 ms, camera 600–900 ms. With Reduce Motion, borders switch
+  and the camera jumps.
 
 ### Play
 
@@ -135,8 +136,8 @@ Left over from phase 1:
 - The civilization timeline (one bar per curated civilization) is gone with the new slider. Civilizations are
   reachable through the panel for now; phase 2 brings them back as the streams view.
 - Play crossfades year by year without pauses; phase 2 turns it into a documentary (see [Play](#play)).
-- Pulses can get dense: between 1240 and 1252 about 50 rings appear. Watch whether this reads as noise and
-  thin them out if needed, for example only for changes above a size or only for states on screen.
+- Pulses can get dense: between 1240 and 1252 about 50 rings appear. In phase 2 they read as noise while
+  playing and were removed.
 
 #### Full-screen map, controls as overlays
 
@@ -193,8 +194,8 @@ Done:
 - Short display names for modern states ("China" instead of "People's Republic of China").
 - Framing: poles cropped, seam in the Bering Strait, fit to the active world on start, on "Gehe zu Jahr" and on
   request, never while scrubbing.
-- Motion: crossfading borders (220 ms), camera glide (600–900 ms), pulses for real border changes; with Reduce
-  Motion everything switches without movement.
+- Motion: crossfading borders (220 ms), camera glide (600–900 ms), pulses for real border changes (removed in
+  phase 2); with Reduce Motion everything switches without movement.
 
 #### Other
 
@@ -232,16 +233,20 @@ documentary. What is left for phase 2: checking the texts, distances in time, an
   darker, phases are thin white lines. Hover shows the phase, a click selects the civilization in that year.
 
 - Play as a documentary (`src/lib/documentary.ts`, `src/tour/`): 33 chapters in `src/data/chapters.json`, each
-  tied to a reference point or civilization and set in its time, at least one per slider section. Play no
-  longer flows continuously: every 1.4 seconds it steps to the next round year, about ten steps per slider
-  section (250 years early on, 25 around 1600, 10 in modern times). The map crossfades for half a second and
-  then stands still. Flowing play changed the year every frame, so the crossfades piled up: labels showed
-  twice, colours looked washed out and rings pulsed everywhere; you only saw something after pausing. While
-  playing, only the six largest changes of a step pulse. At each chapter it stops for 6 to 12 seconds
-  depending on the text length: the camera flies to the place (or fits the civilization's borders), a caption
-  at the bottom left tells what happened, the cards "at the same time" appear. Between stops the camera
-  returns to the whole world and only the five best-known cards are candidates. The chapters are dots on the
-  slider. Pausing keeps the stop; dragging ends it.
+  tied to a reference point or civilization and set in its time, at least one per slider section. Play runs year
+  by year, every year shown: the slider moves at an even pace, so the years run faster in sparse sections (60 a
+  second early on, about 13 around 1600, 5 to 6 in modern times); without stops it takes a little over three
+  minutes. Two tries before that: flowing play with crossfades changed the year every frame, so the crossfades
+  piled up (labels twice, washed-out colours, rings everywhere) and you only saw something after pausing. Steps
+  to round years every 1.4 seconds with a half-second crossfade were sharp but did not flow; every year should
+  simply run through, even when nothing changes. Now borders switch without crossfading while playing, so each
+  frame is sharp, and the pulses are gone. It eases in after a stop and slows down before the next one. At each
+  chapter it stops for 6 to 12 seconds depending on the text length: the camera flies to the place (or fits the
+  civilization's borders), a caption at the bottom left tells what happened, the cards "at the same time"
+  appear. "Weiter" in the caption ends the stop and play goes on from that year; the arrows jump to the previous
+  or next chapter. Between stops the camera returns to the whole world and only the five best-known cards are
+  candidates. The chapters are dots on the slider. Pausing keeps the stop; dragging ends it and play eases in
+  again from there. With Reduce Motion, play keeps the steps to round years.
 - Follow a civilization: with a civilization selected, play only runs through its time and stops at each phase.
   The panel stays open. The rest of the map does not step back yet.
 - The chapter texts are AI drafts like the others.
@@ -398,9 +403,10 @@ Important because Erascope should earn money at some point:
 - Entries of type `RELATION` are only drawn with a dashed outline for now; their meaning is still unclear.
 - Wikipedia extracts are fetched live on click.
 - Cliopatria stores borders as snapshots, often per decade. A new snapshot does not always mean a real border
-  change: 41 % of all follow-up snapshots change the area by 1 % or less. Pulses now only appear when the area
-  changes by more than 1 % or a state appears or disappears (`src/lib/changes.ts`). A border that moves while
-  the area stays the same is missed; comparing geometry would catch it.
+  change: 41 % of all follow-up snapshots change the area by 1 % or less. The pulses used to appear only when the
+  area changed by more than 1 % or a state appeared or disappeared (`src/lib/changes.ts`, removed with the
+  pulses in phase 2, still in the git history). A border that moves while the area stays the same was missed;
+  comparing geometry would catch it.
 - Modern states carry formal names ("People's Republic of China", "Commonwealth of Australia"). Short display
   names are in `src/lib/names.ts`. Names that stood for different territories keep their full name, for example
   "Republic of China" (mainland until 1949, then Taiwan).

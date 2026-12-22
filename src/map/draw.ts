@@ -1,5 +1,5 @@
 // Zeichnet die Karte im Stil „Clear“ auf ein Canvas: ruhiges Meer, neutrales Land, Staaten mit
-// Gewichtsausgleich, winzige Staaten als Punkte, Beschriftung, Auswahl und Pulse.
+// Gewichtsausgleich, winzige Staaten als Punkte, Beschriftung und Auswahl.
 import { geoArea, geoNaturalEarth1, geoPath, type GeoContext, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo';
 import type { Feature, MultiPoint, Polygon } from 'geojson';
 import type { PolityRow } from '../lib/data';
@@ -130,18 +130,6 @@ export function isDot(scene: Scene, row: PolityRow, k: number): boolean {
   return rowGeo(scene, row).area * k * k < DOT_AREA_PX;
 }
 
-export interface Pulse {
-  /** Ort in Kartenpixeln. */
-  x: number;
-  y: number;
-  tone: number;
-  /** Startzeit in Millisekunden (performance.now). */
-  t0: number;
-}
-
-export const PULSE_MS = 1200;
-const PULSE_STILL_MS = 1600;
-
 export interface Dot {
   row: PolityRow;
   x: number;
@@ -159,9 +147,6 @@ export interface DrawState {
   labelFor: (row: PolityRow) => string;
   /** Bereiche unter Bedienelementen: dort keine Beschriftung. */
   obstacles: Rect[];
-  pulses: Pulse[];
-  now: number;
-  reduceMotion: boolean;
 }
 
 /** Zeichnet ein Bild und gibt die Punkte zurück, damit man sie anklicken kann. */
@@ -246,7 +231,6 @@ export function drawMap(s: DrawState): Dot[] {
   }
 
   drawLabels(s, shapes, tiny);
-  drawPulses(s);
   return dots;
 }
 
@@ -319,35 +303,4 @@ function inMember(ctx: CanvasRenderingContext2D, scene: Scene, row: PolityRow, s
   const hit = shapes.some((o) => o !== row && !isCollective(o.name) && ctx.isPointInPath(rowGeo(scene, o).path, x, y, 'evenodd'));
   ctx.restore();
   return hit;
-}
-
-function drawPulses(s: DrawState) {
-  const { ctx, view, now } = s;
-  for (const p of s.pulses) {
-    const x = p.x * view.k + view.x;
-    const y = p.y * view.k + view.y;
-    if (s.reduceMotion) {
-      // Ohne Bewegung: ein ruhiger Ring, der nach kurzer Zeit verschwindet
-      if (now - p.t0 > PULSE_STILL_MS) continue;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.arc(x, y, 7, 0, Math.PI * 2);
-    } else {
-      const t = (now - p.t0) / PULSE_MS;
-      if (t < 0 || t > 1) continue;
-      const e = 1 - (1 - t) * (1 - t);
-      ctx.globalAlpha = 0.9 * (1 - t);
-      ctx.beginPath();
-      ctx.arc(x, y, 4 + 16 * e, 0, Math.PI * 2);
-    }
-    ctx.strokeStyle = STRONG[p.tone];
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
-
-/** Wie lange ein Puls zu sehen ist. */
-export function pulseLife(reduceMotion: boolean): number {
-  return reduceMotion ? PULSE_STILL_MS : PULSE_MS;
 }

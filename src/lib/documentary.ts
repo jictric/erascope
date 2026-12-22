@@ -2,6 +2,7 @@
 import chaptersJson from '../data/chapters.json';
 import { ERAS, eraIndex } from './eras';
 import { civ as civById, civAt, ref as refById, t, type CivData, type LonLat, type Text } from './history';
+import { yearsBetween } from './year';
 
 /** Ein Kapitel der Weltgeschichte, an einem Bezugspunkt oder einer Zivilisation festgemacht. */
 export interface Chapter {
@@ -69,7 +70,21 @@ export function holdMs(s: Stop): number {
   return Math.min(12_000, Math.max(6_000, 2_500 + chars * 45));
 }
 
-/** Beim Abspielen bekommt jeder Abschnitt des Reglers etwa so viele Schritte. */
+/**
+ * Abspielen: Sekunden je Prozent Reglerbreite. Der Regler gleitet gleichmäßig, die Jahre laufen in dichten
+ * Epochen langsamer. Ohne Halte dauert die ganze Geschichte gut drei Minuten.
+ */
+const SECONDS_PER_WEIGHT = 1.6;
+/** Höchstens so viele Jahre je Sekunde: bei 60 Bildern je Sekunde ein Jahr je Bild, keines wird übersprungen. */
+export const MAX_RATE = 60;
+
+/** Tempo beim Abspielen in Jahren je Sekunde: in der Frühzeit 60, um 1600 gut 13, in der Neuzeit gut 5. */
+export function playRate(year: number): number {
+  const e = ERAS[eraIndex(year)];
+  return Math.min(MAX_RATE, yearsBetween(e.from, e.to) / (e.weight * SECONDS_PER_WEIGHT));
+}
+
+/** Bei „Bewegung reduzieren“ bekommt jeder Abschnitt des Reglers etwa so viele Schritte. */
 const STEPS_PER_ERA = 10;
 /** Schrittweiten, die sich als Jahreszahl gut lesen. */
 const NICE_STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500];
@@ -82,7 +97,7 @@ export function playStep(year: number): number {
   return NICE_STEPS.reduce((best, n) => (Math.abs(Math.log(n / raw)) < Math.abs(Math.log(best / raw)) ? n : best));
 }
 
-/** Das nächste runde Jahr beim Abspielen, etwa 1625 nach 1600. Ein Jahr 0 gibt es nicht. */
+/** Das nächste runde Jahr bei „Bewegung reduzieren“, etwa 1625 nach 1600. Ein Jahr 0 gibt es nicht. */
 export function nextPlayYear(year: number): number {
   const step = playStep(year);
   const next = Math.floor(year / step) * step + step;

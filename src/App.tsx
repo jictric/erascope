@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { changesBetween } from './lib/changes';
 import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { foundSelection, foundYear, type Found } from './lib/find';
@@ -175,10 +174,6 @@ export default function App() {
     },
     [atlas],
   );
-  const changes = useCallback(
-    (y0: number, y1: number) => (atlas ? changesBetween(atlas.changes, y0, y1) : []),
-    [atlas],
-  );
 
   const panelOpen = Boolean(
     atlas &&
@@ -253,7 +248,6 @@ export default function App() {
           lakes={atlas.lakes}
           rows={active}
           year={year}
-          changesBetween={changes}
           selectedName={selection?.kind === 'polity' ? selection.name : undefined}
           selectedCiv={selection?.kind === 'civ' ? selection.id : chapterStop?.civ}
           labelFor={labelFor}
@@ -364,6 +358,7 @@ export default function App() {
           holdFor={tour.holdFor}
           onPrev={() => tour.goChapter(tour.chapter! - 1)}
           onNext={() => tour.goChapter(tour.chapter! + 1)}
+          onContinue={tour.resume}
           onMore={
             tour.follow
               ? undefined

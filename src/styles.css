@@ -559,6 +559,26 @@ button {
   }
 }
 
+.caption-go {
+  height: 30px;
+  padding: 0 12px 0 10px;
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dark);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.caption-go:hover {
+  background: #111827;
+}
+
 .caption-more {
   height: 30px;
   padding: 0 12px;

@@ -5,10 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature } from 'geojson';
 import type { PolityRow } from '../lib/data';
 import { formatArea, formatYear } from '../lib/year';
-import { MID_AREA, STRONG } from '../theme';
+import { STRONG } from '../theme';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 import { placeCards, type CardInput } from './cards';
-import { createScene, drawMap, isDot, pulseLife, rowGeo, type Dot, type Pulse, type Rect, type Scene } from './draw';
+import { createScene, drawMap, isDot, rowGeo, type Dot, type Rect, type Scene } from './draw';
 
 export interface Insets {
   top: number;
@@ -47,7 +47,6 @@ interface Props {
   lakes: Feature[];
   rows: PolityRow[];
   year: number;
-  changesBetween: (y0: number, y1: number) => PolityRow[];
   selectedName?: string;
   selectedCiv?: string;
   labelFor: (row: PolityRow) => string;
@@ -68,7 +67,7 @@ interface Props {
   onPickMoment: (key: string) => void;
   /** Jemand zieht, zoomt oder klickt auf der Karte. */
   onInteract?: () => void;
-  /** Beim Abspielen: ruhigere Übergänge, nur große Änderungen pulsieren. */
+  /** Beim Abspielen läuft das Jahr Bild für Bild: dann ohne Überblenden, sonst überlagern sie sich. */
   playing?: boolean;
 }
 
@@ -80,11 +79,6 @@ interface Hover {
 }
 
 const FADE_MS = 220;
-/** Beim Abspielen springt das Jahr im Takt: länger überblenden, danach steht die Karte still. */
-const FADE_PLAY_MS = 520;
-/** Beim Abspielen pulsieren nur so viele Änderungen je Schritt, die größten zuerst. */
-const PLAY_PULSES = 6;
-const MAX_PULSES = 60;
 const MAX_ZOOM = 32;
 /** So viele Karten „zur selben Zeit“ stehen höchstens auf der Karte. */
 const MAX_CARDS = 12;
@@ -122,7 +116,6 @@ export function AtlasMap({
   lakes,
   rows,
   year,
-  changesBetween,
   selectedName,
   selectedCiv,
   labelFor,
@@ -148,8 +141,7 @@ export function AtlasMap({
   const frameRef = useRef(0);
   const glideRef = useRef(0);
   const dotsRef = useRef<Dot[]>([]);
-  const pulsesRef = useRef<Pulse[]>([]);
-  const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform; ms: number } | null>(null);
+  const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform } | null>(null);
   const hitCtx = useMemo(() => document.createElement('canvas').getContext('2d'), []);
   const interactRef = useRef(onInteract);
   interactRef.current = onInteract;
@@ -233,8 +225,6 @@ export function AtlasMap({
       if (!canvas || !ctx || !scene) return;
       const dpr = window.devicePixelRatio || 1;
       const t = transformRef.current;
-      const reduce = reduceMotion();
-      pulsesRef.current = pulsesRef.current.filter((p) => now - p.t0 < pulseLife(reduce));
       // Erst die Karten legen: Wo sie stehen, weichen die Namen der Staaten aus
       const cards = layoutMoments(t);
       dotsRef.current = drawMap({
@@ -242,28 +232,23 @@ export function AtlasMap({
         dpr,
         scene,
         view: { k: t.k, x: t.x, y: t.y },
-        pulses: pulsesRef.current,
-        now,
-        reduceMotion: reduce,
         ...live.current,
         obstacles: [...live.current.obstacles, ...cards],
       });
 
       // Altes Bild ausblenden, solange sich die Ansicht nicht bewegt hat
-      let busy = pulsesRef.current.length > 0;
       const fade = fadeRef.current;
       if (fade) {
-        const p = (now - fade.start) / fade.ms;
+        const p = (now - fade.start) / FADE_MS;
         if (p >= 1 || fade.view.k !== t.k || fade.view.x !== t.x || fade.view.y !== t.y) fadeRef.current = null;
         else {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.globalAlpha = 1 - p;
           ctx.drawImage(fade.snap, 0, 0);
           ctx.globalAlpha = 1;
-          busy = true;
+          frameRef.current = requestAnimationFrame(frame);
         }
       }
-      if (busy) frameRef.current = requestAnimationFrame(frame);
     });
   }, [scene, layoutMoments]);
 
@@ -277,10 +262,12 @@ export function AtlasMap({
     draw();
   }, [scene, draw]);
 
-  // Neues Jahr: altes Bild festhalten und überblenden
+  // Neues Jahr: altes Bild festhalten und überblenden. Beim Abspielen nicht: Das Jahr wechselt fast
+  // jedes Bild, die Überblendungen lägen übereinander, Namen stünden doppelt und Farben würden blass.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !canvas.width || reduceMotion()) return;
+    if (playingRef.current) fadeRef.current = null;
+    if (!canvas || !canvas.width || playingRef.current || reduceMotion()) return;
     const snap = fadeRef.current?.snap ?? document.createElement('canvas');
     if (snap.width !== canvas.width || snap.height !== canvas.height) {
       snap.width = canvas.width;
@@ -290,26 +277,8 @@ export function AtlasMap({
     if (!sctx) return;
     sctx.clearRect(0, 0, snap.width, snap.height);
     sctx.drawImage(canvas, 0, 0);
-    fadeRef.current = { snap, start: performance.now(), view: transformRef.current, ms: playingRef.current ? FADE_PLAY_MS : FADE_MS };
+    fadeRef.current = { snap, start: performance.now(), view: transformRef.current };
   }, [rows]);
-
-  // Pulse, wo sich eine Grenze in den überstrichenen Jahren wirklich geändert hat
-  const prevYear = useRef(year);
-  useEffect(() => {
-    const y0 = prevYear.current;
-    prevYear.current = year;
-    if (!scene) return;
-    const now = performance.now();
-    const fresh: Pulse[] = [];
-    let changed = changesBetween(y0, year).filter((r) => !r.relation);
-    // Beim Abspielen nur die großen Änderungen, sonst blinkt bei jedem Schritt die halbe Welt
-    if (playingRef.current) changed = changed.filter((r) => r.area >= MID_AREA).sort((a, b) => b.area - a.area).slice(0, PLAY_PULSES);
-    for (const r of changed) {
-      const [x, y] = rowGeo(scene, r).centroid;
-      if (Number.isFinite(x)) fresh.push({ x, y, tone: r.tone, t0: now });
-    }
-    if (fresh.length) pulsesRef.current = [...pulsesRef.current, ...fresh].slice(-MAX_PULSES);
-  }, [year, scene, changesBetween]);
 
   useEffect(() => {
     draw();

@@ -2,7 +2,6 @@ import { geoArea } from 'd3-geo';
 import type { Feature, Geometry, Position } from 'geojson';
 import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
-import { indexChanges, markChanges, type ChangeIndex } from './changes';
 import { assignTones, type ToneNode } from './tones';
 import { civs as civData, type CivData } from './history';
 import { displayName } from './names';
@@ -29,8 +28,6 @@ export interface PolityRow {
   /** Farbton, für alle Einträge eines Staats gleich, damit beim Blättern nichts flackert. */
   tone: number;
   feature: Feature;
-  startsChange?: boolean;
-  endsState?: boolean;
 }
 
 /** Alle Einträge mit demselben Namen zusammengefasst. */
@@ -54,7 +51,6 @@ export interface Atlas {
   land: Feature[];
   /** Große Seen, die als Wasser unter den Staaten liegen (Natural Earth, ohne Stauseen). */
   lakes: Feature[];
-  changes: ChangeIndex<PolityRow>;
   /** Jahre aller Momentaufnahmen, für die Aktivitätskurve am Zeitregler. */
   changeYears: number[];
   sample: boolean;
@@ -173,8 +169,6 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
     boxes.push(lonLatBox(feature));
   });
 
-  markChanges(rows);
-
   // Farbtöne: ein Knoten je Staat, bei Zivilisationen mit gemeinsamer Kartenfarbe einer für alle.
   // Nachbarn in Raum und Zeit bekommen verschiedene Töne, die Farbe bleibt über alle Jahre gleich.
   const nodeOf = (r: PolityRow) => (r.civ && civMode.get(r.civ) === 'civ' ? `civ:${r.civ}` : r.name);
@@ -239,7 +233,6 @@ export function buildAtlas(polityData: unknown, landData: unknown, sample: boole
     civs,
     land: withoutAntarctica(anyToFeatures(landData).map(fixWinding)),
     lakes: lakesData ? anyToFeatures(lakesData).map(fixWinding) : [],
-    changes: indexChanges(rows),
     changeYears,
     sample,
   };

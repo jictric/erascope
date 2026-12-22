@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chapters, civStops, holdMs, nextPlayYear, nextStopIndex, playStep, worldStops } from './documentary';
+import { chapters, civStops, holdMs, MAX_RATE, nextPlayYear, nextStopIndex, playRate, playStep, worldStops } from './documentary';
 import { ERAS, eraIndex } from './eras';
 import { civ, ref, spans } from './history';
-import { MAX_YEAR, MIN_YEAR } from './year';
+import { MAX_YEAR, MIN_YEAR, stepYear } from './year';
 
 describe('Abspielen als Doku', () => {
   it('hat rund 30 Kapitel, nach Jahr geordnet und über alle Abschnitte des Reglers verteilt', () => {
@@ -56,7 +56,24 @@ describe('Abspielen als Doku', () => {
   });
 });
 
-describe('Abspielen im Takt', () => {
+describe('Abspielen', () => {
+  it('läuft früh schnell und in der Neuzeit langsam, nie mehr als ein Jahr je Bild', () => {
+    expect(playRate(-3000)).toBe(MAX_RATE);
+    expect(playRate(1600)).toBeCloseTo(13.4, 1);
+    expect(playRate(1950)).toBeGreaterThan(5);
+    expect(playRate(1950)).toBeLessThan(6);
+    for (let y = MIN_YEAR; y < MAX_YEAR; y = stepYear(y, 1)) expect(playRate(y)).toBeLessThanOrEqual(MAX_RATE);
+  });
+
+  it('braucht ohne Halte gut drei Minuten bis heute', () => {
+    let seconds = 0;
+    for (let y = MIN_YEAR; y < MAX_YEAR; y = stepYear(y, 1)) seconds += 1 / playRate(y);
+    expect(seconds).toBeGreaterThan(160);
+    expect(seconds).toBeLessThan(220);
+  });
+});
+
+describe('Bei „Bewegung reduzieren“ im Takt', () => {
   it('geht in runden Schritten, früh in großen, in der Neuzeit in kleinen', () => {
     expect(playStep(-3000)).toBe(250);
     expect(playStep(-500)).toBe(100);

@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Atlas } from '../lib/data';
-import { civStops, holdMs, nextPlayYear, nextStopIndex, worldStops, type Stop } from '../lib/documentary';
+import { civStops, holdMs, nextPlayYear, nextStopIndex, playRate, worldStops, type Stop } from '../lib/documentary';
 import { civ as civById, type LonLat } from '../lib/history';
 import type { Selection } from '../lib/url';
-import { MAX_YEAR, MIN_YEAR } from '../lib/year';
+import { MAX_YEAR, MIN_YEAR, stepYear } from '../lib/year';
 import type { CameraRequest } from '../map/AtlasMap';
 
-/**
- * Takt beim Abspielen in Sekunden: so oft springt das Jahr auf das nächste runde Jahr. Die Karte blendet
- * über und steht danach still, damit man sieht, was sich verändert hat. Etwa 80 Schritte bis heute.
- */
+/** Bei „Bewegung reduzieren“: Takt in Sekunden, in dem das Jahr auf das nächste runde Jahr springt. */
 export const STEP_S = 1.4;
+/** So schnell folgt das Tempo seinem Ziel, in Sekunden: Nach einem Halt fährt es sanft an. */
+const EASE_S = 0.6;
+/** Vor einem Halt bremst es ab: höchstens so viele Jahre je Sekunde, wie Jahre bis dorthin fehlen, mal diesem Wert. */
+const BRAKE = 2;
+/** Langsamer als dieser Anteil des Tempos wird es beim Bremsen nicht, sonst käme es nie an. */
+const CRAWL = 0.15;
+/** So viele zuletzt gesetzte Jahre merkt sich die Schleife, bis React sie gezeichnet hat. */
+const SENT = 16;
 
 type Fly = (target: CameraRequest['target'], fit?: boolean, at?: LonLat) => void;
 
@@ -35,15 +40,17 @@ export interface Tour {
   /** Wie lange der aktuelle Halt steht, in Millisekunden. */
   holdFor: number;
   togglePlay: () => void;
+  /** Am Halt nicht warten: ab hier weiter abspielen, ohne zum nächsten Kapitel zu springen. */
+  resume: () => void;
   stop: () => void;
   goChapter: (i: number) => void;
   closeCaption: () => void;
 }
 
 /**
- * Abspielen als Doku. Im Takt von Schritt zu Schritt, je Abschnitt des Reglers etwa gleich viele, sonst rast
- * es durch die Neuzeit. An jedem Halt bleibt das Jahr stehen, ein Untertitel erscheint und die Kamera fliegt hin.
- * Ist eine Zivilisation gewählt, läuft nur ihre Zeit, mit einem Halt je Phase.
+ * Abspielen als Doku. Das Jahr läuft Jahr für Jahr, in dichten Epochen langsamer, sonst rast es durch die
+ * Neuzeit. Vor jedem Halt bremst es ab, dort bleibt das Jahr stehen, ein Untertitel erscheint und die Kamera
+ * fliegt hin. Ist eine Zivilisation gewählt, läuft nur ihre Zeit, mit einem Halt je Phase.
  */
 export function useTour({ atlas, year, setYear, selection, setSelection, fly }: Options): Tour {
   const [playing, setPlaying] = useState(false);
@@ -56,9 +63,18 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
   const stops = useMemo(() => (followCiv ? civStops(followCiv) : worldStops()), [followCiv]);
 
   // Zustand der Schleife, damit Pause und Weiter genau dort fortsetzen, wo es stand
-  // last: das zuletzt gesetzte Jahr; before: das Jahr davor, solange React es noch nicht gezeichnet hat
-  // wait: Sekunden seit dem letzten Schritt
-  const loop = useRef({ wait: 0, last: year, before: year, next: 0, end: MAX_YEAR, hold: null as null | { left: number } });
+  // y: das Jahr der Schleife; sent: zuletzt gesetzte Jahre, die React vielleicht noch nicht gezeichnet hat
+  // rate: Tempo in Jahren je Sekunde; acc: angefangene Jahre; wait: bei „Bewegung reduzieren“ Sekunden seit dem Schritt
+  const loop = useRef({
+    y: year,
+    sent: [year],
+    rate: 0,
+    acc: 0,
+    wait: 0,
+    next: 0,
+    end: MAX_YEAR,
+    hold: null as null | { left: number },
+  });
   const yearRef = useRef(year);
   yearRef.current = year;
   const stopsRef = useRef(stops);
@@ -71,30 +87,43 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     [atlas],
   );
 
+  /** Jahr setzen und merken, dass die Schleife es gesetzt hat. */
+  const send = useCallback(
+    (y: number) => {
+      const L = loop.current;
+      L.y = y;
+      L.sent.push(y);
+      if (L.sent.length > SENT) L.sent.shift();
+      setYear(y);
+    },
+    [setYear],
+  );
+
   /** Am Halt ankommen: Jahr setzen, Untertitel zeigen, Kamera hin. */
   const arrive = useCallback(
     (i: number, hold: boolean, list = stopsRef.current) => {
       const s = list[i];
       if (!s) return;
       const L = loop.current;
-      L.before = yearRef.current;
-      L.last = s.year;
       L.next = i + 1;
       L.hold = hold ? { left: holdMs(s) } : null;
-      setYear(s.year);
+      send(s.year);
       setChapter(i);
       setHolding(hold);
       setHoldFor(holdMs(s));
       if (s.civ && hasArea(s.civ, s.year)) fly('selection', true);
       else fly('point', false, s.at);
     },
-    [setYear, fly, hasArea],
+    [send, fly, hasArea],
   );
 
   /** Weiter nach dem Halt: Untertitel weg, bei der Weltgeschichte zurück zur ganzen Welt. */
   const depart = useCallback(() => {
-    loop.current.hold = null;
-    loop.current.wait = 0;
+    const L = loop.current;
+    L.hold = null;
+    L.rate = 0;
+    L.acc = 0;
+    L.wait = 0;
     setHolding(false);
     setChapter(null);
     if (!followRef.current) fly('world');
@@ -103,21 +132,28 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
   departRef.current = depart;
   const arriveRef = useRef(arrive);
   arriveRef.current = arrive;
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   useEffect(() => {
     if (!playing) return;
     const L = loop.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prev = performance.now();
     let raf = 0;
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - prev) / 1000);
       prev = now;
-      const y = yearRef.current;
-      if (y !== L.last && y !== L.before) {
-        // Jemand hat zwischendurch gezogen: von dort weiter, der Halt ist vorbei
-        L.last = y;
+      raf = requestAnimationFrame(tick);
+      const seen = yearRef.current;
+      if (!L.sent.includes(seen)) {
+        // Jemand hat zwischendurch gezogen: von dort sanft weiter, der Halt ist vorbei
+        L.y = seen;
+        L.sent = [seen];
+        L.rate = 0;
+        L.acc = 0;
         L.wait = 0;
-        L.next = nextStopIndex(stopsRef.current, y);
+        L.next = nextStopIndex(stopsRef.current, seen);
         if (L.hold) {
           L.hold = null;
           setHolding(false);
@@ -127,32 +163,40 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
       if (L.hold) {
         L.hold.left -= dt * 1000;
         if (L.hold.left <= 0) departRef.current();
-        raf = requestAnimationFrame(tick);
         return;
       }
-      if ((L.wait += dt) < STEP_S) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      L.wait = 0;
+      const y = L.y;
       if (y >= L.end) {
+        cancelAnimationFrame(raf);
         setPlaying(false);
         return;
       }
-      // Nächster Schritt, außer ein Halt liegt auf dem Weg
-      const target = Math.min(L.end, nextPlayYear(y));
       const s = L.next >= 0 ? stopsRef.current[L.next] : undefined;
-      if (s && s.year <= target) arriveRef.current(L.next, true);
-      else {
-        L.before = y;
-        L.last = target;
-        setYear(target);
+      let target: number;
+      if (reduce.matches) {
+        // Ohne Bewegung: im Takt auf runde Jahre
+        if ((L.wait += dt) < STEP_S) return;
+        L.wait = 0;
+        target = nextPlayYear(y);
+      } else {
+        // Das Tempo gleitet zum Ziel; vor dem nächsten Halt oder dem Ende bremst es ab
+        const full = playRate(y);
+        const left = Math.min(L.end, s ? s.year : L.end) - y;
+        const goal = Math.min(full, Math.max(full * CRAWL, left * BRAKE));
+        L.rate += (goal - L.rate) * Math.min(1, dt / EASE_S);
+        L.acc += L.rate * dt;
+        const n = Math.floor(L.acc);
+        if (n < 1) return;
+        L.acc -= n;
+        target = stepYear(y, n);
       }
-      raf = requestAnimationFrame(tick);
+      target = Math.min(L.end, target);
+      if (s && s.year <= target) arriveRef.current(L.next, true);
+      else sendRef.current(target);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, setYear]);
+  }, [playing]);
 
   // Wer bei angehaltenem Abspielen das Jahr verschiebt, schließt den Untertitel
   useEffect(() => {
@@ -187,20 +231,31 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     L.end = c ? c.to : MAX_YEAR;
     let y = year;
     if (y >= L.end || (c && y < c.from)) y = c ? c.from : MIN_YEAR;
-    // Der erste Schritt kommt bald, nicht erst nach einem ganzen Takt
+    // Sanft anfahren; bei „Bewegung reduzieren“ kommt der erste Schritt bald, nicht erst nach einem ganzen Takt
+    L.rate = 0;
+    L.acc = 0;
     L.wait = STEP_S * 0.7;
-    L.before = year;
-    L.last = y;
+    L.y = y;
+    L.sent = [year, y];
     L.next = nextStopIndex(list, y);
     if (!L.hold) {
       const at = list.findIndex((s) => s.year === y);
       // Steht man genau an einem Halt, der noch nicht gezeigt wurde: dort beginnen
       if (at >= 0 && shown !== at) arrive(at, true, list);
       else if (at >= 0) depart();
-      else if (y !== year) setYear(y);
+      else if (y !== year) send(y);
     } else setHolding(true);
     setPlaying(true);
-  }, [playing, selection, follow, chapter, year, setSelection, setYear, arrive, depart]);
+  }, [playing, selection, follow, chapter, year, setSelection, send, arrive, depart]);
+
+  const resume = useCallback(() => {
+    if (playing) depart();
+    else {
+      // Auch ein angehaltener Halt ist damit vorbei; das Abspielen beginnt am gezeigten Kapitel
+      loop.current.hold = null;
+      togglePlay();
+    }
+  }, [playing, depart, togglePlay]);
 
   const stop = useCallback(() => setPlaying(false), []);
 
@@ -220,5 +275,5 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     setChapter(null);
   }, []);
 
-  return { playing, follow, stops, chapter, holding, holdFor, togglePlay, stop, goChapter, closeCaption };
+  return { playing, follow, stops, chapter, holding, holdFor, togglePlay, resume, stop, goChapter, closeCaption };
 }

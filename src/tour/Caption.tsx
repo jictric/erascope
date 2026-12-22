@@ -14,12 +14,14 @@ interface Props {
   holdFor: number;
   onPrev: () => void;
   onNext: () => void;
+  /** Nicht warten: ab hier weiter abspielen. */
+  onContinue: () => void;
   /** Mehr dazu im Panel. */
   onMore?: () => void;
   onClose: () => void;
 }
 
-export function Caption({ stop, index, count, followName, holding, playing, holdFor, onPrev, onNext, onMore, onClose }: Props) {
+export function Caption({ stop, index, count, followName, holding, playing, holdFor, onPrev, onNext, onContinue, onMore, onClose }: Props) {
   const where = followName ? `${followName} · Phase ${index + 1} von ${count}` : `Kapitel ${index + 1} von ${count}`;
   return (
     <section className="caption card" aria-live="polite" aria-label="Untertitel">
@@ -47,6 +49,12 @@ export function Caption({ stop, index, count, followName, holding, playing, hold
             />
           )}
         </div>
+        <button type="button" className="caption-go" onClick={onContinue} title="Nicht warten, ab hier weiter abspielen">
+          <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4.5v15l13-7.5z" fill="currentColor" />
+          </svg>
+          Weiter
+        </button>
         {onMore && (
           <button type="button" className="caption-more" onClick={onMore}>
             Mehr dazu
