@@ -442,6 +442,48 @@ const AKA = {
   Q87779: ['Germanen', 'Arminius'],
 };
 
+/**
+ * Namen, unter denen man Personen kennt, wo Wikidata den vollen Namen mit Titel führt. Deutsch, dazu englisch, wo
+ * sich auch der englische Name ändert.
+ */
+const COMMON_NAMES = {
+  'Charles de Secondat, Baron de Montesquieu': { de: 'Montesquieu', en: 'Montesquieu' },
+  'Armand-Jean du Plessis, duc de Richelieu': { de: 'Kardinal Richelieu', en: 'Cardinal Richelieu' },
+  'Arthur Wellesley, 1. Duke of Wellington': { de: 'Duke of Wellington', en: 'Duke of Wellington' },
+  'Horatio Nelson, 1. Viscount Nelson': { de: 'Horatio Nelson', en: 'Horatio Nelson' },
+  'Alfred Tennyson, 1. Baron Tennyson': { de: 'Alfred Tennyson' },
+  'Erzherzog Franz Ferdinand, Erzherzog von Österreich-Este': {
+    de: 'Franz Ferdinand von Österreich-Este',
+    en: 'Archduke Franz Ferdinand',
+  },
+  'Heinrich IV., König von Frankreich': { de: 'Heinrich IV. von Frankreich' },
+  'Philip, Duke of Edinburgh': { de: 'Prinz Philip', en: 'Prince Philip' },
+  'Donatien Alphonse François de Sade': { de: 'Marquis de Sade', en: 'Marquis de Sade' },
+  'Michelangelo Merisi da Caravaggio': { de: 'Caravaggio' },
+  'Marcus Porcius Cato der Ältere': { de: 'Cato der Ältere' },
+  'Karl V., Kaiser': { de: 'Karl V.', en: 'Charles V' },
+  'Robert Baden-Powell': { de: 'Robert Baden-Powell', en: 'Robert Baden-Powell' },
+  'Al-Chwarizmi': { de: 'Al-Chwarizmi', en: 'Al-Khwarizmi' },
+};
+
+/** Russische Vatersnamen, deutsch und englisch: „Wladimir Wladimirowitsch Putin“ heißt im Alltag „Wladimir Putin“. */
+const PATRONYM = /(?:witsch|itsch|owna|ewna|jewna|itschna|ichna|ovich|evich|ovna|evna)$/;
+
+/** Der deutsche Name, unter dem man eine Person kennt. */
+function commonName(name) {
+  return COMMON_NAMES[name]?.de ?? withoutPatronym(name);
+}
+
+/** Lässt den Vatersnamen in der Mitte eines dreiteiligen Namens weg. */
+function withoutPatronym(name) {
+  const parts = name.split(' ');
+  if (parts.length === 3 && !/[.,]/.test(name) && PATRONYM.test(parts[1])) return `${parts[0]} ${parts[2]}`;
+  return name;
+}
+
+/** Ab dieser Länge passt ein Name kaum auf eine Karte; das Skript listet solche zum Durchsehen. */
+const LONG_NAME = 28;
+
 /** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
 const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 
@@ -466,8 +508,9 @@ function fits(kind, row, start) {
 function toRef(kind, row, curated) {
   const id = qid(row.i);
   if (curated.has(id)) return null;
-  const name = row.de ?? row.en;
-  if (!name || /^Q\d+$/.test(name)) return null;
+  const full = row.de ?? row.en;
+  if (!full || /^Q\d+$/.test(full)) return null;
+  const name = kind === 'person' ? commonName(full) : full;
   const start = yearOf(row.t);
   if (start === null || start < MIN_YEAR || start > MAX_YEAR || !fits(kind, row, start)) return null;
   // Personen ab 1961 sind (noch) keine Geschichte, sonst füllen Sportler und Stars die Gegenwart
@@ -485,10 +528,11 @@ function toRef(kind, row, curated) {
   // Gröber als ein Jahrhundert sagt das Jahr zu wenig
   if (precision < 7) return null;
   // Englische Namen von Begriffen stehen bei Wikidata klein („penicillin“); als Titel groß, außer „iPhone“
-  const enName = row.en && /^[a-z][A-Z]/.test(row.en) ? row.en : cap(row.en ?? '');
-  const aka = (row.aka ?? '')
-    .split('|')
-    .filter((a) => a && a !== name && a.length <= 40)
+  const enRaw = kind === 'person' ? (COMMON_NAMES[full]?.en ?? (row.en && withoutPatronym(row.en))) : row.en;
+  const enName = enRaw && /^[a-z][A-Z]/.test(enRaw) ? enRaw : cap(enRaw ?? '');
+  // Der volle Name bleibt in der Suche
+  const aka = [...(name !== full ? [full] : []), ...(row.aka ?? '').split('|')]
+    .filter((a) => a && a !== name && a.length <= 60)
     .slice(0, 4);
   return {
     id,
@@ -577,5 +621,10 @@ for (const r of out) {
   if (AKA[r.id]) r.aka = [...(r.aka ?? []), ...AKA[r.id]];
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);
+const long = out.filter(
+  (r) => r.kind === 'person' && (r.name.de.length > LONG_NAME || (r.name.en ?? '').length > LONG_NAME),
+);
+if (long.length)
+  console.log(`Lange Namen zum Durchsehen (${long.length}): ${long.map((r) => r.name.en ?? r.name.de).join('; ')}`);
 writeFileSync(OUT, JSON.stringify(out));
 console.log(`${out.length} Einträge → ${OUT} (${Math.round(JSON.stringify(out).length / 1024)} kB)`);

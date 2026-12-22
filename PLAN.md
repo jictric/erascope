@@ -189,8 +189,8 @@ Everything that is simply wrong or looks careless. No new design needed.
 - [x] **Present:** one constant for the present (the current year) and one for the last map year (2024).
       The slider ends at "2024", not "heute"; ages and "years until today" count to the present; texts that
       say "today" mean the present. (S)
-- [ ] **Common names:** persons by the name people know ("Wladimir Putin", not the full patronymic); a
-      check that flags names over 24 characters for review. (S)
+- [x] **Common names:** persons by the name people know ("Wladimir Putin", not the full patronymic); a
+      check that flags names over 28 characters for review. (S)
 - [ ] **Cards, curated:** in the present no politicians in office, no business people; a short list of what
       may stand for "now". An entry the selection or search is about always gets its card; a civilization
       card yields to a famous building at the same spot, not the other way round. Pyramids at 2560 BC. (M)
