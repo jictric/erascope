@@ -7,7 +7,7 @@ import { addRefs, civs as civData, type CivData, type Ref } from './history';
 import { LANG } from './lang';
 import { displayName } from './names';
 import { parseRelation, relationTitle, type Relation } from './relations';
-import { anyToFeatures } from './topo';
+import { anyToFeatures, lazyTopoFeatures, type LazyFeature, type Topology } from './topo';
 import { overlap } from './year';
 
 export interface Civ extends CivData {
@@ -29,6 +29,7 @@ export interface PolityRow {
   civ?: string;
   /** Farbton, für alle Einträge eines Staats gleich, damit beim Blättern nichts flackert. */
   tone: number;
+  /** Die Fläche; aus den Ladedaten wird sie erst beim ersten Zugriff ausgepackt. */
   feature: Feature;
 }
 
@@ -146,6 +147,18 @@ export function civMatcher(civs: CivData[]) {
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
+/** TopoJSON wird erst bei Bedarf ausgepackt, GeoJSON (die Beispieldaten) liegt schon ausgepackt vor. */
+function polityFeatures(data: unknown): LazyFeature[] {
+  if ((data as { type?: string })?.type === 'Topology') return lazyTopoFeatures(data as Topology);
+  return anyToFeatures(data).flatMap((f) => {
+    if (!f.geometry) return [];
+    const geometry = f.geometry;
+    return [
+      { properties: (f.properties ?? {}) as Record<string, unknown>, box: lonLatBox(f), geometry: () => geometry },
+    ];
+  });
+}
+
 /**
  * `names`: Anzeigenamen in der Sprache der Oberfläche, je Cliopatria-Name (`npm run names`). Ein Sammelgebilde
  * in Klammern heißt wie sein Kern, wenn der einen hat: „(British Empire)“ wie „British Empire“.
@@ -161,15 +174,14 @@ export function buildAtlas(
   const civMode = new Map(civData.map((c) => [c.id, c.map ?? 'states']));
   const rows: PolityRow[] = [];
   const boxes: [number, number, number, number][] = [];
-  anyToFeatures(polityData).forEach((raw, i) => {
-    const p = (raw.properties ?? {}) as Record<string, unknown>;
+  polityFeatures(polityData).forEach((raw, i) => {
+    const p = raw.properties;
     const name = str(p.Name);
     const from = Number(p.FromYear);
     const to = Number(p.ToYear);
-    if (!name || !Number.isFinite(from) || !Number.isFinite(to) || !raw.geometry) return;
-    const feature = fixWinding(raw);
-    const area = Number(p.Area);
-    rows.push({
+    if (!name || !Number.isFinite(from) || !Number.isFinite(to)) return;
+    let feature: Feature | undefined;
+    const row: PolityRow = {
       id: i,
       name,
       from,
@@ -177,12 +189,16 @@ export function buildAtlas(
       relation: String(p.Type ?? '').toUpperCase() === 'RELATION',
       wikipedia: str(p.Wikipedia),
       wikidata: str(p.Wikidata),
-      area: Number.isFinite(area) && area > 0 ? area : geoArea(feature) * EARTH_KM2,
+      area: Number(p.Area),
       civ: matchCiv(name, from, to)?.id,
       tone: 0,
-      feature,
-    });
-    boxes.push(lonLatBox(feature));
+      get feature() {
+        return (feature ??= fixWinding({ type: 'Feature', properties: p, geometry: raw.geometry() }));
+      },
+    };
+    if (!(Number.isFinite(row.area) && row.area > 0)) row.area = geoArea(row.feature) * EARTH_KM2;
+    rows.push(row);
+    boxes.push(raw.box);
   });
 
   // Farbtöne: ein Knoten je Staat, bei Zivilisationen mit gemeinsamer Kartenfarbe einer für alle.

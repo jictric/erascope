@@ -239,7 +239,7 @@ src/lib/eras.ts             time slider in era sections, activity curve
 src/lib/epochs.ts           school epochs: on the slider, in the search, key events and people
 src/lib/tones.ts            colors that stay the same per state and differ between neighbors
 src/lib/names.ts            short display names for modern states
-src/lib/topo.ts             small TopoJSON decoder
+src/lib/topo.ts             small TopoJSON decoder; unpacks a state's shape only when it is drawn or queried
 src/lib/data.ts             loading, matching to civilizations, colors
 src/lib/history.ts          civilizations and reference points: types, lookups by year, search
 src/lib/relations.ts        relations between two states: alliance, dependency, personal union, read from the name

@@ -70,6 +70,57 @@ export function topoFeatures(topo: Topology, objectName?: string): Feature[] {
   return out;
 }
 
+/** Ein Objekt der Topologie: Eigenschaften und Rechteck sofort, die Geometrie erst, wenn jemand sie braucht. */
+export interface LazyFeature {
+  properties: Record<string, unknown>;
+  /** [West, Süd, Ost, Nord] in Grad, ohne Rücksicht auf die Datumsgrenze. */
+  box: [number, number, number, number];
+  /** Baut die GeoJSON-Geometrie, bei jedem Aufruf neu. */
+  geometry: () => Geometry;
+}
+
+/**
+ * Wie `topoFeatures`, nur ohne alle Flächen auf einmal auszupacken: Aus 200.000 Punkten in den Bögen würden fast
+ * vier Millionen in den Ringen, und das kostet beim Laden eine halbe Sekunde, obwohl ein Jahr nur ein paar hundert
+ * Staaten zeigt. Das Rechteck kommt aus den Rechtecken der Bögen.
+ */
+export function lazyTopoFeatures(topo: Topology, objectName?: string): LazyFeature[] {
+  const arcs = decodeArcs(topo);
+  const arcBox = arcs.map((arc) => {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const [x, y] of arc) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    return [x0, y0, x1, y1];
+  });
+  const root = topo.objects[objectName ?? Object.keys(topo.objects)[0]];
+  if (!root) return [];
+  const geoms = root.type === 'GeometryCollection' ? (root.geometries ?? []) : [root];
+  const out: LazyFeature[] = [];
+  for (const g of geoms) {
+    if (g.type !== 'Polygon' && g.type !== 'MultiPolygon') continue;
+    const box: LazyFeature['box'] = [Infinity, Infinity, -Infinity, -Infinity];
+    const polys = (g.type === 'Polygon' ? [g.arcs] : g.arcs) as ArcRef[][][];
+    for (const p of polys)
+      for (const r of p)
+        for (const ref of r) {
+          const b = arcBox[ref < 0 ? ~ref : ref];
+          if (b[0] < box[0]) box[0] = b[0];
+          if (b[1] < box[1]) box[1] = b[1];
+          if (b[2] > box[2]) box[2] = b[2];
+          if (b[3] > box[3]) box[3] = b[3];
+        }
+    out.push({ properties: g.properties ?? {}, box, geometry: () => toGeometry(g, arcs) as Geometry });
+  }
+  return out;
+}
+
 /** Nimmt TopoJSON oder GeoJSON und liefert immer GeoJSON-Features. */
 export function anyToFeatures(data: unknown): Feature[] {
   const d = data as { type?: string };

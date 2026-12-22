@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anyToFeatures, topoFeatures, type Topology } from './topo';
+import { anyToFeatures, lazyTopoFeatures, topoFeatures, type Topology } from './topo';
 
 const topo: Topology = {
   type: 'Topology',
@@ -64,6 +64,16 @@ describe('TopoJSON', () => {
         ],
       ],
     });
+  });
+
+  it('packt Flächen erst auf Nachfrage aus, das Rechteck kommt aus den Bögen', () => {
+    const lazy = lazyTopoFeatures(topo);
+    const full = topoFeatures(topo);
+    expect(lazy).toHaveLength(2);
+    expect(lazy.map((l) => l.properties)).toEqual(full.map((f) => f.properties));
+    expect(lazy.map((l) => l.geometry())).toEqual(full.map((f) => f.geometry));
+    expect(lazy[0].box).toEqual([0, 0, 10, 10]);
+    expect(lazy[1].box).toEqual([0, 0, 10, 10]);
   });
 
   it('nimmt auch GeoJSON', () => {
