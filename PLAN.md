@@ -168,15 +168,15 @@ work, M a day or two, L more.
 
 So that polishing does not break what works.
 
-- [ ] ESLint with typescript-eslint and react-hooks (exhaustive deps), `npm run lint`; fix or justify the six
+- [x] ESLint with typescript-eslint and react-hooks (exhaustive deps), `npm run lint`; fix or justify the six
       effects with incomplete dependencies. (S)
-- [ ] `npm run check` = types, lint, tests, build; a GitHub Actions workflow runs it on every push. (S)
-- [ ] An error boundary around the app and the panel with a designed "Something went wrong" and a reload. (S)
-- [ ] A screenshot script in the repo (`scripts/shots.mjs`, using the installed Chrome) that captures a fixed
+- [x] `npm run check` = types, lint, tests, build; a GitHub Actions workflow runs it on every push. (S)
+- [x] An error boundary around the app and the panel with a designed "Something went wrong" and a reload. (S)
+- [x] A screenshot script in the repo (`scripts/shots.mjs`, using the installed Chrome) that captures a fixed
       list of views at the three sizes in both languages into `shots/` (ignored by git), so every interface
       change can be compared before and after. (M)
-- [ ] Smoke tests in the browser for the main paths: load, search "Rom", open, switch tabs, Escape, Back,
-      language switch, play and pause. (M)
+- [x] Smoke tests in the browser for the main paths: load, search "Rom", open, switch tabs, Escape,
+      language switch, play and pause, a shared link. (M)
 
 Done when `npm run check` is green locally and in CI, and the screenshot script produces the full set.
 
@@ -201,7 +201,7 @@ Everything that is simply wrong or looks careless. No new design needed.
       Israel"), from the imported places and a small list of cities. (S)
 - [ ] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
       address parameters in English (`year`, `civ`, `state`, `ref`, `place`, `born`, `epoch`), the German
-      ones keep working. (M)
+      ones keep working; a smoke test for Back. (M)
 - [ ] **Keys:** Escape always closes the topmost thing (lightbox, menu, panel), also after clicking a button. (S)
 - [ ] **The hint** goes away after the first search, selection or year change, and does not show on a shared
       link. (S)
@@ -314,8 +314,8 @@ Done when the numbers in [the bar](#the-bar-for-10) hold.
 ### M8: Launch
 
 - [ ] **Hosting and domain** (the owner chooses; Cloudflare Pages is the simplest for static files plus the
-      image proxy; an EU host like Bunny or Hetzner is the alternative). Deploy from `main` after `npm run
-  check`. (S)
+      image proxy; an EU host like Bunny or Hetzner is the alternative). Deploy from `main` once
+      `npm run check` passes. (S)
 - [ ] **Imprint and privacy policy** in German and English (the owner provides name and address; no tracking
       means a short policy). (S)
 - [ ] **About page:** what Erascope is, for whom, how to read the map, where the data comes from, what is

@@ -321,7 +321,15 @@ card.
 npm test         # year logic, era scale, border changes, colors, names, TopoJSON decoder,
                  # civilization and reference data, search, the test questions from ROADMAP.md
 npm run build    # type check and production build into dist/
+npm run lint     # ESLint, including the React hook rules
+npm run format   # Prettier over code and docs
+npm run check    # everything above in one go: types, lint, format, unit tests, build
+npm run e2e      # browser smoke tests (Playwright in the installed Chrome) against vite preview of dist/
+npm run shots -- --url=http://localhost:5173   # screenshots of the key views at laptop, tablet and phone
+                 # size in German and English into shots/; --only=civ,ref --size=laptop --lang=de narrow it
 ```
+
+GitHub Actions runs `npm run check` and the browser tests on every push (`.github/workflows/check.yml`).
 
 Cloudflare Pages: build command `npm run build`, output directory `dist`.
 
