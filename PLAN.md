@@ -225,10 +225,14 @@ The look stays light and calm, but gets a handwriting of its own and rules that 
       of `src/styles.css`; a third shadow for knobs and pins, and 20 px on the spacing scale. Every colour,
       font size, radius, shadow and global layer uses them; the in-between spacing values (6, 10, 14 px)
       follow when the chosen variant is applied.
-- [ ] **Two or three identity variants** on the design canvas for the owner to choose: logo (word mark and
+- [x] **Two or three identity variants** on the design canvas for the owner to choose: logo (word mark and
       a small mark for the favicon), a display font for the year and titles next to Inter for text, an
       accent colour that is not the default blue, an icon set (one source, one stroke width), the map
-      palette, the year display, the cards. Shown on the real start screen, a panel and the phone. (M)
+      palette, the year display, the cards. Shown on the real start screen, a panel and the phone. (M) Done
+      on the canvas "Erascope identity": A Chronik (Fraunces, sealing-wax red, warm), B Instrument (Space
+      Grotesk, ochre, cool and fine-lined), C Atlas für alle (Lexend, atlas green, round and brighter), each
+      as a sheet and as the start screen with a panel over the map rendered in its palette. The phone waits,
+      as agreed (laptop first). **Waiting for the owner's choice.**
 - [ ] **Apply the chosen variant** to every component; remove every colour literal and off-scale value;
       icons from one module. (L)
 - [ ] **One panel layout** for every kind of selection: civilizations, states, reference points, epochs,
