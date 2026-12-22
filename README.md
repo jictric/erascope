@@ -115,7 +115,8 @@ Erascope opens in the present (2024) and frames the states of that year.
 - **Map style:** the button next to the language (on phones in the menu) switches between Clear (light and
   flat, the default), Atlas (paper, watercolor tones and serif labels like an old atlas) and Night (dark sea,
   muted states, light labels). The map redraws at once and the choice is remembered; swatches, the life story
-  and the streams take the colors of the chosen style. The controls stay light in every style.
+  and the streams take the colors of the chosen style. Night also darkens the controls: cards, slider, panel
+  and streams.
 - **Share:** year and selection are kept in the address (`?jahr=117&zivi=maya`,
   `?jahr=-2577&bezug=giza-pyramid`).
 - **Phone:** up to 760 px width the year sits in a small card at the top left, search and a menu (cards on or

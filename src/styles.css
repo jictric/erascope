@@ -19,6 +19,12 @@
   --accent-ink: #1d4ed8;
   --accent-soft: #eff6ff;
   --dark: #1f2937;
+  /* Flächen in Diagrammen: Aktivitätskurve, Spuren der Ströme, Balken */
+  --curve-fill: #dce6f2;
+  --curve-stroke: #93b4d8;
+  --plot: #f6f7f9;
+  --bar: #9ca3af;
+  --accent-soft-2: #dbeafe;
   --danger: #b91c1c;
   --font: 'Inter Variable', Inter, system-ui, sans-serif;
   --halo: 0 0 2px #fff, 0 0 3px #fff, 0 0 6px rgba(255, 255, 255, 0.9);
@@ -355,8 +361,8 @@ button {
 }
 
 .slider-curve path {
-  fill: #dce6f2;
-  stroke: #93b4d8;
+  fill: var(--curve-fill);
+  stroke: var(--curve-stroke);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -448,6 +454,7 @@ button {
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
+  background: transparent;
   font: inherit;
   font-size: 14px;
   color: var(--ink);
@@ -499,7 +506,7 @@ button {
   padding: 0;
   border: 1.5px solid var(--ink-3);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
   pointer-events: auto;
   transition: transform 150ms ease;
@@ -612,7 +619,7 @@ button {
 }
 
 .caption-more:hover {
-  background: #dbeafe;
+  background: var(--accent-soft-2);
 }
 
 .caption-close {
@@ -1025,7 +1032,7 @@ button {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: #9ca3af;
+  background: var(--bar);
 }
 
 .dist-track span.is-own {
@@ -1046,7 +1053,7 @@ button {
 }
 
 .story-heyday rect {
-  fill: rgba(17, 24, 39, 0.05);
+  fill: var(--hover);
 }
 
 .story-heyday text {
@@ -1068,7 +1075,7 @@ button {
 }
 
 .story-dot {
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 2;
 }
 
@@ -1079,7 +1086,7 @@ button {
 
 .story-now circle {
   fill: var(--accent);
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 2;
 }
 
@@ -1089,7 +1096,7 @@ button {
 }
 
 .story-hover circle {
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 2;
 }
 
@@ -1111,7 +1118,7 @@ button {
   transform: translateX(-50%);
   padding: 5px 9px;
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 2px rgb(17 24 39 / 0.08), 0 4px 14px rgb(17 24 39 / 0.12);
   white-space: nowrap;
   pointer-events: none;
@@ -1239,7 +1246,7 @@ button {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: #9ca3af;
+  background: var(--bar);
 }
 
 .story-others button:hover .story-bar {
@@ -1561,7 +1568,7 @@ button {
   padding: 4px 11px 4px 4px;
   border: 1px solid var(--card-border);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--card);
   box-shadow: var(--shadow-sm);
   text-align: left;
   white-space: nowrap;
@@ -1719,7 +1726,7 @@ button {
 }
 
 .streams-lane {
-  fill: #f6f7f9;
+  fill: var(--plot);
 }
 
 .streams-era {
@@ -1729,14 +1736,14 @@ button {
 
 .streams-cut {
   fill: none;
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 1;
   opacity: 0.7;
 }
 
 .streams-edge {
   fill: none;
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 0.75;
 }
 
@@ -1758,7 +1765,7 @@ button {
   font-size: 11px;
   font-weight: 600;
   fill: var(--ink-2);
-  stroke: rgba(255, 255, 255, 0.85);
+  stroke: var(--card);
   stroke-width: 3px;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -2064,7 +2071,7 @@ button {
   box-sizing: border-box;
   border: 2px solid var(--accent);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
 }
 
@@ -2219,42 +2226,57 @@ button {
 }
 
 /* ---------- Kartenstile ----------
-   Die Karte zeichnet src/theme.ts. Hier nur, was ein Stil an den Bedienelementen ändert: die Fläche hinter der
-   Karte und die Schrift, die ohne Karte direkt auf der Karte steht (Jahr am Desktop). */
+   Die Karte zeichnet src/theme.ts. Hier, was ein Stil an den Bedienelementen ändert: Atlas nur die Fläche
+   hinter der Karte und den Lichthof der Schrift, Night alle Farben, damit die Karten dunkel über der dunklen
+   Karte liegen. */
 
 :root[data-style='atlas'] {
   --sea: #cbdad4;
+  --halo: 0 0 2px #f6eeda, 0 0 3px #f6eeda, 0 0 6px rgba(246, 238, 218, 0.9);
 }
 
 :root[data-style='night'] {
+  color-scheme: dark;
   --sea: #0c111c;
+  --ink: #f3f4f6;
+  --ink-2: #e5e7eb;
+  --ink-3: #cbd5e1;
+  --muted: #9ca3af;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --hover: rgba(255, 255, 255, 0.07);
+  --card: #171d2b;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --accent: #3b82f6;
+  --accent-ink: #93c5fd;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-soft-2: rgba(59, 130, 246, 0.28);
+  --dark: #334155;
+  --curve-fill: rgba(147, 180, 216, 0.16);
+  --curve-stroke: rgba(147, 180, 216, 0.5);
+  --plot: rgba(255, 255, 255, 0.04);
+  --bar: #64748b;
+  --halo: 0 0 3px #0c111c, 0 0 6px #0c111c, 0 0 10px rgba(12, 17, 28, 0.9);
 }
 
-:root[data-style='night'] .app:not(.is-phone) .year-card {
-  color: #f9fafb;
-  text-shadow: 0 0 3px #0c111c, 0 0 6px #0c111c, 0 0 10px rgba(12, 17, 28, 0.9);
-}
-
-:root[data-style='night'] .app:not(.is-phone) .brand,
-:root[data-style='night'] .app:not(.is-phone) .year-era,
-:root[data-style='night'] .app:not(.is-phone) .year-count,
-:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch {
-  color: #cbd5e1;
-}
-
-:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch:hover,
-:root[data-style='night'] .app:not(.is-phone) .year-card .lang-switch[aria-expanded='true'] {
+:root[data-style='night'] .lang-switch:hover,
+:root[data-style='night'] .lang-switch[aria-expanded='true'] {
   background: rgba(255, 255, 255, 0.12);
-  color: #fff;
 }
 
-:root[data-style='night'] .phone-cancel {
-  color: #93c5fd;
-  text-shadow: 0 0 3px #0c111c, 0 0 6px #0c111c;
+/* Die gewählte Karte hebt sich nachts hell ab statt dunkel */
+:root[data-style='night'] .moment.is-selected .moment-card {
+  background: #f3f4f6;
 }
 
-:root[data-style='atlas'] .app:not(.is-phone) .year-card {
-  text-shadow: 0 0 2px #f6eeda, 0 0 3px #f6eeda, 0 0 6px rgba(246, 238, 218, 0.9);
+:root[data-style='night'] .moment.is-selected .moment-text strong {
+  color: #111827;
+}
+
+:root[data-style='night'] .moment.is-selected .moment-text small {
+  color: rgba(17, 24, 39, 0.7);
 }
 
 .style-switch {

@@ -447,9 +447,10 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
 - ~~Map styles to switch between.~~ Built on 22 December 2026: Clear, Atlas and Night in `src/theme.ts`, each
   with sea, land, label ink and halo, label font, two palettes of eight tones and its own balance of fills
   (Night turns it around: large states recede dark, small ones glow). Switching redraws without reloading and
-  is remembered. The controls stay light white cards in every style; only the year at the top left changes its
-  ink on the dark map. A test makes sure no style colors a state blue. Open: dark controls for Night (the
-  Night design on the canvas has them), and an atlas with hatched sea or relief.
+  is remembered. A test makes sure no style colors a state blue. Clear and Atlas keep light white cards; Night
+  turns the controls dark as well (cards, search, slider, panel, life story, streams), all through CSS
+  variables under `[data-style='night']`, so one place holds the dark colors. Open: an atlas with hatched sea or
+  relief.
 - Settle the business model.
 - Deep time (see next section).
 
