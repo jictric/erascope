@@ -294,10 +294,42 @@ const describe = (s) => {
 function firstPlace(row, keys) {
   for (const k of keys) {
     const at = lonLat(row[`${k}c`]);
-    if (at) return { at, name: row[`${k}l`] ?? keys.map((x) => row[`${x}l`]).find(Boolean) };
+    if (!at) continue;
+    const own = row[`${k}l`];
+    const hospital = own && HOSPITAL.test(own);
+    if (own && !hospital) return { at, name: own };
+    if (hospital && BIRTH_CITIES[own]) return { at, ...BIRTH_CITIES[own] };
+    // Ohne eigenen Namen der einer Fläche, in der der Punkt liegt (Land, Region); nie der eines anderen
+    // Punkts: Dostojewskis Geburtsort hieße sonst wie sein Sterbeort, Sankt Petersburg
+    return {
+      at,
+      name: keys
+        .filter((x) => AREAS.has(x))
+        .map((x) => row[`${x}l`])
+        .find(Boolean),
+    };
   }
   return null;
 }
+
+/** Orte, die eine Fläche nennen, in der die anderen liegen: Land, Region, Herkunftsland. */
+const AREAS = new Set(['loc', 'cty', 'adm', 'site', 'cit', 'orig']);
+
+/** Wikidata nennt bei manchen Geburten das Krankenhaus; dann zählt die Stadt, sonst das Land. */
+const HOSPITAL = /hospital|klinik|krankenhaus|medical cent|hôpital|spital|maternity|clinic|charité/i;
+const BIRTH_CITIES = {
+  'Liverpool Maternity Hospital': { name: 'Liverpool', en: 'Liverpool' },
+  'San Francisco Chinese Hospital': { name: 'San Francisco', en: 'San Francisco' },
+  'Yale – New Haven Hospital': { name: 'New Haven', en: 'New Haven' },
+  'Mountainside Medical Center': { name: 'Glen Ridge', en: 'Glen Ridge' },
+  'Saint Francis Memorial Hospital': { name: 'San Francisco', en: 'San Francisco' },
+  'Harper University Hospital': { name: 'Detroit', en: 'Detroit' },
+  'Klinik Maingau vom Roten Kreuz': { name: 'Frankfurt am Main', en: 'Frankfurt' },
+  'Krankenhaus Elim': { name: 'Hamburg', en: 'Hamburg' },
+  'Edgewater Hospital': { name: 'Chicago', en: 'Chicago' },
+  'Kapiolani Medical Center for Women and Children': { name: 'Honolulu', en: 'Honolulu' },
+  'Mount Auburn Hospital': { name: 'Cambridge (Massachusetts)', en: 'Cambridge, Massachusetts' },
+};
 
 const PLACES = {
   event: ['', 'loc', 'cty'],
@@ -544,7 +576,7 @@ function toRef(kind, row, curated) {
     ...(died !== null && died > MAX_YEAR ? { died } : {}),
     ...(precision < 9 ? { approx: true } : {}),
     at: where.at,
-    place: { de: where.name ?? '' },
+    place: { de: where.name ?? '', ...(where.en ? { en: where.en } : {}) },
     text: { de: describe(row.desc) },
     wiki: { ...(row.wen ? { en: row.wen } : {}), ...(row.wde ? { de: row.wde } : {}) },
     sitelinks: Number(row.sl),
@@ -613,7 +645,7 @@ const en = await english(out.map((r) => r.id));
 for (const r of out) {
   const e = en[r.id];
   r.text.en = describe(e?.desc);
-  if (r.place.de) r.place.en = e?.places[r.place.de] ?? r.place.de;
+  if (r.place.de && !r.place.en) r.place.en = e?.places[r.place.de] ?? r.place.de;
   if (FIXES[r.id]) {
     Object.assign(r, FIXES[r.id]);
     delete r.approx;
