@@ -69,10 +69,17 @@ Erascope opens in the present (2024) and frames the states of that year.
   building, person or event to the middle of its time, a state to the year it was largest.
 - **At the same time:** small cards on the map show the best-known reference points and civilization phases
   around the selected year, at their places; the selected one is dark and always shown. "At the same time"
-  spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. Cards
-  never cover each other or the controls, state labels make way for them, and they hide while playing. The
-  button "Zur selben Zeit", with a small switch in it, turns them off. Clicking a card opens it in the panel
-  without changing the year.
+  spans about ±1 % of the slider width, so centuries in the early eras and a few years in modern times. People
+  count for the year itself and only from when they were known: from age 20, or for office holders born from 1850
+  from shortly before their first notable office (from Wikidata), so Trump does not show at 1970. In the last ten
+  years of the map only a short list of what stands for them gets cards on its own (the pandemic, the wars in
+  Ukraine and Gaza, the Paris Agreement, Greta Thunberg, Malala Yousafzai …), no civilizations; about thirty
+  entries that are famous by numbers only (a school in Auckland, JSON, Messina as an "Italian municipality" in
+  800 BC) never do. A civilization stands back behind a famous building at its spot, so the pyramids show at
+  2560 BC. Cards sit above, below or beside their place, long titles wrap to two lines, cards never cover each
+  other or the controls, state labels make way for them, and they hide while playing. The button "Zur selben
+  Zeit", with a small switch in it, turns them off. Clicking a card opens it in the panel without changing the
+  year.
 - **Streams:** the button "Zeitleiste" (timeline, the word used in school) opens all civilizations as bands flowing side by side through time, above
   the time slider and on the same time axis. Each region has its own lane (from the Americas in the west to
   Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its

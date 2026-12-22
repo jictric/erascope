@@ -129,6 +129,8 @@ export interface Ref {
   alive?: boolean;
   /** Personen, die nach dem letzten Jahr der Karte starben: ihr Todesjahr, when endet mit der Karte. */
   died?: number;
+  /** Personen, die man nicht ab dem 20. Geburtstag kannte: ab wann (aus dem ersten bekannten Amt oder von Hand). */
+  known?: number;
 }
 
 /** Zeit eines Bezugspunkts zum Anzeigen: „geb. 1955“ für Lebende, sonst Spanne oder Zeitpunkt. */

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import wikidataJson from '../data/wikidata.json';
 import { addRefs, refs, search, type Ref } from './history';
-import { momentsAt } from './sametime';
+import { momentsAt, NOW, QUIET } from './sametime';
 import { MAX_YEAR, MIN_YEAR } from './year';
 
 const FILE = 'public/data/references-wikidata.json';
@@ -81,5 +81,26 @@ describe.skipIf(!imported.length)('Bezugspunkte aus Wikidata', () => {
     });
     expect(search('marathon').some((h) => h.type === 'ref' && h.ref.name.de === 'Schlacht bei Marathon')).toBe(true);
     expect(momentsAt(-490).some((m) => m.type === 'ref' && m.ref.name.de === 'Schlacht bei Marathon')).toBe(true);
+  });
+
+  it('zeigen Personen zu der Zeit, in der man sie kannte', () => {
+    addRefs(imported);
+    const at = (year: number) => new Set(momentsAt(year).map((m) => m.key));
+    // Trump, Putin und Bush mit ihrer heutigen Bekanntheit noch nicht 1970, Reagan nach seinem Tod nicht mehr
+    for (const id of ['Q22686', 'Q7747', 'Q207']) expect(at(1970).has(`ref:${id}`), id).toBe(false);
+    expect(at(2013).has('ref:Q9960')).toBe(false);
+    expect(at(2010).has('ref:Q76')).toBe(true);
+    for (const id of ['Q352', 'Q855', 'Q8016']) expect(at(1942).has(`ref:${id}`), id).toBe(true);
+  });
+
+  it('zeigen in der Gegenwart nur, was für sie steht', () => {
+    addRefs(imported);
+    const ids = new Set(imported.map((r) => r.id));
+    for (const id of [...NOW, ...QUIET]) expect(ids.has(id), id).toBe(true);
+    const refsNow = momentsAt(MAX_YEAR).filter((m) => m.type === 'ref');
+    expect(refsNow.length).toBeGreaterThan(5);
+    for (const m of refsNow) expect(m.type === 'ref' && NOW.has(m.ref.id), m.key).toBe(true);
+    // Unauffällige Einträge nie, auch nicht zu ihrer Zeit
+    expect(momentsAt(-801).some((m) => m.key === 'ref:Q13666')).toBe(false);
   });
 });

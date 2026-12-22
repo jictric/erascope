@@ -191,9 +191,11 @@ Everything that is simply wrong or looks careless. No new design needed.
       say "today" mean the present. (S)
 - [x] **Common names:** persons by the name people know ("Wladimir Putin", not the full patronymic); a
       check that flags names over 28 characters for review. (S)
-- [ ] **Cards, curated:** in the present no politicians in office, no business people; a short list of what
+- [x] **Cards, curated:** in the present no politicians in office, no business people; a short list of what
       may stand for "now". An entry the selection or search is about always gets its card; a civilization
       card yields to a famous building at the same spot, not the other way round. Pyramids at 2560 BC. (M)
+      Done more broadly: people count from when they were known (first notable office from Wikidata), the
+      present shows only the list, and about thirty entries never get a card on their own.
 - [ ] **Search ranking:** a test set of 60 queries with the expected first hit in both languages (Rom →
       Roman Empire, then Colosseum, Forum, Caesar …), people only on whole-word matches of their name, places
       over word beginnings. (M)

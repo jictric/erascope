@@ -640,6 +640,113 @@ SELECT ?i (SAMPLE(?ds0) AS ?desc) (GROUP_CONCAT(DISTINCT ?pair; separator="|") A
   return cache;
 }
 
+/**
+ * Seit wann man eine Person aus einem Amt kennt (P39): das erste ihrer bekannten Ämter, unter denen, die mindestens
+ * halb so viele Wikipedia-Sprachen haben wie ihr bekanntestes. So gehört Obama zu der Zeit ab 2009 und nicht ab
+ * seinem 20. Geburtstag, Biden ab 2009 (Vizepräsident) statt ab 1973 (Senator), Willy Brandt ab 1957 (Regierender
+ * Bürgermeister). Nur für ab OFFICE_FROM Geborene, wo das Zeitfenster der Karte wenige Jahre breit ist; Newton
+ * als Münzmeister soll nicht erst ab 1696 zählen.
+ */
+const OFFICES_FILE = `${RAW}/offices.json`;
+const OFFICE_FROM = 1850;
+/** Ab so vielen Jahren vor dem ersten bekannten Amt kannte man jemanden: Obama ab 2004, Merkel ab 2000. */
+const OFFICE_LEAD = 5;
+/** Wer schon vor dem 20. Geburtstag bekannt war: Malala Yousafzai ab 2012, Greta Thunberg ab 2018. */
+const KNOWN = { Q32732: 2012, Q56434717: 2018 };
+/** Ämter mit weniger Sprachen sind Ehrenämter und Nebenposten. */
+const OFFICE_MIN_SITELINKS = 20;
+/**
+ * Allgemeine Ämter und Titel, die nicht sagen, wann jemand bekannt wurde: Vorsitz, Professur, Geschäftsführung,
+ * Abgeordnete im Europaparlament, Kirchenämter unterhalb des Papsts, Thronfolge, Adelstitel. Nach dem Lesen der 200
+ * häufigsten Ämter.
+ */
+const NOT_OFFICES = new Set([
+  'Q140686', // chairperson
+  'Q27169', // Member of the European Parliament
+  'Q45722', // cardinal
+  'Q948657', // titular bishop
+  'Q75178', // auxiliary bishop
+  'Q1993358', // apostolic administrator
+  'Q161944', // deacon
+  'Q484876', // chief executive officer
+  'Q121594', // professor
+  'Q865664', // Lucasian Professor of Mathematics
+  'Q212071', // rector
+  'Q30461', // president
+  'Q42178', // vice president
+  'Q83307', // minister
+  'Q373085', // chancellor
+  'Q736559', // secretary of state
+  'Q6501749', // general secretary
+  'Q1553195', // party leader
+  'Q620110', // leader of the opposition
+  'Q2741536', // Leader of the Opposition
+  'Q380782', // commander-in-chief
+  'Q1162163', // director
+  'Q1210069', // general manager
+  'Q600751', // prosecutor
+  'Q708492', // council member
+  'Q47423', // United Nations General Assembly
+  'Q11165895', // Geheimrat
+  'Q2762318', // heir apparent
+  'Q1370385', // heir presumptive
+  'Q207293', // crown prince
+  'Q2747456', // prince
+  'Q180729', // Prince of Wales
+  'Q337222', // Duke of York
+  'Q1346992', // Duke of Lancaster
+  'Q468325', // Eternal leaders of North Korea
+]);
+
+async function offices(ids) {
+  const cache =
+    existsSync(OFFICES_FILE) && !process.argv.includes('--refresh')
+      ? JSON.parse(readFileSync(OFFICES_FILE, 'utf8'))
+      : {};
+  const missing = ids.filter((id) => !(id in cache));
+  for (let i = 0; i < missing.length; i += EN_BATCH) {
+    const batch = missing.slice(i, i + EN_BATCH);
+    const q = `${PREFIX}
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+SELECT ?i ?pos ?sl ?start ?end WHERE {
+  VALUES ?i { ${batch.map((id) => `wd:${id}`).join(' ')} }
+  ?i p:P39 ?st . ?st ps:P39 ?pos . ?pos wikibase:sitelinks ?sl .
+  OPTIONAL { ?st pq:P580 ?start }
+  OPTIONAL { ?st pq:P582 ?end }
+}`;
+    for (const id of batch) cache[id] = [];
+    for (const b of (await sparql('offices', q, WDQS)).results.bindings) {
+      cache[qid(b.i.value)].push({
+        pos: qid(b.pos.value),
+        sl: Number(b.sl.value),
+        ...(b.start ? { from: yearOf(b.start.value) } : {}),
+        ...(b.end ? { to: yearOf(b.end.value) } : {}),
+      });
+    }
+    mkdirSync(RAW, { recursive: true });
+    writeFileSync(OFFICES_FILE, JSON.stringify(cache));
+    console.log(`offices: ${Math.min(i + EN_BATCH, missing.length)} von ${missing.length} nachgefragt`);
+  }
+  return cache;
+}
+
+/** Das Jahr, in dem die Person ihr erstes bekanntes Amt antrat; noch zu Lebzeiten und bis zum Ende der Karte. */
+function officeFrom(list, r) {
+  const last = Math.min(MAX_YEAR, r.died ?? r.when[1]);
+  const dated = list.filter(
+    (o) =>
+      o.from !== undefined &&
+      o.from !== null &&
+      o.from <= last &&
+      o.sl >= OFFICE_MIN_SITELINKS &&
+      !NOT_OFFICES.has(o.pos),
+  );
+  if (!dated.length) return undefined;
+  const best = Math.max(...dated.map((o) => o.sl));
+  return Math.min(...dated.filter((o) => o.sl >= best / 2).map((o) => o.from));
+}
+
 const curated = new Set(Object.values(JSON.parse(readFileSync('src/data/wikidata.json', 'utf8'))).map((e) => e.qid));
 const out = [];
 const seen = new Set();
@@ -667,6 +774,14 @@ for (const r of out) {
     delete r.approx;
   }
   if (AKA[r.id]) r.aka = [...(r.aka ?? []), ...AKA[r.id]];
+}
+const people = out.filter((r) => r.kind === 'person' && r.when[0] >= OFFICE_FROM);
+const held = await offices(people.map((r) => r.id));
+for (const r of people) {
+  const office = officeFrom(held[r.id] ?? [], r);
+  // Ab ein paar Jahren vor dem Amt, frühestens als Erwachsene (wie ACTIVE_AGE in src/lib/sametime.ts)
+  if (office !== undefined) r.known = Math.max(r.when[0] + 20, office - OFFICE_LEAD);
+  if (KNOWN[r.id]) r.known = KNOWN[r.id];
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);
 const long = out.filter(
