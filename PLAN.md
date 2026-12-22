@@ -304,8 +304,10 @@ Can start in parallel with M2.
       build time, shared arcs kept, coordinates quantized), split into eras so the first map needs only its
       own era; references loaded after the first map. (L)
 - [ ] **Parsing in a Web Worker,** so the page never freezes; a loading screen with progress. (M)
-- [ ] **Drawing:** the static map (land, states, borders) cached as an image while it stands still; hover
-      draws only the outline on top; detail by zoom; nothing outside the view. (L)
+- [x] **Drawing:** the static map (land, states, borders) cached as an image while it stands still; hover
+      draws only the outline on top; detail by zoom; nothing outside the view. (L) Done without detail by zoom,
+      which the measurements did not need: while a wheel or pinch zooms in, the last image is scaled and drawn
+      sharp when the gesture ends; zooming now holds 60 fps where every tenth frame took 33 to 50 ms.
 - [ ] **Hashed file names and cache headers** for data; timeouts and retries for every request. (S)
 - [x] **Budgets checked by a script:** transfer to the first map, longest blocking task, frame time while
       panning, memory. (M) Done: `npm run budget` serves `dist/` gzipped at 20 Mbit with the processor slowed

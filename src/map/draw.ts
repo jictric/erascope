@@ -29,6 +29,8 @@ interface RowGeo {
   /** Mitte und Rechteck des größten Teilstücks, damit Inseln das Etikett nicht ins Meer ziehen. */
   centroid: [number, number];
   box: Rect;
+  /** Rechteck um alle Teilstücke: Liegt es außerhalb des Ausschnitts, wird der Staat nicht gezeichnet. */
+  bounds: Rect;
 }
 
 export interface Scene {
@@ -60,6 +62,37 @@ function toPath(projection: GeoProjection, obj: GeoPermissibleObjects): Path2D {
   // Path2D kennt moveTo/lineTo/closePath/arc – mehr braucht geoPath nicht
   geoPath(projection, p as unknown as GeoContext)(obj);
   return p;
+}
+
+/** Wie toPath, misst dabei aber das Rechteck um alle Punkte mit, ohne die Fläche ein zweites Mal zu projizieren. */
+function toPathWithBounds(projection: GeoProjection, obj: GeoPermissibleObjects): [Path2D, Rect] {
+  const p = new Path2D();
+  const b: Rect = [Infinity, Infinity, -Infinity, -Infinity];
+  const add = (x: number, y: number) => {
+    if (x < b[0]) b[0] = x;
+    if (y < b[1]) b[1] = y;
+    if (x > b[2]) b[2] = x;
+    if (y > b[3]) b[3] = y;
+  };
+  const context: GeoContext = {
+    beginPath: () => {},
+    moveTo: (x, y) => {
+      add(x, y);
+      p.moveTo(x, y);
+    },
+    lineTo: (x, y) => {
+      add(x, y);
+      p.lineTo(x, y);
+    },
+    closePath: () => p.closePath(),
+    arc: (x, y, r, a0, a1) => {
+      add(x - r, y - r);
+      add(x + r, y + r);
+      p.arc(x, y, r, a0, a1);
+    },
+  };
+  geoPath(projection, context)(obj);
+  return [p, b];
 }
 
 /**
@@ -110,11 +143,13 @@ export function rowGeo(scene: Scene, row: PolityRow): RowGeo {
     const measure = geoPath(scene.projection);
     const main = largestPart(row.feature);
     const [[x0, y0], [x1, y1]] = measure.bounds(main);
+    const [path, bounds] = toPathWithBounds(scene.projection, row.feature);
     g = {
-      path: toPath(scene.projection, row.feature),
+      path,
       area: measure.area(row.feature),
       centroid: measure.centroid(main),
       box: [x0, y0, x1, y1],
+      bounds,
     };
     scene.rowGeo.set(row.id, g);
   }
@@ -147,11 +182,38 @@ export interface DrawState {
   dimmed?: (row: PolityRow) => boolean;
 }
 
+/** Der sichtbare Ausschnitt in Kartenpixeln, mit etwas Rand für Linien und Halos. */
+function visibleRect(scene: Scene, view: View): Rect {
+  const m = 8 / view.k;
+  return [
+    -view.x / view.k - m,
+    -view.y / view.k - m,
+    (scene.width - view.x) / view.k + m,
+    (scene.height - view.y) / view.k + m,
+  ];
+}
+
+const overlaps = (a: Rect, b: Rect) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+
 /** So deckend zeichnen sich Staaten, die beim Folgen zurücktreten. */
 const DIM_ALPHA = 0.3;
 
-/** Zeichnet ein Bild und gibt die Punkte zurück, damit man sie anklicken kann. */
-export function drawMap(s: DrawState): Dot[] {
+/** Was der Grundteil braucht: Er ändert sich nur mit Jahr, Stil, Folgen und Ausschnitt. */
+export type BaseState = Pick<DrawState, 'ctx' | 'dpr' | 'scene' | 'view' | 'rows' | 'dimmed'>;
+
+/** Flächen und Punkte für diesen Zoom, große Flächen zuerst wie in `rows`. */
+function split(scene: Scene, rows: PolityRow[], k: number) {
+  const shapes: PolityRow[] = [];
+  const tiny: PolityRow[] = [];
+  for (const r of rows) if (!r.relation) (isDot(scene, r, k) ? tiny : shapes).push(r);
+  return { shapes, tiny };
+}
+
+/**
+ * Der Grundteil: Meer, Land, Seen, die Flächen der Staaten mit ihren Grenzen und die Beziehungen. Er ist der
+ * teure Teil; AtlasMap hält ihn als Bild fest, solange sich nur Auswahl, Hover oder Namen ändern.
+ */
+export function drawBase(s: BaseState) {
   const { ctx, dpr, scene, view } = s;
   const { k } = view;
   const style = mapStyle();
@@ -171,14 +233,15 @@ export function drawMap(s: DrawState): Dot[] {
   ctx.fillStyle = style.sea;
   ctx.fill(scene.lakes, 'evenodd');
 
-  const areas = s.rows.filter((r) => !r.relation);
-  const shapes: PolityRow[] = [];
-  const tiny: PolityRow[] = [];
-  for (const r of areas) (isDot(scene, r, k) ? tiny : shapes).push(r);
+  const { shapes } = split(scene, s.rows, k);
+  // Was ganz außerhalb des Ausschnitts liegt, wird nicht gezeichnet: Beim Hineinzoomen ist das fast alles
+  const seen = visibleRect(scene, view);
+  const inView = (r: PolityRow) => overlaps(rowGeo(scene, r).bounds, seen);
 
   // Große zuerst, kleinere liegen darüber
   ctx.lineJoin = 'round';
   for (const r of shapes) {
+    if (!inView(r)) continue;
     const g = rowGeo(scene, r);
     const f = fillFor(r.tone, r.area, style);
     const dim = s.dimmed?.(r) ? DIM_ALPHA : 1;
@@ -196,14 +259,28 @@ export function drawMap(s: DrawState): Dot[] {
   ctx.setLineDash([4 * px, 3 * px]);
   ctx.strokeStyle = style.relation;
   ctx.lineWidth = 0.9 * px;
-  for (const r of s.rows) if (r.relation) ctx.stroke(rowGeo(scene, r).path);
+  for (const r of s.rows) if (r.relation && inView(r)) ctx.stroke(rowGeo(scene, r).path);
   ctx.setLineDash([]);
+  ctx.restore();
+}
 
-  // Hover und Auswahl
+/** Der Deckteil über dem Grundteil: Umrisse von Auswahl und Hover, kleine Staaten als Punkte, die Namen. */
+export function drawOverlay(s: DrawState): Dot[] {
+  const { ctx, dpr, scene, view } = s;
+  const { k } = view;
+  const style = mapStyle();
+  const { shapes, tiny } = split(scene, s.rows, k);
+  const seen = visibleRect(scene, view);
+
+  ctx.save();
+  ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * view.x, dpr * view.y);
+  const px = 1 / k;
+  ctx.lineJoin = 'round';
   for (const r of shapes) {
     const sel = s.isSelected(r);
     if (!sel && r.id !== s.hoverId) continue;
     const g = rowGeo(scene, r);
+    if (!overlaps(g.bounds, seen)) continue;
     if (sel) {
       ctx.strokeStyle = style.halo;
       ctx.lineWidth = 4.5 * px;

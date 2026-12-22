@@ -9,7 +9,7 @@ import { CIRCA, formatArea, formatYear } from '../lib/year';
 import { strongFor } from '../theme';
 import { KindIcon, type IconKind } from '../ui/KindIcon';
 import { placeCards, type CardInput } from './cards';
-import { createScene, drawMap, isDot, rowGeo, type Dot, type Rect, type Scene } from './draw';
+import { createScene, drawBase, drawOverlay, isDot, rowGeo, type Dot, type Rect, type Scene } from './draw';
 
 export interface Insets {
   top: number;
@@ -98,6 +98,28 @@ const FIRST_MAP = 'erascope:first-map';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+/** Der Grundteil der Karte als Bild, und wofür er gezeichnet wurde. */
+interface BaseImage {
+  canvas: HTMLCanvasElement;
+  view: ZoomTransform | null;
+  rows: PolityRow[] | null;
+  dimmed: unknown;
+  styleId: string | undefined;
+  scene: Scene | null;
+  dpr: number;
+}
+
+/** Liegt der Ausschnitt `next` ganz im Ausschnitt `prev`? Dann deckt das alte Bild, vergrößert, alles ab. */
+function covers(prev: ZoomTransform, next: ZoomTransform, w: number, h: number): boolean {
+  const e = 0.5 / next.k;
+  return (
+    -next.x / next.k >= -prev.x / prev.k - e &&
+    -next.y / next.k >= -prev.y / prev.k - e &&
+    (w - next.x) / next.k <= (w - prev.x) / prev.k + e &&
+    (h - next.y) / next.k <= (h - prev.y) / prev.k + e
+  );
+}
+
 /** Zoom, der ein Rechteck (Kartenpixel) in einen Bildschirmbereich einpasst. */
 function fitTransform(box: Rect, free: Rect, kMin: number, kMax: number): ZoomTransform {
   const bw = Math.max(1, box[2] - box[0]);
@@ -162,6 +184,9 @@ export function AtlasMap({
   const glideRef = useRef(0);
   const dotsRef = useRef<Dot[]>([]);
   const fadeRef = useRef<{ snap: HTMLCanvasElement; start: number; view: ZoomTransform } | null>(null);
+  const baseRef = useRef<BaseImage | null>(null);
+  /** Zoomt gerade jemand mit Rad oder Fingern? Dann wird das letzte Bild nur vergrößert, bis die Geste endet. */
+  const zoomingRef = useRef(false);
   const hitCtx = useMemo(() => document.createElement('canvas').getContext('2d'), []);
   const interactRef = useRef(onInteract);
   interactRef.current = onInteract;
@@ -208,8 +233,9 @@ export function AtlasMap({
     moments,
     dimmed,
     hoverId: undefined as number | undefined,
+    styleId,
   });
-  live.current = { rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: hover?.row.id };
+  live.current = { rows, isSelected, labelFor, obstacles, moments, dimmed, hoverId: hover?.row.id, styleId };
 
   /** Legt die Karten für die aktuelle Ansicht und gibt die belegten Flächen zurück. */
   const layoutMoments = useCallback(
@@ -260,11 +286,43 @@ export function AtlasMap({
       const t = transformRef.current;
       // Erst die Karten legen: Wo sie stehen, weichen die Namen der Staaten aus
       const cards = layoutMoments(t);
-      dotsRef.current = drawMap({
+      const view = { k: t.k, x: t.x, y: t.y };
+      const { rows, dimmed, styleId } = live.current;
+
+      // Der Grundteil (Flächen und Grenzen) ist teuer. Er wird nur neu gezeichnet, wenn sich Jahr, Stil, Folgen
+      // oder Ausschnitt ändern; für Hover, Auswahl und Namen reicht das festgehaltene Bild
+      let base = baseRef.current;
+      if (!base || base.canvas.width !== canvas.width || base.canvas.height !== canvas.height) {
+        const c = document.createElement('canvas');
+        c.width = canvas.width;
+        c.height = canvas.height;
+        base = { canvas: c, view: null, rows: null, dimmed: undefined, styleId: undefined, scene: null, dpr: 0 };
+        baseRef.current = base;
+      }
+      const bctx = base.canvas.getContext('2d');
+      const prev = base.view;
+      const fresh =
+        prev && base.rows === rows && base.dimmed === dimmed && base.styleId === styleId && base.scene === scene;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      if (fresh && prev && zoomingRef.current && t.k > prev.k && covers(prev, t, scene.width, scene.height)) {
+        // Beim Hineinzoomen das letzte Bild vergrößern: Jede Grenze in jedem neuen Maßstab neu zu zeichnen kostet
+        // die Grafikkarte bis zu 50 ms je Bild. Scharf wird es, wenn die Geste endet
+        const s = t.k / prev.k;
+        ctx.setTransform(s, 0, 0, s, (t.x - prev.x * s) * dpr, (t.y - prev.y * s) * dpr);
+        ctx.drawImage(base.canvas, 0, 0);
+      } else if (bctx) {
+        if (!fresh || !prev || prev.k !== t.k || prev.x !== t.x || prev.y !== t.y || base.dpr !== dpr) {
+          drawBase({ ctx: bctx, dpr, scene, view, rows, dimmed });
+          Object.assign(base, { view: t, rows, dimmed, styleId, scene, dpr });
+        }
+        ctx.drawImage(base.canvas, 0, 0);
+      }
+      dotsRef.current = drawOverlay({
         ctx,
         dpr,
         scene,
-        view: { k: t.k, x: t.x, y: t.y },
+        view,
         ...live.current,
         obstacles: [...live.current.obstacles, ...cards],
       });
@@ -433,8 +491,15 @@ export function AtlasMap({
         interactRef.current?.();
       })
       .on('zoom', (e) => {
+        // Ändert eine Geste den Maßstab (Rad, zwei Finger), wird bis zu ihrem Ende nur vergrößert; Ziehen nicht
+        if (e.sourceEvent && e.transform.k !== transformRef.current.k) zoomingRef.current = true;
         transformRef.current = e.transform;
         if (e.sourceEvent) setHover(null);
+        draw();
+      })
+      .on('end', () => {
+        if (!zoomingRef.current) return;
+        zoomingRef.current = false;
         draw();
       });
     zoomRef.current = z;
