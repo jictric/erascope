@@ -368,8 +368,25 @@ Erascope should answer these well. They are the benchmark for phase 2:
 
 ### Phase 3: Empire in detail
 
-- An empire's life story: area over time, peak marked.
-- Contemporaries as bars next to the life story.
+Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
+
+- An empire's life story in the panel of every civilization and state: area over its whole time span from
+  Cliopatria, a 2 px line in the civilization's colour over a light wash, the largest extent marked with a dot
+  and labelled ("Am größten 117: 5,3 Mio. km²"), the selected year as a blue line. The area is read at 160
+  even steps plus every start and end in the data, so jumps sit exactly where the borders change. Collective
+  entities count like in the streams (the larger of the sum or the collective).
+- Hover shows area, year and phase; clicking or dragging in the chart sets the year, so the chart doubles as a
+  time slider for that empire. A table "Als Tabelle" lists the largest area per phase.
+- Contemporaries as bars below, on the same time axis: the six best-known that share most of the time (shared
+  share of the span times Wikipedia languages), shown in order of their start so they form a staircase;
+  "Alle zeigen" lists the rest. The old list "Gleichzeitig mit" at the bottom of the panel is gone.
+- Civilizations without known borders (Caral, the Indus cities) say so and still show the bars.
+- Seen while building: ranked only by shared years, Rome's first six were Japan, China, Maya, Pueblo, India and
+  the Polynesians, all with full bars, which says nothing. Ranked by how alike the two time spans are, Kush,
+  Pueblo and the Polynesians came first. Fame times shared share gives China, Egypt, Greece, Maya, India,
+  Japan; Persia is seventh.
+- Open: the curated peak ("Höhepunkt") is not drawn in the chart, only the largest area; for short-lived states
+  all contemporaries have full bars, which is true but plain.
 
 ### Phase 4: English, own texts, phone
 

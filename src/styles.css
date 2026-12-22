@@ -1004,6 +1004,233 @@ button {
   background: var(--accent);
 }
 
+/* Lebenslauf: Fläche über die Zeit, darunter die Zeitgenossen auf derselben Achse */
+.story-chart {
+  position: relative;
+  margin-top: 4px;
+}
+
+.story-chart svg {
+  display: block;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.story-base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.story-peak {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.story-dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.story-now line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.story-now circle {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.story-hover line {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.story-hover circle {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.story-axis text {
+  font-size: 11px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-none {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.story-tip {
+  position: absolute;
+  top: -30px;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(17 24 39 / 0.08), 0 4px 14px rgb(17 24 39 / 0.12);
+  white-space: nowrap;
+  pointer-events: none;
+  text-align: center;
+}
+
+.story-tip strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.story-tip span {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.story-table {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.story-table summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.story-table summary:hover {
+  color: var(--ink);
+}
+
+.story-table table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.story-table th,
+.story-table td {
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.story-table thead th {
+  border-top: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.story-table tbody th {
+  color: var(--ink-2);
+}
+
+.story-table small {
+  display: block;
+  color: var(--muted);
+}
+
+.story-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.story-table thead th:last-child {
+  text-align: right;
+}
+
+.story-h4 {
+  margin: 14px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.story-others {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.story-others button {
+  width: 100%;
+  padding: 5px 8px 7px;
+  display: block;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.story-others button:hover {
+  background: var(--hover);
+}
+
+.story-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.story-row .grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-track {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.story-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #9ca3af;
+}
+
+.story-others button:hover .story-bar {
+  background: var(--ink-3);
+}
+
+.story-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--accent);
+}
+
+.story-more {
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.story-more:hover {
+  text-decoration: underline;
+}
+
 .panel-list {
   margin: 0 -8px;
   padding: 0;

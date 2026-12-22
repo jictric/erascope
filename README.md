@@ -88,8 +88,13 @@ Erascope opens in the present (2024) and frames the states of that year.
   as dots and can still be hovered and clicked.
 - **Click a state:** the panel on the right shows its time span, its area in the selected year, the
   civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
-  a short Wikipedia extract and which civilizations existed at the same time. Picking a civilization there flies
-  the map to it.
+  its life story (see below) and a short Wikipedia extract. Picking a civilization there flies the map to it.
+- **Life story:** the panel of a civilization or state shows its area over time from Cliopatria, with the
+  largest extent marked ("Am größten 117: 5,3 Mio. km²") and the selected year as a blue line. Hovering reads
+  off area, year and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase.
+  Below, on the same time axis, the best-known contemporaries as bars (share of the shared time times fame),
+  in order of their start; "Alle zeigen" lists the rest. A bar is rounded where a contemporary really begins or
+  ends and cut off square where it goes on beyond the axis.
 - **Civilization view:** what defined the civilization in the selected year and how far along it was, its
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
@@ -128,6 +133,7 @@ src/lib/history.ts          civilizations and reference points: types, lookups b
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year
 src/lib/distances.ts        distances in time: comparisons that make a point in time tangible
+src/lib/lifestory.ts        life story: area over time, largest extent, contemporaries, axis years
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (German preferred)
@@ -139,6 +145,7 @@ src/tour/                   playing as a documentary: the loop with stops (useTo
 src/ui/KindIcon.tsx         one icon per kind (building, person, invention, event, civilization, state, year)
 src/timeline/TimeSlider.tsx time slider with era sections
 src/panel/InfoPanel.tsx     details panel on the right
+src/panel/LifeStory.tsx     life story chart in the panel: area, contemporaries as bars
 ```
 
 ## Civilizations and reference points

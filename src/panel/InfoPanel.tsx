@@ -3,12 +3,14 @@ import type { Atlas, Civ, Polity } from '../lib/data';
 import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
 import { peakYear } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
+import { civStory, contemporaries, lifeStory } from '../lib/lifestory';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
-import { formatArea, formatNumber, formatSpan, formatWhen, formatYear, overlap, yearsBetween } from '../lib/year';
+import { formatArea, formatNumber, formatSpan, formatWhen, formatYear, yearsBetween } from '../lib/year';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
+import { LifeStory } from './LifeStory';
 
 interface Props {
   atlas: Atlas;
@@ -47,45 +49,6 @@ function WikiBlock({ refInfo }: { refInfo: WikiRef | null }) {
       <a href={summary.url} target="_blank" rel="noreferrer">
         Wikipedia{summary.lang === 'en' ? ' (englisch)' : ''}: {summary.title} ↗
       </a>
-    </div>
-  );
-}
-
-function Concurrent({
-  span,
-  exclude,
-  civs,
-  onSelect,
-}: {
-  span: [number, number];
-  exclude?: string;
-  civs: Civ[];
-  onSelect: (s: Selection) => void;
-}) {
-  const list = civs
-    .filter((c) => c.id !== exclude)
-    .map((c) => ({ c, o: overlap(span, [c.from, c.to]) }))
-    .filter((e): e is { c: Civ; o: [number, number] } => e.o !== null)
-    .map((e) => ({ ...e, n: yearsBetween(e.o[0], e.o[1]) }))
-    .sort((a, b) => b.n - a.n);
-  if (!list.length) return null;
-  return (
-    <div className="panel-section">
-      <h3 className="panel-h3">Gleichzeitig mit</h3>
-      <ul className="panel-list">
-        {list.map(({ c, o, n }) => (
-          <li key={c.id}>
-            <button type="button" onClick={() => onSelect({ kind: 'civ', id: c.id })}>
-              <span className="swatch" style={{ background: swatchFor(c.tone) }} />
-              <span className="grow">
-                {t(c.name)}
-                <small>{formatSpan(o[0], o[1])}</small>
-              </span>
-              <span className="num">{formatNumber(n)} J.</span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -216,6 +179,8 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   const phase = active ? phaseAt(civ, year) : undefined;
   const jump = peakYear(civ, atlas.rows);
   const distances = useMemo(() => civDistances(civ), [civ]);
+  const story = useMemo(() => civStory(civ, atlas.rows), [civ, atlas.rows]);
+  const others = useMemo(() => contemporaries(atlas.civs, civ.from, civ.to, civ.id), [civ, atlas.civs]);
   return (
     <>
       <header className="panel-head">
@@ -247,6 +212,16 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
           </p>
         )}
       </div>
+      <LifeStory
+        story={story}
+        tone={civ.tone}
+        name={t(civ.name)}
+        phases={civ.phases}
+        year={year}
+        onYear={onYear}
+        others={others}
+        onSelect={onSelect}
+      />
       <Facts
         items={[
           ...(civ.capital ? ([['Hauptorte', t(civ.capital)]] as [string, string][]) : []),
@@ -261,7 +236,6 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
       <Phases civ={civ} year={year} onYear={onYear} />
       <Distances list={distances} current={{ kind: 'civ', id: civ.id }} onSelect={onSelect} />
       <WikiBlock refInfo={{ deTitle: deTitle('civ', civ), enTitle: civ.wiki.en }} />
-      <Concurrent span={[civ.from, civ.to]} exclude={civ.id} civs={atlas.civs} onSelect={onSelect} />
     </>
   );
 }
@@ -369,8 +343,10 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
   );
 }
 
-function PolityView({ polity, atlas, year, onSelect }: { polity: Polity } & Omit<Props, 'selection' | 'onYear'>) {
+function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity } & Omit<Props, 'selection'>) {
   const civ = atlas.civs.find((c) => c.id === polity.civ);
+  const story = useMemo(() => lifeStory(polity.rows, polity.from, polity.to), [polity]);
+  const others = useMemo(() => contemporaries(atlas.civs, polity.from, polity.to, polity.civ), [polity, atlas.civs]);
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
   const exists = polity.from <= year && year <= polity.to;
   return (
@@ -401,8 +377,8 @@ function PolityView({ polity, atlas, year, onSelect }: { polity: Polity } & Omit
           ],
         ]}
       />
+      <LifeStory story={story} tone={polity.tone} name={polity.label} year={year} onYear={onYear} others={others} onSelect={onSelect} />
       <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
-      <Concurrent span={[polity.from, polity.to]} exclude={polity.civ} civs={atlas.civs} onSelect={onSelect} />
     </>
   );
 }

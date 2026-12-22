@@ -1,0 +1,272 @@
+// Lebenslauf im Panel: Fläche über die Zeit mit dem größten Stand, darunter die Zeitgenossen als Balken
+// auf derselben Zeitachse. Ein Klick oder Ziehen in der Fläche setzt das Jahr.
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import type { Civ } from '../lib/data';
+import { t, type Phase } from '../lib/history';
+import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type StoryPoint } from '../lib/lifestory';
+import type { Selection } from '../lib/url';
+import { formatArea, formatNumber, formatSpan, formatYear, formatYearShort } from '../lib/year';
+import { STRONG, swatchFor } from '../theme';
+
+/** Höhe der Fläche, Rand oben für die Beschriftung des größten Stands, Rand unten für die Jahre. */
+const PLOT_H = 84;
+const TOP = 20;
+const AXIS_H = 20;
+/** So viele Zeitgenossen stehen da, bevor „Alle zeigen“ den Rest aufklappt. */
+const FIRST = 6;
+
+function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+/** Letzter Punkt bis zu diesem Jahr: Die Fläche gilt, bis sich die Daten wieder ändern. */
+function pointAt(points: StoryPoint[], year: number): StoryPoint {
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (points[mid].year <= year) lo = mid;
+    else hi = mid - 1;
+  }
+  return points[lo];
+}
+
+const phaseIn = (phases: Phase[] | undefined, year: number) => phases?.find((p) => p.from <= year && year <= p.to);
+
+interface Props {
+  story: Story;
+  tone: number;
+  name: string;
+  phases?: Phase[];
+  year: number;
+  onYear: (y: number) => void;
+  others: Contemporary<Civ>[];
+  onSelect: (s: Selection) => void;
+}
+
+export function LifeStory({ story, tone, name, phases, year, onYear, others, onSelect }: Props) {
+  const [box, width] = useWidth<HTMLDivElement>();
+  const [hover, setHover] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
+  const dragging = useRef(false);
+
+  const a0 = astro(story.from);
+  const a1 = astro(story.to);
+  const x = (y: number) => (width * (astro(y) - a0)) / Math.max(1, a1 - a0);
+  const yearAtX = (px: number) => {
+    const y = fromAstro(a0 + (Math.min(width, Math.max(0, px)) / Math.max(1, width)) * (a1 - a0));
+    return Math.min(story.to, Math.max(story.from, y));
+  };
+
+  const { peak } = story;
+  const max = peak?.area ?? 1;
+  const base = TOP + PLOT_H;
+  const yv = (area: number) => base - (area / max) * PLOT_H;
+
+  const paths = useMemo(() => {
+    if (!width || !peak) return null;
+    const pts = story.points.map((p) => `${x(p.year).toFixed(1)},${yv(p.area).toFixed(1)}`);
+    return {
+      line: `M${pts.join('L')}`,
+      area: `M${x(story.from).toFixed(1)},${base}L${pts.join('L')}L${x(story.to).toFixed(1)},${base}Z`,
+    };
+    // x und yv hängen nur an width und story
+  }, [story, width]);
+
+  // Die Endjahre sind bis zu 50 px breit: Dazwischen beschriftete Jahre halten so viel Abstand
+  const ticks = useMemo(() => (width ? yearTicks(story.from, story.to, 3, Math.min(0.3, 68 / width)) : []), [story, width]);
+  const color = STRONG[tone % STRONG.length];
+  const inSpan = story.from <= year && year <= story.to;
+  // Die engsten Zeitgenossen, aber in zeitlicher Folge: So ergeben die Balken eine Treppe
+  const shown = useMemo(() => (all ? others : others.slice(0, FIRST)).slice().sort((a, b) => a.from - b.from || a.to - b.to), [others, all]);
+
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
+    const y = yearAtX(e.clientX - e.currentTarget.getBoundingClientRect().left);
+    setHover(y);
+    if (dragging.current) onYear(y);
+  };
+  const onDown = (e: PointerEvent<SVGSVGElement>) => {
+    dragging.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    onMove(e);
+  };
+  const onUp = () => {
+    dragging.current = false;
+  };
+
+  const hp = hover !== null && peak ? pointAt(story.points, hover) : null;
+  const hoverPhase = hover !== null ? phaseIn(phases, hover) : undefined;
+  const summary = peak
+    ? `Fläche von ${name} im Lauf der Zeit, am größten ${formatYear(peak.year)} mit ${formatArea(peak.area)}.`
+    : `${name}: keine bekannten Grenzen, darum keine Fläche.`;
+
+  // Beschriftung des größten Stands: über dem Punkt, an den Rändern bündig statt mittig
+  const px = peak ? x(peak.year) : 0;
+  const anchor = px < 90 ? 'start' : px > width - 90 ? 'end' : 'middle';
+
+  return (
+    <div className="panel-section story" ref={box}>
+      <h3 className="panel-h3">Lebenslauf</h3>
+      {width > 0 && (
+        <div className="story-chart">
+          {peak ? (
+            <svg
+              width={width}
+              height={base + AXIS_H}
+              role="img"
+              aria-label={summary}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              onPointerLeave={() => !dragging.current && setHover(null)}
+            >
+              <line className="story-base" x1={0} x2={width} y1={base + 0.5} y2={base + 0.5} />
+              {paths && (
+                <>
+                  <path d={paths.area} fill={color} fillOpacity={0.14} />
+                  <path d={paths.line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                </>
+              )}
+              <text className="story-peak" x={px} y={TOP - 8} textAnchor={anchor}>
+                Am größten {formatYearShort(peak.year)}: {formatArea(peak.area)}
+              </text>
+              <circle cx={px} cy={yv(peak.area)} r={4} fill={color} className="story-dot" />
+              {inSpan && hover === null && (
+                <g className="story-now">
+                  <line x1={x(year)} x2={x(year)} y1={TOP} y2={base} />
+                  <circle cx={x(year)} cy={yv(pointAt(story.points, year).area)} r={4} />
+                </g>
+              )}
+              {hp && hover !== null && (
+                <g className="story-hover">
+                  <line x1={x(hover)} x2={x(hover)} y1={TOP} y2={base} />
+                  <circle cx={x(hover)} cy={yv(hp.area)} r={4} fill={color} />
+                </g>
+              )}
+              <Axis story={story} ticks={ticks} x={x} y={base + 15} width={width} />
+            </svg>
+          ) : (
+            <>
+              <p className="story-none">Keine bekannten Grenzen, darum keine Fläche.</p>
+              <svg width={width} height={AXIS_H} aria-hidden="true">
+                <Axis story={story} ticks={ticks} x={x} y={14} width={width} />
+              </svg>
+            </>
+          )}
+          {hp && hover !== null && (
+            <div className="story-tip" style={{ left: Math.min(width - 70, Math.max(70, x(hover))) }}>
+              <strong>{hp.area > 0 ? formatArea(hp.area) : 'keine Grenzen bekannt'}</strong>
+              <span>
+                {formatYear(hover)}
+                {hoverPhase && ` · ${t(hoverPhase.name)}`}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+      {peak && phases && phases.length > 0 && <PhaseTable story={story} phases={phases} />}
+
+      {width > 0 && others.length > 0 && (
+        <>
+          <h4 className="story-h4">Zeitgenossen</h4>
+          <ul className="story-others">
+            {shown.map((o) => {
+              const from = Math.max(o.from, story.from);
+              const to = Math.min(o.to, story.to);
+              const left = x(from);
+              const w = Math.max(3, x(to) - left);
+              // Abgerundet nur dort, wo die Zivilisation wirklich anfängt oder endet
+              const radius = `${o.from >= story.from ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.from >= story.from ? 3 : 0}px`;
+              return (
+                <li key={o.civ.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect({ kind: 'civ', id: o.civ.id })}
+                    title={`${t(o.civ.name)}: ${formatSpan(o.from, o.to, o.civ.approx)}`}
+                  >
+                    <span className="story-row">
+                      <span className="swatch" style={{ background: swatchFor(o.civ.tone) }} />
+                      <span className="grow">{t(o.civ.name)}</span>
+                      <span className="num">{formatNumber(o.shared)} J.</span>
+                    </span>
+                    <span className="story-track" aria-hidden="true">
+                      <span className="story-bar" style={{ left, width: w, borderRadius: radius }} />
+                      {inSpan && <span className="story-tick" style={{ left: x(year) }} />}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {others.length > FIRST && (
+            <button type="button" className="story-more" onClick={() => setAll(!all)}>
+              {all ? 'Weniger zeigen' : `Alle ${others.length} zeigen`}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Axis({ story, ticks, x, y, width }: { story: Story; ticks: number[]; x: (y: number) => number; y: number; width: number }) {
+  return (
+    <g className="story-axis">
+      <text x={0} y={y} textAnchor="start">
+        {formatYearShort(story.from)}
+      </text>
+      {ticks.map((tk) => (
+        <text key={tk} x={x(tk)} y={y} textAnchor="middle">
+          {formatYearShort(tk)}
+        </text>
+      ))}
+      <text x={width} y={y} textAnchor="end">
+        {formatYearShort(story.to)}
+      </text>
+    </g>
+  );
+}
+
+/** Dieselben Werte zum Nachlesen: die größte Fläche in jeder Phase. */
+function PhaseTable({ story, phases }: { story: Story; phases: Phase[] }) {
+  const rows = phases.map((p) => {
+    let best = 0;
+    for (const pt of story.points) if (pt.year >= p.from && pt.year <= p.to) best = Math.max(best, pt.area);
+    return { p, best };
+  });
+  return (
+    <details className="story-table">
+      <summary>Als Tabelle</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Phase</th>
+            <th scope="col">Größte Fläche</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ p, best }) => (
+            <tr key={`${p.from}-${t(p.name)}`}>
+              <th scope="row">
+                {t(p.name)}
+                <small>{formatSpan(p.from, p.to, p.approx)}</small>
+              </th>
+              <td>{best > 0 ? formatArea(best) : '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
