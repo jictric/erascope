@@ -14,9 +14,11 @@ interface Props {
   search: ReactNode;
   showMoments: boolean;
   onToggleMoments: () => void;
+  /** Öffnet die Ströme als Ebene über der ganzen Ansicht. */
+  onStreams: () => void;
 }
 
-export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, showMoments, onToggleMoments }: Props) {
+export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, showMoments, onToggleMoments, onStreams }: Props) {
   if (searchOpen) {
     return (
       <div className="phone-search">
@@ -79,6 +81,25 @@ export function PhoneTools({ searchOpen, menuOpen, onSearch, onMenu, search, sho
               </svg>
               <span className="grow">{tx('Zur selben Zeit', 'At the same time')}</span>
               <span className="phone-switch" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="phone-menu-item"
+              onClick={() => {
+                onMenu(false);
+                onStreams();
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 7c3 0 4-2 7-2s4 3 7 3 3-1 4-1M3 12c3 0 4 1 7 1s4-2 7-2 3 1 4 1M3 17c3 0 4-1 7-1s4 2 7 2 3-1 4-1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="grow">{tx('Ströme', 'Streams')}</span>
             </button>
             <LangSwitch className="phone-menu-item" />
             <div className="phone-menu-styles">

@@ -457,7 +457,7 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
     swipe up opens it from 42 % of the height, the slider then hides under it. The map moves the selection
     into the free part above, for reference points to their place. A new selection starts collapsed; picks from
     inside the open sheet keep it open.
-  - No zoom buttons (two fingers), no streams (too narrow for the lanes).
+  - No zoom buttons (two fingers).
   - In portrait the world is framed up to 1.4 times closer than its width allows, centred on the states'
     area, so the map is not a thin strip in the middle.
   - Landscape, built on 22 December 2026: up to 500 px height in landscape the phone controls apply as well
@@ -465,7 +465,11 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
     of 150 px at 390 px height. A bottom sheet would have no room there, so the panel is a column on the right
     over the full height (at most 360 px or 46 % of the width) and scrolls; slider, buttons, hint and chapter
     card sit to its left.
-  - Open: the streams have no phone version yet.
+  - Streams on the phone, built on 22 December 2026: from the menu as a layer over the whole view. The width
+    of a phone would squeeze 5,400 years into 360 px, so time lies on a strip of 1,500 px to swipe through,
+    opened at the selected year, with the eras written below it (the slider with its years is hidden under the
+    layer) and the region names kept at the left edge. A tap on a band selects the civilization and closes the
+    layer; swiping does not move the year.
 - Then: first public version.
 
 ### After that

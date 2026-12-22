@@ -20,7 +20,17 @@ interface Props {
   /** Klick auf ein Band: Zivilisation wählen, im angeklickten Jahr. */
   onPick: (civ: string, year: number) => void;
   onClose: () => void;
+  /**
+   * Handy: Die Zeit liegt auf einer festen, breiten Fläche, durch die man waagerecht wischt; die Namen der
+   * Regionen bleiben links stehen. Beim Öffnen steht das gewählte Jahr in der Mitte.
+   */
+  scroll?: boolean;
 }
+
+/** Breite der Fläche im Wischmodus: genug, damit auch kurze Reiche ein tippbares Band haben. */
+const SCROLL_W = 1500;
+/** Wischmodus: Darunter stehen die Epochen, denn der Regler mit seinen Jahren liegt unter der Ebene. */
+const AXIS_H = 22;
 
 /** Ab so viel Bewegung ist es Ziehen statt Klicken. */
 const DRAG_PX = 4;
@@ -94,21 +104,30 @@ function placeLabels(bands: Band[], x: (i: number) => number, step: number): Lab
   return placed.map(({ key, text, x, y }) => ({ key, text, x, y }));
 }
 
-export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick, onClose }: Props) {
+export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick, onClose, scroll }: Props) {
   const plotRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(scroll ? SCROLL_W : 0);
   const [hover, setHover] = useState<{ x: number; y: number; band: Band; year: number } | null>(null);
   const drag = useRef<{ x: number; scrub: boolean } | null>(null);
 
   useEffect(() => {
     const el = plotRef.current;
-    if (!el) return;
+    if (!el || scroll) return;
     const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [scroll]);
 
-  const layout: StreamLayout<Civ> = useMemo(() => layoutStreams(civs, rows, height), [civs, rows, height]);
+  // Wischmodus: beim Öffnen zum gewählten Jahr
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (scroll && el) el.scrollLeft = yearToPos(year) * SCROLL_W - el.clientWidth / 2;
+    // Nur beim Öffnen, danach wischt man selbst
+  }, [scroll]);
+
+  const plotH = scroll ? height - AXIS_H : height;
+  const layout: StreamLayout<Civ> = useMemo(() => layoutStreams(civs, rows, plotH), [civs, rows, plotH]);
   const n = layout.years.length;
   const step = width / (n - 1);
   const x = useMemo(() => (i: number) => i * (width / (n - 1)), [width, n]);
@@ -146,6 +165,14 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
     let at = 0;
     return ERAS.slice(0, -1).map((e) => (at += e.weight) / 100);
   }, []);
+  const eraMids = useMemo(() => {
+    let at = 0;
+    return ERAS.map((e) => {
+      const mid = (at + e.weight / 2) / 100;
+      at += e.weight;
+      return { label: e.label, mid };
+    });
+  }, []);
 
   const local = (e: PointerEvent) => {
     const r = plotRef.current!.getBoundingClientRect();
@@ -155,6 +182,8 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   const sampleAt = (px: number) => Math.round((px / Math.max(1, width)) * (n - 1));
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    // Mit dem Finger wischt man durch die Fläche, Hinweise gibt es nur für die Maus
+    if (e.pointerType === 'touch') return;
     const { px, py } = local(e);
     if (drag.current) {
       if (!drag.current.scrub && Math.abs(e.clientX - drag.current.x) > DRAG_PX) drag.current.scrub = true;
@@ -186,7 +215,7 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
   const tipLeft = hover ? Math.min(Math.max(hover.x + 14, 0), Math.max(0, width - 230)) : 0;
 
   return (
-    <div className="streams">
+    <div className={`streams${scroll ? ' is-scroll' : ''}`}>
       <div className="streams-head">
         <h2 className="streams-title">{tx('Ströme', 'Streams')}</h2>
         <p className="streams-note">
@@ -201,8 +230,8 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
           </svg>
         </button>
       </div>
-      <div className="streams-body" style={{ height }}>
-        <div className="streams-gutter" aria-hidden="true" />
+      <div ref={bodyRef} className="streams-body" style={{ height }}>
+        {!scroll && <div className="streams-gutter" aria-hidden="true" />}
         <div
           ref={plotRef}
           className="streams-plot"
@@ -211,9 +240,11 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
             `Ströme der Zivilisationen, ${layout.lanes.length} Regionen von ${formatYear(layout.years[0])} bis ${layout.years[n - 1]}`,
             `Streams of civilizations, ${layout.lanes.length} regions from ${formatYear(layout.years[0])} to ${layout.years[n - 1]}`,
           )}
+          style={scroll ? { width: SCROLL_W } : undefined}
           onPointerDown={(e) => {
             drag.current = { x: e.clientX, scrub: false };
-            e.currentTarget.setPointerCapture(e.pointerId);
+            // Mit dem Finger nicht festhalten, sonst kann der Browser nicht waagerecht wischen
+            if (e.pointerType !== 'touch') e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -222,11 +253,17 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
         >
           {drawn && (
             <svg width={width} height={height} aria-hidden="true">
+              {scroll &&
+                eraMids.map((e) => (
+                  <text key={e.label} className="streams-axis" x={e.mid * width} y={plotH + 15} textAnchor="middle">
+                    {e.label}
+                  </text>
+                ))}
               {layout.lanes.map((l) => (
                 <rect key={l.region} className="streams-lane" x={0} y={l.y0} width={width} height={l.y1 - l.y0} rx={4} />
               ))}
               {eraLines.map((p) => (
-                <line key={p} className="streams-era" x1={p * width} x2={p * width} y1={0} y2={height} />
+                <line key={p} className="streams-era" x1={p * width} x2={p * width} y1={0} y2={plotH} />
               ))}
               {drawn.map((d) => (
                 <g key={d.b.civ.id}>
@@ -243,11 +280,11 @@ export function Streams({ civs, rows, height, year, selectedCiv, onYear, onPick,
                   {l.text}
                 </text>
               ))}
-              <line className="streams-year" x1={yearX} x2={yearX} y1={0} y2={height} />
+              <line className="streams-year" x1={yearX} x2={yearX} y1={0} y2={plotH} />
             </svg>
           )}
           {hover && (
-            <div className="streams-tip" style={{ left: tipLeft, top: hover.y > height - 70 ? hover.y - 62 : hover.y + 14 }}>
+            <div className="streams-tip" style={{ left: tipLeft, top: hover.y > plotH - 70 ? hover.y - 62 : hover.y + 14 }}>
               <span className="tip-head">
                 <span className="tip-dot" style={{ background: swatchFor(hover.band.civ.tone, style) }} />
                 {t(hover.band.civ.name)}

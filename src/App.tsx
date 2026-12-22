@@ -45,6 +45,8 @@ const SHEET_TOP = 0.42;
  * rechts über die volle Höhe statt als Sheet von unten, das dort kaum Platz hätte.
  */
 const LAND_MAX_H = 500;
+/** Handy: Die Ströme füllen die Ansicht; Kopfzeile und Ränder nehmen so viel Höhe. */
+const PHONE_STREAMS_CHROME = 96;
 const landPanelWidth = (vw: number) => Math.min(360, Math.round(vw * 0.46));
 
 const HINT_KEY = 'erascope:hint-seen';
@@ -388,7 +390,31 @@ export default function App() {
           }
           showMoments={showMoments}
           onToggleMoments={toggleMoments}
+          onStreams={() => setStreams(true)}
         />
+      )}
+
+      {atlas && phone && streams && (
+        <div className="phone-streams card">
+          <Streams
+            civs={atlas.civs}
+            rows={atlas.rows}
+            height={Math.max(220, vp.h - PHONE_STREAMS_CHROME)}
+            year={year}
+            selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+            onYear={setYear}
+            onPick={(id, y) => {
+              tour.stop();
+              setStreams(false);
+              setYear(y);
+              setSelection({ kind: 'civ', id });
+              const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
+              fly(hasArea ? 'selection' : 'world', true);
+            }}
+            onClose={() => setStreams(false)}
+            scroll
+          />
+        </div>
       )}
 
       {atlas && !phone && (

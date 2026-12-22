@@ -2218,6 +2218,87 @@ button {
   left: 34px;
 }
 
+/* Ströme auf dem Handy: eine Ebene über allem, die Zeit zum Wischen auf einer breiten Fläche, die Namen der
+   Regionen bleiben am linken Rand stehen (PHONE_STREAMS_CHROME in App.tsx: Kopf und Ränder) */
+.phone-streams {
+  position: absolute;
+  inset: 8px;
+  z-index: 9;
+  padding: 12px 0 12px 12px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.streams.is-scroll {
+  height: 100%;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.streams.is-scroll .streams-head {
+  height: auto;
+  min-height: 44px;
+  padding-right: 8px;
+  align-items: flex-start;
+}
+
+.streams.is-scroll .streams-title {
+  width: auto;
+  font-size: 15px;
+  line-height: 28px;
+}
+
+.streams.is-scroll .streams-note {
+  margin: 6px 0 0 4px;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.streams.is-scroll .streams-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--hover);
+}
+
+.streams.is-scroll .streams-body {
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+.streams.is-scroll .streams-plot {
+  flex: none;
+  touch-action: pan-x;
+  margin-right: 12px;
+}
+
+.streams-axis {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--muted);
+}
+
+.streams.is-scroll .streams-lanes {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  order: -1;
+  width: 0;
+}
+
+.streams.is-scroll .streams-lanes span {
+  left: 2px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 /* Handy quer (LAND_MAX_H in App.tsx): das Panel als Spalte rechts über die volle Höhe, Regler, Werkzeuge,
    Hinweis und Kapitelkarte rücken links daneben */
 .is-land .panel {

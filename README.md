@@ -76,7 +76,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   the time slider and on the same time axis. Each region has its own lane (from the Americas in the west to
   Oceania in the east), a band's width follows the civilization's area from Cliopatria, the darker part is its
   peak and thin white lines mark its phases. Hover a band for its phase in that year; click it to jump there and
-  select the civilization; click empty space or drag to move the year.
+  select the civilization; click empty space or drag to move the year. On the phone the streams open from the
+  menu over the whole view: time lies on a wide strip to swipe through, starting at the selected year, with the
+  eras below it and the region names kept at the left edge; tapping a band selects the civilization.
 - **Play as a documentary:** the play button runs through history year by year, faster where little happens (60
   years a second in the earliest section, about 13 around 1600, 5 to 6 in modern times); the slider moves at an
   even pace. Borders switch without crossfading, so the map stays sharp while it runs, and a few of the
