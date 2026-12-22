@@ -4,7 +4,7 @@ import landUrl from 'world-atlas/land-50m.json?url';
 import { TONES } from '../theme';
 import { assignTones, type ToneNode } from './tones';
 import { addRefs, civs as civData, type CivData, type Ref } from './history';
-import { LANG, tx } from './lang';
+import { LANG } from './lang';
 import { displayName } from './names';
 import { parseRelation, relationTitle, type Relation } from './relations';
 import { anyToFeatures } from './topo';
@@ -266,13 +266,33 @@ export function buildAtlas(
   };
 }
 
-async function fetchJson(url: string): Promise<unknown | null> {
-  const res = await fetch(url);
+/** Eine Datei, die nicht kommt, bricht nach dieser Zeit ab; das größte Paket braucht bei 20 Mbit etwa 2 s. */
+const FETCH_TIMEOUT = 45_000;
+
+/** Lädt JSON; ein Netzfehler bekommt einen zweiten Versuch, eine fehlende Datei gibt null. */
+async function fetchJson(url: string, tries = 2): Promise<unknown | null> {
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT) });
+  } catch (e) {
+    if (tries > 1) return fetchJson(url, tries - 1);
+    throw new LoadError('network', e);
+  }
   if (!res.ok) return null;
   const type = res.headers.get('content-type') ?? '';
   // Der Vite-Dev-Server liefert für fehlende Dateien index.html aus
   if (type.includes('text/html')) return null;
   return res.json();
+}
+
+/** Warum der Atlas nicht kam: keine Verbindung oder fehlende Dateien auf dem Server. */
+export class LoadError extends Error {
+  constructor(
+    readonly reason: 'network' | 'missing',
+    cause?: unknown,
+  ) {
+    super(reason === 'network' ? 'network' : 'missing', { cause });
+  }
 }
 
 export async function loadAtlas(): Promise<Atlas> {
@@ -289,14 +309,11 @@ export async function loadAtlas(): Promise<Atlas> {
   ]);
   const labels = names && typeof names === 'object' ? (names as Record<string, string>) : null;
   if (Array.isArray(imported)) addRefs(imported as Ref[]);
-  if (!land)
-    throw new Error(
-      tx('Küstenlinien (world-atlas) konnten nicht geladen werden.', 'Coastlines (world-atlas) could not be loaded.'),
-    );
+  if (!land) throw new LoadError('missing');
   if (real) return buildAtlas(real, land, false, lakes, labels);
-  const sample = await fetchJson(`${base}data/sample-polities.json`);
-  if (!sample)
-    throw new Error(tx('Weder echte Daten noch Beispieldaten gefunden.', 'Found neither real data nor sample data.'));
+  // Beispieldaten nur beim Entwickeln, bevor `npm run data` gelaufen ist; die fertige Seite meldet den Fehler
+  const sample = import.meta.env.DEV ? await fetchJson(`${base}data/sample-polities.json`) : null;
+  if (!sample) throw new LoadError('missing');
   return buildAtlas(sample, land, true, lakes, labels);
 }
 

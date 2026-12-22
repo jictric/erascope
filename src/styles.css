@@ -98,13 +98,68 @@ button {
   user-select: none;
 }
 
-.map-status {
+/* Vor der Karte: der Name, eine Zeile und ein ruhiger Balken; bei einem Fehler eine Karte mit Ausweg */
+.load-status {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+}
+
+.load-name {
   margin: 0;
-  display: grid;
-  place-items: center;
-  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.load-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.load-bar {
+  position: relative;
+  width: 160px;
+  height: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.load-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: load-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes load-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
 }
 
 /* Fehler beim Zeichnen: eine Karte mitten auf dem Meer, das Panel bleibt ein Panel */

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { activeRows, loadAtlas, type Atlas, type PolityRow } from './lib/data';
+import { activeRows, loadAtlas, LoadError, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
 import { epoch as epochById, epochHighlights } from './lib/epochs';
 import { foundSelection, foundYear, type Found } from './lib/find';
@@ -18,6 +18,7 @@ import { Streams } from './streams/Streams';
 import { TimeSlider } from './timeline/TimeSlider';
 import { Caption } from './tour/Caption';
 import { ErrorBoundary, PanelFailed } from './ui/ErrorBoundary';
+import { LoadStatus } from './ui/LoadStatus';
 import { LangSwitch } from './ui/LangSwitch';
 import { PhoneTools } from './ui/PhoneTools';
 import { StyleSwitch } from './ui/StyleSwitch';
@@ -100,7 +101,8 @@ function useViewport() {
 export default function App() {
   const initial = useMemo(() => readUrl(START_YEAR), []);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoadError['reason'] | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [year, setYearRaw] = useState(initial.year);
   const [selection, setSelection] = useState<Selection>(initial.selection);
   // Aus einer Lebenszeit oder Epoche heraus Gewähltes führt mit einem Knopf zu ihr zurück, bis das Panel schließt
@@ -116,7 +118,9 @@ export default function App() {
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
   const [hint, setHint] = useState(() => {
     try {
-      return !localStorage.getItem(HINT_KEY) && !initial.selection;
+      // Ein geteilter Link zeigt schon, wohin es geht
+      const shared = initial.selection || new URLSearchParams(window.location.search).has('jahr');
+      return !localStorage.getItem(HINT_KEY) && !shared;
     } catch {
       return false;
     }
@@ -177,10 +181,17 @@ export default function App() {
   }, [fly, selection]);
 
   useEffect(() => {
+    let alive = true;
     loadAtlas()
-      .then(setAtlas)
-      .catch((e: Error) => setError(e.message));
-  }, []);
+      .then((a) => alive && setAtlas(a))
+      .catch((e: unknown) => {
+        console.error(e);
+        if (alive) setError(e instanceof LoadError ? e.reason : 'missing');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
 
   useEffect(() => {
     const t = setTimeout(() => writeUrl({ year, selection }), 150);
@@ -196,13 +207,17 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
+      // Escape schließt das Panel auch nach einem Klick auf einen Knopf darin; Felder und Dialoge regeln es selbst
+      if (e.key === 'Escape') {
+        if (!e.defaultPrevented && !el.closest('input, textarea, select, [role="dialog"]')) setSelection(null);
+        return;
+      }
       if (el.closest('input, textarea, select, button, a, [role="slider"]')) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         const d = (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1);
         setYearRaw((y) => stepYear(y, d));
       }
-      if (e.key === 'Escape') setSelection(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -427,9 +442,13 @@ export default function App() {
           styleId={style.id}
         />
       ) : (
-        <p className="map-status">
-          {error ? `${tx('Fehler', 'Error')}: ${error}` : tx('Lade Atlas …', 'Loading atlas …')}
-        </p>
+        <LoadStatus
+          error={error}
+          onRetry={() => {
+            setError(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
       )}
 
       <header className="year-card" aria-live="polite">
@@ -457,7 +476,10 @@ export default function App() {
         <PhoneTools
           searchOpen={searchOpen}
           menuOpen={menuOpen}
-          onSearch={setSearchOpen}
+          onSearch={(open) => {
+            setSearchOpen(open);
+            if (open && hint) closeHint();
+          }}
           onMenu={setMenuOpen}
           search={
             <SearchBox
@@ -500,7 +522,7 @@ export default function App() {
       )}
 
       {atlas && !phone && (
-        <div className="top-bar">
+        <div className="top-bar" onFocus={hint ? closeHint : undefined}>
           <SearchBox polities={atlas.polities} onPick={pickFound} />
           <button
             type="button"
@@ -553,8 +575,9 @@ export default function App() {
 
       {atlas?.sample && (
         <p className="banner card">
-          Beispieldaten: nur elf grob gezeichnete Reiche. Führe <code>npm run data</code> aus, um die echten Grenzen aus
-          Cliopatria zu laden.
+          {tx('Beispieldaten: nur elf grob gezeichnete Reiche. ', 'Sample data: only eleven roughly drawn empires. ')}
+          <code>npm run data</code>
+          {tx(' lädt die echten Grenzen aus Cliopatria.', ' loads the real borders from Cliopatria.')}
         </p>
       )}
 

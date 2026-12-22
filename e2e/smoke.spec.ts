@@ -76,3 +76,39 @@ test('Ein geteilter Link öffnet dieselbe Auswahl', async ({ page }) => {
   await expect(panelTitle(page)).toHaveText(/Waterloo/);
   await expect(page.locator('.year-num')).toHaveText('1815');
 });
+
+test('Escape schließt das Panel auch nach einem Klick auf einen Reiter', async ({ page }) => {
+  await open(page, '&jahr=117&zivi=rome');
+  await page.getByRole('tab', { name: 'Steckbrief' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.panel')).toHaveCount(0);
+});
+
+test('Ohne Verbindung: eine Meldung und ein zweiter Versuch, der klappt', async ({ page }) => {
+  await page.route('**/data/polities.json', (route) => route.abort('internetdisconnected'));
+  await page.goto('/?lang=de');
+  await expect(page.getByRole('alert')).toContainText('Die Karte konnte nicht geladen werden');
+  await expect(page.getByRole('alert')).toContainText('keine Verbindung');
+  await page.unroute('**/data/polities.json');
+  await page.getByRole('button', { name: 'Noch einmal versuchen' }).click();
+  await expect(page.locator('.year-count')).toContainText(/Staaten/);
+});
+
+test('Der Hinweis für den ersten Besuch: nicht bei geteilten Links, weg beim Suchen', async ({ page }) => {
+  await open(page, '&jahr=117');
+  await expect(page.locator('.hint')).toHaveCount(0);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/?lang=de');
+  await expect(page.locator('.hint')).toBeVisible();
+  await page.getByRole('combobox').click();
+  await expect(page.locator('.hint')).toHaveCount(0);
+});
+
+test('Ohne Wikipedia: das Panel sagt es und bietet einen neuen Versuch an', async ({ page }) => {
+  await page.route(/wikipedia\.org|wikidata\.org|wikimedia\.org/, (route) => route.abort('internetdisconnected'));
+  await open(page, '&jahr=1815&bezug=Q48314');
+  await expect(page.locator('.panel')).toContainText('Wikipedia ist gerade nicht erreichbar');
+  await page.getByRole('tab', { name: 'Steckbrief' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('Wikidata ist gerade nicht erreichbar');
+  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Noch einmal versuchen' })).toBeVisible();
+});

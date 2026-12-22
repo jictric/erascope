@@ -1,6 +1,6 @@
 // Handy: Suche und Menü als zwei Knöpfe oben rechts. Die Suche legt sich beim Öffnen über die ganze Breite,
 // das Menü sammelt, was auf dem Desktop als Schalter in der Kopfzeile steht, dazu Sprache und Quellen.
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { tx } from '../lib/lang';
 import { LangSwitch } from './LangSwitch';
 import { StyleOptions } from './StyleSwitch';
@@ -28,6 +28,18 @@ export function PhoneTools({
   onToggleMoments,
   onStreams,
 }: Props) {
+  // Escape schließt zuerst das Menü; vor dem Panel, darum in der Einfangphase
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      onMenu(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [menuOpen, onMenu]);
+
   if (searchOpen) {
     return (
       <div className="phone-search">

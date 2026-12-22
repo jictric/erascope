@@ -202,12 +202,12 @@ Everything that is simply wrong or looks careless. No new design needed.
 - [ ] **Navigation:** a new selection pushes a history entry, Back closes or goes to the previous one;
       address parameters in English (`year`, `civ`, `state`, `ref`, `place`, `born`, `epoch`), the German
       ones keep working; a smoke test for Back. (M)
-- [ ] **Keys:** Escape always closes the topmost thing (lightbox, menu, panel), also after clicking a button. (S)
-- [ ] **The hint** goes away after the first search, selection or year change, and does not show on a shared
+- [x] **Keys:** Escape always closes the topmost thing (lightbox, menu, panel), also after clicking a button. (S)
+- [x] **The hint** goes away after the first search, selection or year change, and does not show on a shared
       link. (S)
-- [ ] **No sample data in production:** a failed load shows a designed error with retry; the developer banner
+- [x] **No sample data in production:** a failed load shows a designed error with retry; the developer banner
       only in development. (S)
-- [ ] **Wikimedia errors** are not cached as "no data"; a retry link instead of "Wikidata has no details". (S)
+- [x] **Wikimedia errors** are not cached as "no data"; a retry link instead of "Wikidata has no details". (S)
 
 Done when the walk-through above finds none of its points again.
 

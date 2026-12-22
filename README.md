@@ -235,6 +235,7 @@ src/lib/streams.ts          layout of the streams: lanes per region, band width 
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (interface language first, the other as fallback)
 src/lib/media.ts            pictures from the article: lead image, gallery, sizes, creator and licence from Commons
+src/lib/remember.ts         requests to Wikimedia: kept once answered, forgotten when they fail, with a timeout
 src/lib/facts.ts            fact file from Wikidata per kind, values that lead to entries of the atlas
 src/lib/url.ts              year and selection in the address
 src/map/                    canvas map (d3-geo, Natural Earth, framing, camera, labels, dots, cards)
@@ -246,6 +247,8 @@ src/ui/LangSwitch.tsx       button that switches the language
 src/ui/StyleSwitch.tsx      map style picker with a small preview per style
 src/ui/useMapStyle.ts       hook: redraw when the map style changes
 src/ui/PhoneTools.tsx       phone: search and menu buttons at the top right
+src/ui/LoadStatus.tsx       what stands before the map: loading, or a message with "try again"
+src/ui/ErrorBoundary.tsx    an error while drawing shows a message instead of a blank page
 src/timeline/TimeSlider.tsx time slider with the school epochs
 src/panel/Distances.tsx     distances in time as labelled bars
 src/panel/InfoPanel.tsx     details panel on the right, on phones a sheet from the bottom
