@@ -328,6 +328,7 @@ Cloudflare Pages: build command `npm run build`, output directory `dist`.
 ## Open points
 
 See [ROADMAP.md](ROADMAP.md), together with the next steps and the vision.
+The way to a first public version, with the bar it has to meet: [PLAN.md](PLAN.md).
 How school licences for learning apps work and what could fit Erascope: [SCHOOLS.md](SCHOOLS.md).
 
 ## Sources and licenses

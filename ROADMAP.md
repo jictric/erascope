@@ -8,7 +8,8 @@ first set the direction, the second (after phase 1 was built) moved relating thi
 ### Who it is for and why
 
 - **Audience:** curious people without prior knowledge who like to browse. When in doubt, every decision
-  follows them: instantly understandable, no jargon, it has to be fun.
+  follows them: instantly understandable, no jargon, it has to be fun. Since 22 December 2026: students in
+  grades 5–10 and curious adults equally, German and English equal (see [PLAN.md](PLAN.md)).
 - **Core question:** *What existed at the same time?* Erascope can answer this better than Wikipedia or a web
   search: who existed alongside Rome, what was happening in the Americas when the Middle Ages began in Europe?
 - **Value:** history becomes visible as simultaneity on one map instead of separate articles. The aha moments
@@ -635,7 +636,7 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
     opened at the selected year, with the eras written below it (the slider with its years is hidden under the
     layer) and the region names kept at the left edge. A tap on a band selects the civilization and closes the
     layer; swiping does not move the year.
-- Then: first public version.
+- Then: first public version. The way there is in [PLAN.md](PLAN.md) (since 22 December 2026).
 
 ### After that
 
