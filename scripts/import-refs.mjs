@@ -342,6 +342,14 @@ const SPACE_KEEP = new Set([
   'Q722791', // Woschod 2, erster Weltraumausstieg
 ]);
 
+/**
+ * Von Hand berichtigt: Die Abfrage nimmt das früheste Datum, und manche Einträge führen neben dem genauen ein
+ * grobes. Der Gazakrieg hat neben dem 7. Oktober 2023 „2020er Jahre“ und als Ort auch den Jemen.
+ */
+const FIXES = {
+  Q122962941: { when: [2023, MAX_YEAR], at: [34.45, 31.45], place: { de: 'Gazastreifen', en: 'Gaza Strip' } },
+};
+
 /** Direkte Klassen, mit denen eine Siedlung als antike Stadt oder Ausgrabungsstätte gilt. */
 const ANCIENT = ['Q839954', 'Q15661340', 'Q148837', 'Q93342462'];
 
@@ -463,6 +471,10 @@ for (const r of out) {
   const e = en[r.id];
   r.text.en = describe(e?.desc);
   if (r.place.de) r.place.en = e?.places[r.place.de] ?? r.place.de;
+  if (FIXES[r.id]) {
+    Object.assign(r, FIXES[r.id]);
+    delete r.approx;
+  }
 }
 out.sort((a, b) => b.sitelinks - a.sitelinks);
 writeFileSync(OUT, JSON.stringify(out));
