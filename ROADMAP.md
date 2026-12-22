@@ -401,8 +401,9 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
   the Polynesians, all with full bars, which says nothing. Ranked by how alike the two time spans are, Kush,
   Pueblo and the Polynesians came first. Fame times shared share gives China, Egypt, Greece, Maya, India,
   Japan; Persia is seventh.
-- Open: the curated peak ("Höhepunkt") is not drawn in the chart, only the largest area; for short-lived states
-  all contemporaries have full bars, which is true but plain.
+- The curated peak ("Höhepunkt") of a civilization is a light band behind the area, labelled "Peak" at its
+  foot; it need not match the largest area (Rome's starts with Augustus, the largest area comes in 117).
+- Open: for short-lived states all contemporaries have full bars, which is true but plain.
 
 ### Phase 4: English, own texts, phone
 

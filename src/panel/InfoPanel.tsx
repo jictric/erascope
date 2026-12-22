@@ -236,6 +236,7 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
         tone={civ.tone}
         name={t(civ.name)}
         phases={civ.phases}
+        heyday={civ.peak}
         year={year}
         onYear={onYear}
         others={others}

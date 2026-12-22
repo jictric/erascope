@@ -49,13 +49,15 @@ interface Props {
   tone: number;
   name: string;
   phases?: Phase[];
+  /** Der kuratierte Höhepunkt einer Zivilisation: als helles Band hinter der Fläche. */
+  heyday?: [number, number];
   year: number;
   onYear: (y: number) => void;
   others: Contemporary<Civ>[];
   onSelect: (s: Selection) => void;
 }
 
-export function LifeStory({ story, tone, name, phases, year, onYear, others, onSelect }: Props) {
+export function LifeStory({ story, tone, name, phases, heyday, year, onYear, others, onSelect }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const [all, setAll] = useState(false);
@@ -118,6 +120,13 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
   const px = peak ? x(peak.year) : 0;
   const anchor = px < 90 ? 'start' : px > width - 90 ? 'end' : 'middle';
 
+  // Höhepunkt nach eigener Einschätzung, auf die Zeitachse beschnitten. Er muss nicht mit der größten Fläche
+  // zusammenfallen: Roms Höhepunkt beginnt mit Augustus, die größte Fläche erreicht es erst 117.
+  const band =
+    heyday && heyday[1] >= story.from && heyday[0] <= story.to
+      ? { x0: x(Math.max(heyday[0], story.from)), x1: x(Math.min(heyday[1], story.to)) }
+      : null;
+
   return (
     <div className="panel-section story" ref={box}>
       <h3 className="panel-h3">{tx('Lebenslauf', 'Life story')}</h3>
@@ -135,6 +144,20 @@ export function LifeStory({ story, tone, name, phases, year, onYear, others, onS
               onPointerCancel={onUp}
               onPointerLeave={() => !dragging.current && setHover(null)}
             >
+              {band && (
+                <g className="story-heyday">
+                  <title>
+                    {tx('Höhepunkt', 'Peak')}: {formatSpan(heyday![0], heyday![1])}
+                  </title>
+                  <rect x={band.x0} y={TOP} width={Math.max(2, band.x1 - band.x0)} height={PLOT_H} />
+                  {band.x1 - band.x0 >= 56 && (
+                    // Unten im Band: Oben kreuzt oft die Linie der Fläche
+                    <text x={band.x0 + 5} y={base - 6}>
+                      {tx('Höhepunkt', 'Peak')}
+                    </text>
+                  )}
+                </g>
+              )}
               <line className="story-base" x1={0} x2={width} y1={base + 0.5} y2={base + 0.5} />
               {paths && (
                 <>

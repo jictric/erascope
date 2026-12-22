@@ -92,7 +92,8 @@ Erascope opens in the present (2024) and frames the states of that year.
   civilization it belongs to and that civilization's phase in the selected year (e.g. "China · Song-Dynastie"),
   its life story (see below) and a short Wikipedia extract. Picking a civilization there flies the map to it.
 - **Life story:** the panel of a civilization or state shows its area over time from Cliopatria, with the
-  largest extent marked ("Am größten 117: 5,3 Mio. km²") and the selected year as a blue line. Hovering reads
+  largest extent marked ("Am größten 117: 5,3 Mio. km²"), a civilization's curated peak as a light band and the
+  selected year as a blue line. Hovering reads
   off area, year and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase.
   Below, on the same time axis, the best-known contemporaries as bars (share of the shared time times fame),
   in order of their start; "Alle zeigen" lists the rest. A bar is rounded where a contemporary really begins or
