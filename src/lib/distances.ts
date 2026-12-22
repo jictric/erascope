@@ -5,7 +5,7 @@
 import { civ as civById, civAt, civs, fame, midYear, refs, t, type CivData, type LonLat, type Ref } from './history';
 import { tx } from './lang';
 import type { Selection } from './url';
-import { formatNumber, MAX_YEAR, MIN_YEAR, stepYear, yearsBetween } from './year';
+import { formatNumber, MAX_YEAR, MIN_YEAR, PRESENT, stepYear, yearsBetween } from './year';
 
 /** Ein Punkt in der Zeit, mit Namen und, wenn es ihn auf der Karte gibt, einer Auswahl. */
 export interface Mark {
@@ -224,7 +224,7 @@ function contrast(c: CivData): CivData | undefined {
 }
 
 /** Vergleiche für einen Bezugspunkt. */
-export function refDistances(r: Ref, now = new Date().getFullYear()): Comparison[] {
+export function refDistances(r: Ref, now = PRESENT): Comparison[] {
   const skip = new Set([r.id]);
   const subject = refMark(r);
   const home = homeOf(r);
@@ -239,7 +239,7 @@ export function refDistances(r: Ref, now = new Date().getFullYear()): Comparison
 }
 
 /** Vergleiche für eine Zivilisation: ihre Dauer neben einer anderen und neben der Zeit bis heute. */
-export function civDistances(c: CivData, now = new Date().getFullYear()): Comparison[] {
+export function civDistances(c: CivData, now = PRESENT): Comparison[] {
   const out = length(civMark(c), duration(c), contrast(c), new Set(), now);
   return out ? [out] : [];
 }
@@ -255,7 +255,7 @@ const LIVES_BANDS: [number, number][] = [
  * Vergleiche für ein Leben: was bei der Geburt so weit zurücklag wie die Geburt heute (für 1990 der
  * Koreakrieg), und wie viele Leben dieser Länge bis zu bekannten Dingen zurückreichen.
  */
-export function lifeDistances(born: number, now = new Date().getFullYear()): Comparison[] {
+export function lifeDistances(born: number, now = PRESENT): Comparison[] {
   const age = now - born;
   const out: Comparison[] = [];
   const birth: Mark = { label: tx('deine Geburt', 'your birth'), year: born };
@@ -294,7 +294,7 @@ export function lifeDistances(born: number, now = new Date().getFullYear()): Com
 }
 
 /** Wie lange etwas her ist, in Jahren und Generationen. */
-export function ago(year: number, now = new Date().getFullYear()): { years: number; generations: number } {
+export function ago(year: number, now = PRESENT): { years: number; generations: number } {
   const years = apart(year, now);
   return { years, generations: Math.round(years / GENERATION) };
 }

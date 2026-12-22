@@ -186,7 +186,7 @@ Everything that is simply wrong or looks careless. No new design needed.
 
 - [x] **Living people:** keep "alive" from Wikidata in the import; show "geb. 1955" / "born 1955"; the
       lifetime and distances count living people to the present. (S)
-- [ ] **Present:** one constant for the present (the current year) and one for the last map year (2024).
+- [x] **Present:** one constant for the present (the current year) and one for the last map year (2024).
       The slider ends at "2024", not "heute"; ages and "years until today" count to the present; texts that
       say "today" mean the present. (S)
 - [ ] **Common names:** persons by the name people know ("Wladimir Putin", not the full patronymic); a

@@ -3,7 +3,10 @@
 import { LANG, type Lang } from './lang';
 
 export const MIN_YEAR = -3400;
+/** Das letzte Jahr der Karte: Cliopatria reicht bis 2024. */
 export const MAX_YEAR = 2024;
+/** Heute, für Alter und „vor wie vielen Jahren“; kann nach dem letzten Jahr der Karte liegen. */
+export const PRESENT = new Date().getFullYear();
 
 /** Rundet, überspringt das Jahr 0 und begrenzt auf den Datenbereich. */
 export function normalizeYear(year: number): number {

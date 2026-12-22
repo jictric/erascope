@@ -9,7 +9,7 @@ import { tx } from '../lib/lang';
 import { borderChanges, eventIn, lifeEvents, lifePeople, type BorderChange } from '../lib/lifetime';
 import { yearTicks } from '../lib/lifestory';
 import type { Selection } from '../lib/url';
-import { formatNumber, formatYear, MAX_YEAR } from '../lib/year';
+import { formatNumber, formatYear, MAX_YEAR, PRESENT } from '../lib/year';
 import { KindIcon } from '../ui/KindIcon';
 import { Distances } from './Distances';
 import { Axis, useWidth } from './LifeStory';
@@ -37,7 +37,7 @@ interface Props {
 }
 
 export function LifeView({ born, atlas, year, onSelect, onYear }: Props) {
-  const now = new Date().getFullYear();
+  const now = PRESENT;
   const age = now - born;
   const events = useMemo(() => lifeEvents(born), [born]);
   const changes = useMemo(() => borderChanges(atlas.rows, atlas.polities, born), [atlas, born]);
@@ -321,8 +321,8 @@ function Borders({
       )}
       <p className="panel-note">
         {tx(
-          'Die Karte des Geburtsjahrs über die von heute gelegt, nach Cliopatria: Staaten, die zerfielen, in einem anderen aufgingen, eine neue Ordnung oder einen neuen Namen bekamen oder einen Teil als eigenen Staat abgaben.',
-          "The map of the birth year laid over today's, from Cliopatria: states that broke up, merged into another, got a new order or name, or lost a part that became a state of its own.",
+          `Die Karte des Geburtsjahrs über die von ${MAX_YEAR} gelegt, nach Cliopatria: Staaten, die zerfielen, in einem anderen aufgingen, eine neue Ordnung oder einen neuen Namen bekamen oder einen Teil als eigenen Staat abgaben.`,
+          `The map of the birth year laid over the ${MAX_YEAR} map, from Cliopatria: states that broke up, merged into another, got a new order or name, or lost a part that became a state of its own.`,
         )}
       </p>
     </div>
@@ -362,7 +362,7 @@ function People({
         <>
           <p className="life-people-title">{tx('Im selben Jahr geboren', 'Born the same year')}</p>
           <div className="life-chips">
-            {people.peers.map((r) => chip(r, r.when[1] >= MAX_YEAR ? tx('lebt', 'alive') : `† ${r.when[1]}`))}
+            {people.peers.map((r) => chip(r, r.alive ? tx('lebt', 'alive') : `† ${r.died ?? r.when[1]}`))}
           </div>
         </>
       )}
