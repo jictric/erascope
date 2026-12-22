@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { buildAtlas } from './data';
 import { polityAt } from './find';
 import type { LonLat } from './history';
+import { neighbors } from './lifestory';
+import { isCollective } from './names';
 
 const polities = 'public/data/polities.json';
 const land = 'node_modules/world-atlas/land-50m.json';
@@ -23,5 +25,18 @@ describe('Staat an einem Ort', () => {
     expect(at([-99.13, 19.43], 1500)?.civ).toBe('aztec');
     // Mitten im Atlantik liegt nichts
     expect(at([-35, 30], 1800)).toBeUndefined();
+  });
+
+  it.skipIf(!existsSync(polities))('findet die Nachbarn eines Staats zu seiner Zeit', () => {
+    const atlas = buildAtlas(JSON.parse(readFileSync(polities, 'utf8')), JSON.parse(readFileSync(land, 'utf8')), false);
+    const top = (name: string) => neighbors(atlas.polities.get(name)!, atlas.polities.values()).slice(0, 6).map((n) => n.polity.name);
+    const weimar = top('Weimar Republic');
+    expect(weimar).toContain('Second Polish Republic');
+    expect(weimar).toContain('Czechoslovakia');
+    expect(weimar).toContain('French Third Republic');
+    const southAfrica = top('South Africa');
+    expect(southAfrica).toContain('Republic of Botswana');
+    expect(southAfrica).toContain('Namibia');
+    expect([...weimar, ...southAfrica].some(isCollective)).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import type { Atlas, Civ, Polity } from '../lib/data';
 import { ago, civDistances, refDistances, roundYears, type Comparison, type ComparisonType, type Mark } from '../lib/distances';
 import { peakYear, polityAt } from '../lib/find';
 import { deTitle, duration, KIND_NAMES, midYear, phaseAt, ref as refById, regionName, t, type Phase, type Ref } from '../lib/history';
-import { civStory, contemporaries, lifeStory } from '../lib/lifestory';
+import { civStory, contemporaries, lifeStory, neighbors } from '../lib/lifestory';
 import { momentsAt, type Moment } from '../lib/sametime';
 import type { Selection } from '../lib/url';
 import { wikiSummary, type Summary, type WikiRef } from '../lib/wiki';
@@ -11,7 +11,7 @@ import { CIRCA, formatArea, formatNumber, formatSpan, formatWhen, formatYear, ye
 import { LANG, tx } from '../lib/lang';
 import { swatchFor } from '../theme';
 import { KindIcon } from '../ui/KindIcon';
-import { LifeStory } from './LifeStory';
+import { civOthers, LifeStory, neighborOthers } from './LifeStory';
 
 interface Props {
   atlas: Atlas;
@@ -188,7 +188,7 @@ function CivView({ civ, atlas, year, onSelect, onYear }: { civ: Civ } & Omit<Pro
   const jump = peakYear(civ, atlas.rows);
   const distances = useMemo(() => civDistances(civ), [civ]);
   const story = useMemo(() => civStory(civ, atlas.rows), [civ, atlas.rows]);
-  const others = useMemo(() => contemporaries(atlas.civs, civ.from, civ.to, civ.id), [civ, atlas.civs]);
+  const others = useMemo(() => civOthers(contemporaries(atlas.civs, civ.from, civ.to, civ.id)), [civ, atlas.civs]);
   return (
     <>
       <header className="panel-head">
@@ -379,7 +379,17 @@ function RefView({ r, atlas, year, onSelect, onYear }: { r: Ref } & Omit<Props, 
 function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity } & Omit<Props, 'selection'>) {
   const civ = atlas.civs.find((c) => c.id === polity.civ);
   const story = useMemo(() => lifeStory(polity.rows, polity.from, polity.to), [polity]);
-  const others = useMemo(() => contemporaries(atlas.civs, polity.from, polity.to, polity.civ), [polity, atlas.civs]);
+  // Teilen die ersten Zivilisationen alle die ganze Zeit mit dem Staat, sagen ihre Balken nichts. Dann stehen
+  // dort seine Nachbarn, die zu seiner Zeit kamen und gingen
+  const others = useMemo(() => {
+    const civs = contemporaries(atlas.civs, polity.from, polity.to, polity.civ);
+    const span = yearsBetween(polity.from, polity.to);
+    if (civs.length && civs.slice(0, 6).every((o) => o.shared >= span)) {
+      const near = neighbors(polity, atlas.polities.values());
+      if (near.length >= 3) return { title: tx('Nachbarn zur selben Zeit', 'Neighbours at the time'), list: neighborOthers(near) };
+    }
+    return { title: undefined, list: civOthers(civs) };
+  }, [polity, atlas]);
   const now = polity.rows.find((r) => r.from <= year && year <= r.to && !r.relation);
   const exists = polity.from <= year && year <= polity.to;
   return (
@@ -410,7 +420,16 @@ function PolityView({ polity, atlas, year, onSelect, onYear }: { polity: Polity 
           ],
         ]}
       />
-      <LifeStory story={story} tone={polity.tone} name={polity.label} year={year} onYear={onYear} others={others} onSelect={onSelect} />
+      <LifeStory
+        story={story}
+        tone={polity.tone}
+        name={polity.label}
+        year={year}
+        onYear={onYear}
+        others={others.list}
+        othersTitle={others.title}
+        onSelect={onSelect}
+      />
       <WikiBlock refInfo={{ wikidata: polity.wikidata, enTitle: polity.wikipedia }} />
     </>
   );

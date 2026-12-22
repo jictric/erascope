@@ -407,7 +407,15 @@ Built on 22 December 2026 (`src/lib/lifestory.ts`, `src/panel/LifeStory.tsx`):
   Japan; Persia is seventh.
 - The curated peak ("Höhepunkt") of a civilization is a light band behind the area, labelled "Peak" at its
   foot; it need not match the largest area (Rome's starts with Augustus, the largest area comes in 117).
-- Open: for short-lived states all contemporaries have full bars, which is true but plain.
+- ~~Open: for short-lived states all contemporaries have full bars, which is true but plain.~~ Done on 22
+  December 2026: when the first six civilizations all span a state's whole time, which is the case for 1,152 of
+  the 1,644 states, the bars show its neighbours at the time instead ("Nachbarn zur selben Zeit"). Both borders
+  are laid on a grid of half a degree; a state counts as a neighbour when its border reaches a cell next to the
+  other's while both exist, and the number of such cells, roughly the length of the common border, times the
+  shared share of time ranks them. South Africa gets the British Empire, British Africa, Portugal's Estado Novo,
+  Botswana, Mozambique and Namibia, which come and go as a real staircase; the Weimar Republic gets Poland,
+  France, Czechoslovakia, Austria, Denmark and the Netherlands. A few snapshots per state are enough, so it takes
+  well under 60 ms even for the United States.
 
 ### Phase 4: English, own texts, phone
 

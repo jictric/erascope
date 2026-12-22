@@ -109,8 +109,8 @@ const AROUND = [0.15, 0.35];
 
 const boxes = new WeakMap<PolityRow, [number, number, number, number]>();
 
-/** Rechteck in Längen- und Breitengraden; über die Datumsgrenze hinweg die ganze Breite. */
-function boxOf(r: PolityRow): [number, number, number, number] {
+/** Rechteck in Längen- und Breitengraden (nur Außenringe), je Eintrag einmal berechnet. */
+export function boxOf(r: PolityRow): [number, number, number, number] {
   let box = boxes.get(r);
   if (box) return box;
   box = [Infinity, Infinity, -Infinity, -Infinity];

@@ -1,6 +1,7 @@
 // Lebenslauf eines Reichs: seine Fläche über die Zeit, der größte Stand und die Zeitgenossen,
 // alles auf einer gemeinsamen Zeitachse von Anfang bis Ende.
-import type { PolityRow } from './data';
+import type { Polity, PolityRow } from './data';
+import { boxOf } from './find';
 import { fame, type CivData } from './history';
 import { isCollective } from './names';
 import { yearsBetween } from './year';
@@ -94,6 +95,87 @@ export function contemporaries<C extends CivData>(civs: C[], from: number, to: n
     })
     .sort((a, b) => b.score - a.score || a.from - b.from)
     .map(({ score: _, ...c }) => c);
+}
+
+/** Rastergröße in Grad: Grenzpunkte zweier Staaten in derselben oder einer angrenzenden Zelle berühren sich. */
+const CELL = 0.5;
+
+export interface Neighbor {
+  polity: Polity;
+  shared: number;
+  from: number;
+  to: number;
+}
+
+/** Ruft `f` für die Punkte der Außenringe auf, bei langen Ringen nur für jeden n-ten. */
+function eachPoint(r: PolityRow, f: (x: number, y: number) => void, max = 600) {
+  const g = r.feature.geometry;
+  if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return;
+  for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+    const ring = poly[0];
+    const step = Math.max(1, Math.floor(ring.length / max));
+    for (let i = 0; i < ring.length; i += step) f(ring[i][0], ring[i][1]);
+  }
+}
+
+const cellKey = (cx: number, cy: number) => cx * 4096 + cy;
+
+/** So viele Momentaufnahmen eines anderen Staats werden höchstens geprüft. */
+const ROWS_PER_STATE = 6;
+
+/**
+ * Staaten, die zur selben Zeit an den gewählten grenzten. Beide Grenzen werden auf ein Raster gelegt; in wie
+ * vielen Zellen ein anderer an ihn heranreicht, misst grob die gemeinsame Grenze. Vorn stehen die mit langer
+ * Grenze, die viel Zeit mit ihm teilen. Sammelgebilde und Beziehungen bleiben weg.
+ */
+export function neighbors(subject: Polity, polities: Iterable<Polity>): Neighbor[] {
+  const own = subject.rows.filter((r) => !r.relation);
+  if (!own.length) return [];
+  const span = Math.max(1, yearsBetween(subject.from, subject.to));
+  const grid = new Set<number>();
+  const ownStep = Math.max(1, own.length / (ROWS_PER_STATE * 4));
+  // Jede Zelle samt ihren acht Nachbarn: So reicht für jeden Punkt eines anderen Staats ein Nachschlagen
+  for (let i = 0; i < own.length; i += ownStep)
+    eachPoint(
+      own[Math.floor(i)],
+      (x, y) => {
+        const cx = Math.floor(x / CELL);
+        const cy = Math.floor(y / CELL);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) grid.add(cellKey(cx + dx, cy + dy));
+      },
+      400,
+    );
+  const [bx0, by0, bx1, by1] = own.map(boxOf).reduce((a, b) => [
+    Math.min(a[0], b[0]),
+    Math.min(a[1], b[1]),
+    Math.max(a[2], b[2]),
+    Math.max(a[3], b[3]),
+  ]);
+  const out: (Neighbor & { score: number })[] = [];
+  for (const p of polities) {
+    if (p.name === subject.name || isCollective(p.name) || p.from > subject.to || p.to < subject.from) continue;
+    const rows = p.rows.filter((q) => {
+      if (q.relation || q.from > subject.to || q.to < subject.from) return false;
+      const [x0, y0, x1, y1] = boxOf(q);
+      return !(x0 > bx1 + CELL || x1 < bx0 - CELL || y0 > by1 + CELL || y1 < by0 - CELL);
+    });
+    // Viele Momentaufnahmen unterscheiden sich kaum: einige über die Zeit verteilt reichen
+    const step = Math.max(1, rows.length / ROWS_PER_STATE);
+    const touched = new Set<number>();
+    for (let i = 0; i < rows.length; i += step)
+      eachPoint(
+        rows[Math.floor(i)],
+        (x, y) => {
+          const key = cellKey(Math.floor(x / CELL), Math.floor(y / CELL));
+          if (grid.has(key)) touched.add(key);
+        },
+        200,
+      );
+    if (!touched.size) continue;
+    const shared = yearsBetween(Math.max(subject.from, p.from), Math.min(subject.to, p.to));
+    out.push({ polity: p, shared, from: p.from, to: p.to, score: touched.size * (shared / span) });
+  }
+  return out.sort((a, b) => b.score - a.score || a.from - b.from).map(({ score: _, ...n }) => n);
 }
 
 /**

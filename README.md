@@ -105,7 +105,9 @@ Erascope opens in the present (2024) and frames the states of that year.
   off area, year and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase.
   Below, on the same time axis, the best-known contemporaries as bars (share of the shared time times fame),
   in order of their start; "Alle zeigen" lists the rest. A bar is rounded where a contemporary really begins or
-  ends and cut off square where it goes on beyond the axis.
+  ends and cut off square where it goes on beyond the axis. When the first six civilizations all span a state's
+  whole time (South Africa, 92 years), the bars show its neighbours instead: states whose borders came within
+  about 100 km of its own while both existed, those with the longest common border first.
 - **Civilization view:** what defined the civilization in the selected year and how far along it was, its
   peak as a span ("Zum Höhepunkt springen" sets the year), and all its phases; clicking a phase jumps to it.
 - **Reference point view:** kind, place, time, where it stood in the selected year (a person's age, "being
@@ -159,7 +161,7 @@ src/lib/history.ts          civilizations and reference points: types, lookups b
 src/lib/find.ts             one search for everything (adds years and Cliopatria states), where a result jumps
 src/lib/sametime.ts         what counts as "at the same time" around a year, mixing kinds
 src/lib/distances.ts        distances in time: comparisons that make a point in time tangible
-src/lib/lifestory.ts        life story: area over time, largest extent, contemporaries, axis years
+src/lib/lifestory.ts        life story: area over time, largest extent, contemporaries, neighbours, axis years
 src/lib/streams.ts          layout of the streams: lanes per region, band width from area
 src/lib/documentary.ts      stops for playing: key moments of world history or the phases of one civilization
 src/lib/wiki.ts             short extracts from Wikipedia (interface language first, the other as fallback)

@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'r
 import type { Civ } from '../lib/data';
 import { t, type Phase } from '../lib/history';
 import { tx } from '../lib/lang';
-import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type StoryPoint } from '../lib/lifestory';
+import { astro, fromAstro, yearTicks, type Contemporary, type LifeStory as Story, type Neighbor, type StoryPoint } from '../lib/lifestory';
 import type { Selection } from '../lib/url';
 import { formatArea, formatNumber, formatSpan, formatYear, formatYearShort } from '../lib/year';
 import { strongFor, swatchFor } from '../theme';
@@ -15,6 +15,41 @@ const TOP = 20;
 const AXIS_H = 20;
 /** So viele Zeitgenossen stehen da, bevor „Alle zeigen“ den Rest aufklappt. */
 const FIRST = 6;
+
+/** Ein Balken unter der Fläche: eine Zivilisation oder ein benachbarter Staat. */
+export interface Other {
+  key: string;
+  name: string;
+  tone: number;
+  from: number;
+  to: number;
+  shared: number;
+  approx?: boolean;
+  select: Selection;
+}
+
+export const civOthers = (list: Contemporary<Civ>[]): Other[] =>
+  list.map((o) => ({
+    key: `civ:${o.civ.id}`,
+    name: t(o.civ.name),
+    tone: o.civ.tone,
+    from: o.from,
+    to: o.to,
+    shared: o.shared,
+    approx: o.civ.approx,
+    select: { kind: 'civ', id: o.civ.id },
+  }));
+
+export const neighborOthers = (list: Neighbor[]): Other[] =>
+  list.map((n) => ({
+    key: `polity:${n.polity.name}`,
+    name: n.polity.label,
+    tone: n.polity.tone,
+    from: n.from,
+    to: n.to,
+    shared: n.shared,
+    select: { kind: 'polity', name: n.polity.name },
+  }));
 
 function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T>(null);
@@ -53,11 +88,13 @@ interface Props {
   heyday?: [number, number];
   year: number;
   onYear: (y: number) => void;
-  others: Contemporary<Civ>[];
+  others: Other[];
+  /** Überschrift über den Balken, sonst „Zeitgenossen“. */
+  othersTitle?: string;
   onSelect: (s: Selection) => void;
 }
 
-export function LifeStory({ story, tone, name, phases, heyday, year, onYear, others, onSelect }: Props) {
+export function LifeStory({ story, tone, name, phases, heyday, year, onYear, others, othersTitle, onSelect }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const [all, setAll] = useState(false);
@@ -206,25 +243,21 @@ export function LifeStory({ story, tone, name, phases, heyday, year, onYear, oth
 
       {width > 0 && others.length > 0 && (
         <>
-          <h4 className="story-h4">{tx('Zeitgenossen', 'Contemporaries')}</h4>
+          <h4 className="story-h4">{othersTitle ?? tx('Zeitgenossen', 'Contemporaries')}</h4>
           <ul className="story-others">
             {shown.map((o) => {
               const from = Math.max(o.from, story.from);
               const to = Math.min(o.to, story.to);
               const left = x(from);
               const w = Math.max(3, x(to) - left);
-              // Abgerundet nur dort, wo die Zivilisation wirklich anfängt oder endet
+              // Abgerundet nur dort, wo sie wirklich anfängt oder endet
               const radius = `${o.from >= story.from ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.to <= story.to ? 3 : 0}px ${o.from >= story.from ? 3 : 0}px`;
               return (
-                <li key={o.civ.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect({ kind: 'civ', id: o.civ.id })}
-                    title={`${t(o.civ.name)}: ${formatSpan(o.from, o.to, o.civ.approx)}`}
-                  >
+                <li key={o.key}>
+                  <button type="button" onClick={() => onSelect(o.select)} title={`${o.name}: ${formatSpan(o.from, o.to, o.approx)}`}>
                     <span className="story-row">
-                      <span className="swatch" style={{ background: swatchFor(o.civ.tone) }} />
-                      <span className="grow">{t(o.civ.name)}</span>
+                      <span className="swatch" style={{ background: swatchFor(o.tone) }} />
+                      <span className="grow">{o.name}</span>
                       <span className="num">
                         {formatNumber(o.shared)} {tx('J.', 'yrs')}
                       </span>
