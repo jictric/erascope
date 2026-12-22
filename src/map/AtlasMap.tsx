@@ -92,6 +92,8 @@ const LONG_PRESS_SLOP = 8;
 const MAX_ZOOM = 32;
 /** So viele Karten „zur selben Zeit“ stehen höchstens auf der Karte. */
 const MAX_CARDS = 12;
+/** Leistungsmarke beim ersten Bild der Karte. */
+const FIRST_MAP = 'erascope:first-map';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -266,6 +268,8 @@ export function AtlasMap({
         ...live.current,
         obstacles: [...live.current.obstacles, ...cards],
       });
+      // Für scripts/budget.mjs: Ab hier sieht man die Karte
+      if (!performance.getEntriesByName(FIRST_MAP).length) performance.mark(FIRST_MAP);
 
       // Altes Bild ausblenden, solange sich die Ansicht nicht bewegt hat
       const fade = fadeRef.current;

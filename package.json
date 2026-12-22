@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "e2e": "playwright test",
     "shots": "node scripts/shots.mjs",
+    "budget": "node scripts/budget.mjs",
     "check": "tsc --noEmit && eslint . && prettier --check . && vitest run && vite build"
   },
   "dependencies": {

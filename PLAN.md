@@ -307,8 +307,12 @@ Can start in parallel with M2.
 - [ ] **Drawing:** the static map (land, states, borders) cached as an image while it stands still; hover
       draws only the outline on top; detail by zoom; nothing outside the view. (L)
 - [ ] **Hashed file names and cache headers** for data; timeouts and retries for every request. (S)
-- [ ] **Budgets checked by a script:** transfer to the first map, longest blocking task, frame time while
-      panning, memory. (M)
+- [x] **Budgets checked by a script:** transfer to the first map, longest blocking task, frame time while
+      panning, memory. (M) Done: `npm run budget` serves `dist/` gzipped at 20 Mbit with the processor slowed
+      2×. Starting point on the owner's laptop: 4.4 MB and 4.9–5.4 s to the first map, 1.5–2.1 s frozen before
+      it, nothing frozen after it, frames 10 ms while panning and hovering but up to 49 ms while zooming, 51 MB
+      JS memory. Drawing a frame costs about 1 ms on the main thread; the cost of zooming is the graphics card
+      redrawing every border at the new scale.
 
 Done when the numbers in [the bar](#the-bar-for-10) hold.
 
