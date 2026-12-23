@@ -677,7 +677,7 @@ export function AtlasMap({
           {hover.dot
             ? tx('Bei diesem Zoom zu klein, darum als Punkt gezeigt. ', 'Too small at this zoom, so shown as a dot. ')
             : ''}
-          {tx('Klicken für Details.', 'Click for details.')}
+          {tx('Klick: Geschichte und Steckbrief.', 'Click: history and fact file.')}
           {onPlace && tx(' Rechtsklick: Wer herrschte hier?', ' Right-click: who ruled here?')}
         </div>
       </div>
