@@ -250,7 +250,11 @@ Laptop first; iPad and phone follow in each item.
 
 - [ ] **First visit:** the present with a curated set of cards that says "history" (for example the Moon
       landing, the fall of the Berlin Wall, the internet, the end of the Second World War, each at its
-      place), a hint that leads to one first action, a calm loading screen with the logo. (M)
+      place), a hint that leads to one first action, a calm loading screen with the logo. (M) The start
+      screen is done, chosen by the owner from three mockups: on every load and reload a big title over six
+      fading world maps, one click, then the year with six moments, the tour, the lifetime and search; shared
+      links skip it, the name brings it back, and it stands while the data loads. Its hint greets in the
+      chosen year. Open: the curated cards for the present.
 - [ ] **Top bar** as described under [Features](#features): name and year, search, "Entdecken",
       settings. (M)
 - [ ] **Search:** results grouped by kind with at most three per group plus "more"; a year as its own result;
@@ -303,7 +307,8 @@ Can start in parallel with M2.
 - [ ] **Data built for the browser:** geometry precomputed in `scripts/build-data.mjs` (winding fixed at
       build time, shared arcs kept, coordinates quantized), split into eras so the first map needs only its
       own era; references loaded after the first map. (L)
-- [ ] **Parsing in a Web Worker,** so the page never freezes; a loading screen with progress. (M)
+- [ ] **Parsing in a Web Worker,** so the page never freezes; a loading screen with progress. (M) The start
+      screen is now the loading screen, with a line that fills; the worker is open.
 - [x] **Drawing:** the static map (land, states, borders) cached as an image while it stands still; hover
       draws only the outline on top; detail by zoom; nothing outside the view. (L) Done without detail by zoom,
       which the measurements did not need: while a wheel or pinch zooms in, the last image is scaled and drawn

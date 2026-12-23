@@ -43,6 +43,10 @@ export interface Tour {
   lingering: boolean;
   /** Abspielen oder anhalten. Am Halt heißt der Knopf „Weiter“: Dann geht es sofort weiter. */
   togglePlay: () => void;
+  /** Die Weltgeschichte von ihrem ersten Kapitel an abspielen, egal was gerade gewählt ist. */
+  playWorld: () => void;
+  /** Ein Kapitel der Weltgeschichte zeigen, angehalten, auch wenn gerade einer Zivilisation gefolgt wird. */
+  showWorldChapter: (key: string) => void;
   linger: (on: boolean) => void;
   stop: () => void;
   goChapter: (i: number) => void;
@@ -255,6 +259,34 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     setPlaying(true);
   }, [playing, selection, follow, chapter, year, setSelection, send, arrive, depart]);
 
+  const playWorld = useCallback(() => {
+    const list = worldStops();
+    stopsRef.current = list;
+    setFollow(null);
+    if (selection) setSelection(null);
+    const L = loop.current;
+    L.end = MAX_YEAR;
+    L.rate = 0;
+    L.acc = 0;
+    L.wait = 0;
+    arrive(0, true, list);
+    setPlaying(true);
+  }, [selection, setSelection, arrive]);
+
+  const showWorldChapter = useCallback(
+    (key: string) => {
+      const list = worldStops();
+      const i = list.findIndex((s) => s.key === key);
+      if (i < 0) return;
+      stopsRef.current = list;
+      setFollow(null);
+      setPlaying(false);
+      if (selection) setSelection(null);
+      arrive(i, false, list);
+    },
+    [selection, setSelection, arrive],
+  );
+
   const linger = useCallback((on: boolean) => {
     loop.current.linger = on;
     setLingering(on);
@@ -287,6 +319,8 @@ export function useTour({ atlas, year, setYear, selection, setSelection, fly }: 
     holdFor,
     lingering,
     togglePlay,
+    playWorld,
+    showWorldChapter,
     linger,
     stop,
     goChapter,

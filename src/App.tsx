@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { activeRows, loadAtlas, LoadError, type Atlas, type PolityRow } from './lib/data';
 import { activityCurve } from './lib/eras';
+import { worldStops } from './lib/documentary';
 import { epoch as epochById, epochHighlights } from './lib/epochs';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, refWhen, t, type LonLat } from './lib/history';
@@ -11,6 +12,8 @@ import { loadPlaces } from './lib/placenames';
 import { civMoment, momentsAt, refMoment, type Moment } from './lib/sametime';
 import { isSharedLink, readUrl, roundPlace, writeUrl, type Selection } from './lib/url';
 import { formatSpan, formatYear, MAX_YEAR, normalizeYear, splitYear, stepYear } from './lib/year';
+import { Intro, type IntroChoice } from './intro/Intro';
+import { introYear, startsWithIntro } from './intro/moments';
 import { AtlasMap, type CameraRequest, type Insets, type MapMoment } from './map/AtlasMap';
 import type { Rect } from './map/draw';
 import { InfoPanel } from './panel/InfoPanel';
@@ -57,6 +60,22 @@ const landPanelWidth = (vw: number) => Math.min(360, Math.round(vw * 0.46));
 
 const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
+/** Sitzung: Der Startbildschirm ist offen. Ein Sprachwechsel lädt neu und soll dort wieder ankommen. */
+const INTRO_KEY = 'erascope:intro';
+/** So lange blendet der Startbildschirm aus, nachdem jemand gewählt hat. */
+const INTRO_FADE_MS = 280;
+
+/** Beginnt Erascope mit dem Startbildschirm? Bei jedem Laden, außer ein geteilter Link wird frisch geöffnet. */
+function introAtStart(): boolean {
+  let pending = false;
+  try {
+    pending = sessionStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    // Ohne Speicher zählt nur die Art des Ladens
+  }
+  const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+  return startsWithIntro({ shared: isSharedLink(), reload: nav?.type === 'reload', pending });
+}
 
 /** Suchfeld und Schalter oben neben der Jahresanzeige. */
 const SEARCH_BOX: Rect = [300, 0, 1010, 80];
@@ -117,6 +136,15 @@ export default function App() {
     else if (home(prev)) setBack(prev);
   }, [selection]);
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
+  // Startbildschirm: offen beim Laden, über das Logo zurückgeholt, nach einer Wahl am Ausblenden, oder weg
+  const [intro, setIntro] = useState<'open' | 'reopened' | 'leaving' | null>(() => (introAtStart() ? 'open' : null));
+  const introOpen = intro === 'open' || intro === 'reopened';
+  const introOpenRef = useRef(introOpen);
+  introOpenRef.current = introOpen;
+  // Was dort gewählt wurde; was die Karte braucht, wartet auf sie
+  const [introChoice, setIntroChoice] = useState<IntroChoice | null>(null);
+  const [searchSeq, setSearchSeq] = useState(0);
+  const introStops = useMemo(() => worldStops(), []);
   const [hint, setHint] = useState(() => {
     try {
       // Ein geteilter Link zeigt schon, wohin es geht
@@ -126,6 +154,7 @@ export default function App() {
       return false;
     }
   });
+  const hintYear = useRef(initial.year);
   const [showMoments, setShowMoments] = useState(() => {
     try {
       return localStorage.getItem(MOMENTS_KEY) !== 'off';
@@ -189,6 +218,84 @@ export default function App() {
   const { playing, stop: stopTour } = tour;
   const chapterStop = tour.chapter !== null ? tour.stops[tour.chapter] : undefined;
 
+  // Startbildschirm: Die Sitzung merkt sich, dass er offen ist, damit ein Sprachwechsel dort wieder ankommt
+  useEffect(() => {
+    try {
+      if (introOpen) sessionStorage.setItem(INTRO_KEY, '1');
+      else sessionStorage.removeItem(INTRO_KEY);
+    } catch {
+      // Ohne Speicher landet ein Sprachwechsel auf dem Startbildschirm auf der Karte
+    }
+  }, [introOpen]);
+
+  useEffect(() => {
+    if (intro !== 'leaving') return;
+    const t = setTimeout(() => setIntro(null), INTRO_FADE_MS);
+    return () => clearTimeout(t);
+  }, [intro]);
+
+  const chooseIntro = useCallback((c: IntroChoice) => {
+    setIntro('leaving');
+    setIntroChoice(c);
+  }, []);
+
+  const reopenIntro = useCallback(() => {
+    stopTour();
+    setIntro('reopened');
+  }, [stopTour]);
+
+  const applyChoice = useEffectEvent((c: IntroChoice) => {
+    switch (c.type) {
+      case 'year':
+      case 'present': {
+        const y = normalizeYear(c.type === 'year' ? c.year : MAX_YEAR);
+        stopTour();
+        setSelection(null);
+        setYear(y);
+        // Der Hinweis begrüßt im gewählten Jahr
+        hintYear.current = y;
+        fly('world');
+        return;
+      }
+      case 'chapter':
+        closeHint();
+        tour.showWorldChapter(c.key);
+        return;
+      case 'tour':
+        closeHint();
+        tour.playWorld();
+        return;
+      case 'born':
+        closeHint();
+        stopTour();
+        setYear(c.born);
+        setSelection({ kind: 'life', born: c.born });
+        fly('world');
+        return;
+      case 'search':
+        setSearchSeq((n) => n + 1);
+        return;
+      case 'close':
+        hintYear.current = year;
+    }
+  });
+  // Ein Jahr gilt sofort; ein Kapitel, die Tour und die Suche brauchen die Karte und warten auf sie
+  useEffect(() => {
+    if (!introChoice) return;
+    if (!atlas && (introChoice.type === 'chapter' || introChoice.type === 'tour' || introChoice.type === 'search'))
+      return;
+    setIntroChoice(null);
+    applyChoice(introChoice);
+  }, [introChoice, atlas]);
+
+  const focusSearch = useEffectEvent(() => {
+    if (phone) setSearchOpen(true);
+    else document.querySelector<HTMLInputElement>('.top-bar [role="combobox"]')?.focus();
+  });
+  useEffect(() => {
+    if (searchSeq && atlas) focusSearch();
+  }, [searchSeq, atlas]);
+
   // Der Regler wird höher oder niedriger, die Karte passt sich der neuen Fläche an
   const toggleStreams = useCallback(() => {
     setStreams((on) => !on);
@@ -216,6 +323,8 @@ export default function App() {
   // Die Adresse folgt Jahr und Auswahl; eine neue Auswahl ist ein Schritt im Verlauf, außer beim Abspielen
   const urlSelection = useRef(initial.selection ? JSON.stringify(initial.selection) : '');
   const syncUrl = useEffectEvent(() => {
+    // Solange der Startbildschirm offen ist, bleibt die Adresse, wie sie kam: Ein Sprachwechsel dort lädt sie neu
+    if (introOpen) return;
     const key = selection ? JSON.stringify(selection) : '';
     const push = key !== urlSelection.current && !playing;
     urlSelection.current = key;
@@ -224,7 +333,7 @@ export default function App() {
   useEffect(() => {
     const t = setTimeout(syncUrl, 150);
     return () => clearTimeout(t);
-  }, [year, selection]);
+  }, [year, selection, introOpen]);
 
   // Zurück und Vor im Browser: Jahr und Auswahl aus der Adresse, die Kamera dorthin
   const followHistory = useEffectEvent(() => {
@@ -241,14 +350,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Wer das Jahr bewegt oder etwas auswählt, braucht den Hinweis nicht mehr
+  // Wer das Jahr bewegt oder etwas auswählt, braucht den Hinweis nicht mehr. Das Jahr zählt ab dort, wo jemand
+  // vom Startbildschirm aus ankommt (hintYear).
   useEffect(() => {
-    if (hint && (year !== initial.year || selection)) closeHint();
-  }, [year, selection, hint, initial.year, closeHint]);
+    if (hint && (year !== hintYear.current || selection)) closeHint();
+  }, [year, selection, hint, closeHint]);
 
   // Pfeiltasten verschieben das Jahr (mit Umschalt in Zehnerschritten), auch ohne Fokus auf dem Regler
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Der Startbildschirm regelt seine Tasten selbst
+      if (introOpenRef.current) return;
       const el = e.target as HTMLElement;
       // Escape schließt das Panel auch nach einem Klick auf einen Knopf darin; Felder und Dialoge regeln es selbst
       if (e.key === 'Escape') {
@@ -439,311 +551,352 @@ export default function App() {
   const { num, era } = splitYear(year);
 
   return (
-    <div
-      className={`app${phone ? ' is-phone' : ''}${land ? ' is-land' : ''}${land && panelOpen ? ' panel-open' : ''}${
-        phone && sheetH && sheet === 'full' ? ' sheet-full' : ''
-      }`}
-      style={
-        { '--bottom': `${insets.bottom}px`, '--sheet-h': `${sheetH}px`, '--panel-w': `${landPanel}px` } as CSSProperties
-      }
-    >
-      {atlas ? (
-        <AtlasMap
-          land={atlas.land}
-          lakes={atlas.lakes}
-          rows={active}
-          year={year}
-          selectedName={selection?.kind === 'polity' ? selection.name : undefined}
-          selectedCiv={selection?.kind === 'civ' ? selection.id : chapterStop?.civ}
-          focusCiv={tour.follow && (playing || chapterStop) ? tour.follow : undefined}
-          labelFor={labelFor}
-          spanFor={spanFor}
-          onPick={(name) => {
-            setSelection(name ? { kind: 'polity', name } : null);
-            if (name) fly('selection', false);
-            setMenuOpen(false);
-          }}
-          onPlace={(at) => {
-            stopTour();
-            setSelection({ kind: 'place', at: roundPlace(at) });
-            fly('point', false, at);
-            setMenuOpen(false);
-          }}
-          ariaLabel={tx(
-            `Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`,
-            `World map in ${formatYear(year)} with ${areaCount} states`,
-          )}
-          insets={insets}
-          panelInset={phone ? 0 : PANEL_INSET}
-          obstacles={obstacles}
-          camera={camera}
-          panelOpen={panelOpen}
-          moments={moments}
-          onPickMoment={pickMoment}
-          onInteract={hint ? closeHint : undefined}
-          playing={playing && !tour.holding}
-          styleId={style.id}
-        />
-      ) : (
-        <LoadStatus
-          error={error}
-          onRetry={() => {
-            setError(null);
-            setAttempt((n) => n + 1);
-          }}
-        />
-      )}
+    <>
+      <div
+        inert={introOpen}
+        className={`app${phone ? ' is-phone' : ''}${land ? ' is-land' : ''}${land && panelOpen ? ' panel-open' : ''}${
+          phone && sheetH && sheet === 'full' ? ' sheet-full' : ''
+        }`}
+        style={
+          {
+            '--bottom': `${insets.bottom}px`,
+            '--sheet-h': `${sheetH}px`,
+            '--panel-w': `${landPanel}px`,
+          } as CSSProperties
+        }
+      >
+        {atlas ? (
+          <AtlasMap
+            land={atlas.land}
+            lakes={atlas.lakes}
+            rows={active}
+            year={year}
+            selectedName={selection?.kind === 'polity' ? selection.name : undefined}
+            selectedCiv={selection?.kind === 'civ' ? selection.id : chapterStop?.civ}
+            focusCiv={tour.follow && (playing || chapterStop) ? tour.follow : undefined}
+            labelFor={labelFor}
+            spanFor={spanFor}
+            onPick={(name) => {
+              setSelection(name ? { kind: 'polity', name } : null);
+              if (name) fly('selection', false);
+              setMenuOpen(false);
+            }}
+            onPlace={(at) => {
+              stopTour();
+              setSelection({ kind: 'place', at: roundPlace(at) });
+              fly('point', false, at);
+              setMenuOpen(false);
+            }}
+            ariaLabel={tx(
+              `Weltkarte im Jahr ${formatYear(year)} mit ${areaCount} Staaten`,
+              `World map in ${formatYear(year)} with ${areaCount} states`,
+            )}
+            insets={insets}
+            panelInset={phone ? 0 : PANEL_INSET}
+            obstacles={obstacles}
+            camera={camera}
+            panelOpen={panelOpen}
+            moments={moments}
+            onPickMoment={pickMoment}
+            onInteract={hint ? closeHint : undefined}
+            playing={playing && !tour.holding}
+            styleId={style.id}
+          />
+        ) : (
+          <LoadStatus
+            error={error}
+            onRetry={() => {
+              setError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        )}
 
-      <header className="year-card" aria-live="polite">
-        <div className="brand-row">
-          <h1 className="brand">Erascope</h1>
-          {!phone && <LangSwitch />}
-          {!phone && <StyleSwitch />}
-        </div>
-        <p className="year-line">
-          <span className="year-num">{num}</span>
-          <span className="year-era">{era}</span>
-        </p>
-        {atlas && (
-          <p className="year-count">
-            {areaCount === 1
-              ? tx('1 Staat auf der Karte', '1 state on the map')
-              : phone
-                ? tx(`${areaCount} Staaten`, `${areaCount} states`)
-                : tx(`${areaCount} Staaten auf der Karte`, `${areaCount} states on the map`)}
+        <header className="year-card" aria-live="polite">
+          <div className="brand-row">
+            <h1 className="brand">
+              <button
+                type="button"
+                className="brand-home"
+                onClick={reopenIntro}
+                title={tx('Zum Startbildschirm', 'To the start screen')}
+              >
+                Erascope
+              </button>
+            </h1>
+            {!phone && <LangSwitch />}
+            {!phone && <StyleSwitch />}
+          </div>
+          <p className="year-line">
+            <span className="year-num">{num}</span>
+            <span className="year-era">{era}</span>
+          </p>
+          {atlas && (
+            <p className="year-count">
+              {areaCount === 1
+                ? tx('1 Staat auf der Karte', '1 state on the map')
+                : phone
+                  ? tx(`${areaCount} Staaten`, `${areaCount} states`)
+                  : tx(`${areaCount} Staaten auf der Karte`, `${areaCount} states on the map`)}
+            </p>
+          )}
+        </header>
+
+        {atlas && phone && (
+          <PhoneTools
+            searchOpen={searchOpen}
+            menuOpen={menuOpen}
+            onSearch={(open) => {
+              setSearchOpen(open);
+              if (open && hint) closeHint();
+            }}
+            onMenu={setMenuOpen}
+            search={
+              <SearchBox
+                polities={atlas.polities}
+                onPick={(f) => {
+                  setSearchOpen(false);
+                  pickFound(f);
+                }}
+                autoFocus
+                onClose={() => setSearchOpen(false)}
+              />
+            }
+            showMoments={showMoments}
+            onToggleMoments={toggleMoments}
+            onStreams={() => setStreams(true)}
+          />
+        )}
+
+        {atlas && phone && streams && (
+          <div className="phone-streams card">
+            <Streams
+              civs={atlas.civs}
+              rows={atlas.rows}
+              height={Math.max(220, vp.h - PHONE_STREAMS_CHROME)}
+              year={year}
+              selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+              onYear={setYear}
+              onPick={(id, y) => {
+                tour.stop();
+                setStreams(false);
+                setYear(y);
+                setSelection({ kind: 'civ', id });
+                const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
+                fly(hasArea ? 'selection' : 'world', true);
+              }}
+              onClose={() => setStreams(false)}
+              scroll
+            />
+          </div>
+        )}
+
+        {atlas && !phone && (
+          <div className="top-bar" onFocus={hint ? closeHint : undefined}>
+            <SearchBox polities={atlas.polities} onPick={pickFound} />
+            <button
+              type="button"
+              className="moments-toggle card"
+              aria-pressed={showMoments}
+              aria-label={tx('Zur selben Zeit', 'At the same time')}
+              title={tx(
+                'Karten auf der Karte: wer lebte, was gebaut wurde und was geschah, zur selben Zeit. Ein- und ausschalten.',
+                'Cards on the map: who lived, what was built and what happened at the same time. Switch on and off.',
+              )}
+              onClick={toggleMoments}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 9h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="toggle-label">{tx('Zur selben Zeit', 'At the same time')}</span>
+              <span className="toggle-pip" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="moments-toggle card"
+              aria-pressed={streams}
+              aria-label={tx('Zeitleiste', 'Timeline')}
+              title={tx(
+                'Zeitleiste: alle Zivilisationen nebeneinander durch die Zeit',
+                'Timeline: all civilizations side by side through time',
+              )}
+              onClick={toggleStreams}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 7c3 0 4-2 7-2s4 3 7 3 3-1 4-1M3 12c3 0 4 1 7 1s4-2 7-2 3 1 4 1M3 17c3 0 4-1 7-1s4 2 7 2 3-1 4-1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="toggle-label">{tx('Zeitleiste', 'Timeline')}</span>
+            </button>
+          </div>
+        )}
+
+        {atlas?.sample && (
+          <p className="banner card">
+            {tx('Beispieldaten: nur elf grob gezeichnete Reiche. ', 'Sample data: only eleven roughly drawn empires. ')}
+            <code>npm run data</code>
+            {tx(' lädt die echten Grenzen aus Cliopatria.', ' loads the real borders from Cliopatria.')}
           </p>
         )}
-      </header>
 
-      {atlas && phone && (
-        <PhoneTools
-          searchOpen={searchOpen}
-          menuOpen={menuOpen}
-          onSearch={(open) => {
-            setSearchOpen(open);
-            if (open && hint) closeHint();
-          }}
-          onMenu={setMenuOpen}
-          search={
-            <SearchBox
-              polities={atlas.polities}
-              onPick={(f) => {
-                setSearchOpen(false);
-                pickFound(f);
-              }}
-              autoFocus
-              onClose={() => setSearchOpen(false)}
-            />
-          }
-          showMoments={showMoments}
-          onToggleMoments={toggleMoments}
-          onStreams={() => setStreams(true)}
-        />
-      )}
-
-      {atlas && phone && streams && (
-        <div className="phone-streams card">
-          <Streams
-            civs={atlas.civs}
-            rows={atlas.rows}
-            height={Math.max(220, vp.h - PHONE_STREAMS_CHROME)}
-            year={year}
-            selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
-            onYear={setYear}
-            onPick={(id, y) => {
-              tour.stop();
-              setStreams(false);
-              setYear(y);
-              setSelection({ kind: 'civ', id });
-              const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
-              fly(hasArea ? 'selection' : 'world', true);
-            }}
-            onClose={() => setStreams(false)}
-            scroll
-          />
-        </div>
-      )}
-
-      {atlas && !phone && (
-        <div className="top-bar" onFocus={hint ? closeHint : undefined}>
-          <SearchBox polities={atlas.polities} onPick={pickFound} />
-          <button
-            type="button"
-            className="moments-toggle card"
-            aria-pressed={showMoments}
-            aria-label={tx('Zur selben Zeit', 'At the same time')}
-            title={tx(
-              'Karten auf der Karte: wer lebte, was gebaut wurde und was geschah, zur selben Zeit. Ein- und ausschalten.',
-              'Cards on the map: who lived, what was built and what happened at the same time. Switch on and off.',
-            )}
-            onClick={toggleMoments}
+        {atlas && panelOpen && (
+          <ErrorBoundary
+            resetKey={JSON.stringify(selection)}
+            fallback={(reset) => <PanelFailed onRetry={reset} onClose={() => setSelection(null)} />}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M5 9h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="toggle-label">{tx('Zur selben Zeit', 'At the same time')}</span>
-            <span className="toggle-pip" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="moments-toggle card"
-            aria-pressed={streams}
-            aria-label={tx('Zeitleiste', 'Timeline')}
-            title={tx(
-              'Zeitleiste: alle Zivilisationen nebeneinander durch die Zeit',
-              'Timeline: all civilizations side by side through time',
-            )}
-            onClick={toggleStreams}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M3 7c3 0 4-2 7-2s4 3 7 3 3-1 4-1M3 12c3 0 4 1 7 1s4-2 7-2 3 1 4 1M3 17c3 0 4-1 7-1s4 2 7 2 3-1 4-1"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="toggle-label">{tx('Zeitleiste', 'Timeline')}</span>
-          </button>
-        </div>
-      )}
-
-      {atlas?.sample && (
-        <p className="banner card">
-          {tx('Beispieldaten: nur elf grob gezeichnete Reiche. ', 'Sample data: only eleven roughly drawn empires. ')}
-          <code>npm run data</code>
-          {tx(' lädt die echten Grenzen aus Cliopatria.', ' loads the real borders from Cliopatria.')}
-        </p>
-      )}
-
-      {atlas && panelOpen && (
-        <ErrorBoundary
-          resetKey={JSON.stringify(selection)}
-          fallback={(reset) => <PanelFailed onRetry={reset} onClose={() => setSelection(null)} />}
-        >
-          <InfoPanel
-            atlas={atlas}
-            year={year}
-            selection={selection}
-            onSelect={(s) => {
-              setSelection(s);
-              // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr
-              if (s?.kind === 'epoch') {
-                const e = epochById(s.id);
-                if (e) setYear(e.show);
-              }
-              focusOn(s);
-            }}
-            back={back}
-            onYear={setYear}
-            sheet={phone && !land ? sheet : undefined}
-            onSheet={setSheet}
-          />
-        </ErrorBoundary>
-      )}
-
-      {atlas && chapterStop && tour.chapter !== null && (
-        <Caption
-          stop={chapterStop}
-          index={tour.chapter}
-          count={tour.stops.length}
-          followName={tour.follow ? t(civById(tour.follow)?.short ?? civById(tour.follow)?.name) : undefined}
-          holding={playing && tour.holding}
-          onPrev={() => tour.goChapter(tour.chapter! - 1)}
-          onNext={() => tour.goChapter(tour.chapter! + 1)}
-          onLinger={tour.linger}
-          onMore={
-            tour.follow
-              ? undefined
-              : () => {
-                  const s = chapterStop;
-                  tour.stop();
-                  tour.closeCaption();
-                  setSelection(s.ref ? { kind: 'ref', id: s.ref } : { kind: 'civ', id: s.civ! });
+            <InfoPanel
+              atlas={atlas}
+              year={year}
+              selection={selection}
+              onSelect={(s) => {
+                setSelection(s);
+                // Eine andere Epoche oder ein Zeitabschnitt: in ihr Jahr
+                if (s?.kind === 'epoch') {
+                  const e = epochById(s.id);
+                  if (e) setYear(e.show);
                 }
-          }
-          onClose={tour.closeCaption}
-        />
-      )}
+                focusOn(s);
+              }}
+              back={back}
+              onYear={setYear}
+              sheet={phone && !land ? sheet : undefined}
+              onSheet={setSheet}
+            />
+          </ErrorBoundary>
+        )}
 
-      {atlas && hint && !panelOpen && !chapterStop && (
-        <div className="hint" role="note">
-          <p className="hint-title">{tx('Du startest in der Gegenwart', 'You start in the present')}</p>
-          <p className="hint-text">
-            {tx(
-              'Such nach etwas, das du kennst, etwa den Pyramiden. Oder zieh das Jahr zurück und klick einen Staat an.',
-              'Search for something you know, like the pyramids. Or drag the year back and click a state.',
+        {atlas && chapterStop && tour.chapter !== null && (
+          <Caption
+            stop={chapterStop}
+            index={tour.chapter}
+            count={tour.stops.length}
+            followName={tour.follow ? t(civById(tour.follow)?.short ?? civById(tour.follow)?.name) : undefined}
+            holding={playing && tour.holding}
+            onPrev={() => tour.goChapter(tour.chapter! - 1)}
+            onNext={() => tour.goChapter(tour.chapter! + 1)}
+            onLinger={tour.linger}
+            onMore={
+              tour.follow
+                ? undefined
+                : () => {
+                    const s = chapterStop;
+                    tour.stop();
+                    tour.closeCaption();
+                    setSelection(s.ref ? { kind: 'ref', id: s.ref } : { kind: 'civ', id: s.civ! });
+                  }
+            }
+            onClose={tour.closeCaption}
+          />
+        )}
+
+        {atlas && hint && !intro && !panelOpen && !chapterStop && (
+          <div className="hint" role="note">
+            {year === MAX_YEAR ? (
+              <>
+                <p className="hint-title">{tx('Du startest in der Gegenwart', 'You start in the present')}</p>
+                <p className="hint-text">
+                  {tx(
+                    'Such nach etwas, das du kennst, etwa den Pyramiden. Oder zieh das Jahr zurück und klick einen Staat an.',
+                    'Search for something you know, like the pyramids. Or drag the year back and click a state.',
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="hint-title">
+                  {tx(`Willkommen im Jahr ${introYear(year)}`, `Welcome to ${introYear(year)}`)}
+                </p>
+                <p className="hint-text">
+                  {tx(
+                    'Klick einen Staat an, um mehr über ihn zu erfahren. Oder zieh unten das Jahr und sieh zu, wie sich die Grenzen verschieben.',
+                    'Click a state to learn more about it. Or drag the year below and watch the borders shift.',
+                  )}
+                </p>
+              </>
             )}
-          </p>
-          <button
-            type="button"
-            className="hint-close"
-            aria-label={tx('Hinweis schließen', 'Close hint')}
-            onClick={closeHint}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              className="hint-close"
+              aria-label={tx('Hinweis schließen', 'Close hint')}
+              onClick={closeHint}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        )}
 
-      {atlas && (
-        <TimeSlider
-          year={year}
-          onYear={setYear}
-          onJump={(y) => {
-            setYear(y);
-            fly('world');
-          }}
-          playing={playing}
-          hold={
-            playing && tour.holding && chapterStop
-              ? { key: chapterStop.key, ms: tour.holdFor, paused: tour.lingering }
-              : null
-          }
-          onTogglePlay={tour.togglePlay}
-          activity={activity}
-          compact={phone}
-          onEpoch={(id) => {
-            // Das Jahr bleibt, wo geklickt wurde; das Panel erklärt die Epoche dazu
-            stopTour();
-            setSelection({ kind: 'epoch', id });
-          }}
-          marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
-          activeMark={tour.chapter}
-          onMark={tour.goChapter}
-          above={
-            streams &&
-            !phone && (
-              <Streams
-                civs={atlas.civs}
-                rows={atlas.rows}
-                height={streamsH}
-                year={year}
-                selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
-                onYear={setYear}
-                onPick={(id, y) => {
-                  tour.stop();
-                  setYear(y);
-                  setSelection({ kind: 'civ', id });
-                  const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
-                  fly(hasArea ? 'selection' : 'world', true);
-                }}
-                onClose={toggleStreams}
-              />
-            )
-          }
+        {atlas && (
+          <TimeSlider
+            year={year}
+            onYear={setYear}
+            onJump={(y) => {
+              setYear(y);
+              fly('world');
+            }}
+            playing={playing}
+            hold={
+              playing && tour.holding && chapterStop
+                ? { key: chapterStop.key, ms: tour.holdFor, paused: tour.lingering }
+                : null
+            }
+            onTogglePlay={tour.togglePlay}
+            activity={activity}
+            compact={phone}
+            onEpoch={(id) => {
+              // Das Jahr bleibt, wo geklickt wurde; das Panel erklärt die Epoche dazu
+              stopTour();
+              setSelection({ kind: 'epoch', id });
+            }}
+            marks={tour.stops.map((s) => ({ key: s.key, year: s.year, title: t(s.title) }))}
+            activeMark={tour.chapter}
+            onMark={tour.goChapter}
+            above={
+              streams &&
+              !phone && (
+                <Streams
+                  civs={atlas.civs}
+                  rows={atlas.rows}
+                  height={streamsH}
+                  year={year}
+                  selectedCiv={selection?.kind === 'civ' ? selection.id : undefined}
+                  onYear={setYear}
+                  onPick={(id, y) => {
+                    tour.stop();
+                    setYear(y);
+                    setSelection({ kind: 'civ', id });
+                    const hasArea = atlas.rows.some((r) => r.civ === id && !r.relation && r.from <= y && y <= r.to);
+                    fly(hasArea ? 'selection' : 'world', true);
+                  }}
+                  onClose={toggleStreams}
+                />
+              )
+            }
+          />
+        )}
+      </div>
+      {intro && (
+        <Intro
+          stops={introStops}
+          ready={Boolean(atlas)}
+          reopened={intro === 'reopened'}
+          leaving={intro === 'leaving'}
+          onChoose={chooseIntro}
         />
       )}
-    </div>
+    </>
   );
 }

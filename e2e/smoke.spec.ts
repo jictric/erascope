@@ -2,14 +2,25 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Die Hauptwege durch Erascope, so wie jemand sie zum ersten Mal geht
 
-/** Öffnet Erascope und wartet, bis die Karte steht; Fehler auf der Seite lassen den Test scheitern. */
+/**
+ * Öffnet Erascope und wartet, bis die Karte steht; Fehler auf der Seite lassen den Test scheitern. Ohne Jahr in der
+ * Adresse steht der Startbildschirm davor, Escape führt an ihm vorbei zur Karte (e2e/intro.spec.ts prüft ihn).
+ */
 async function open(page: Page, query = '') {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`/?lang=de${query}`);
+  if (!query) await skipIntro(page);
   await expect(page.locator('canvas').first()).toBeVisible();
   await expect(page.locator('.year-count')).toContainText(/Staaten/);
   return errors;
+}
+
+async function skipIntro(page: Page) {
+  // Hinter dem Dialog ist die App inert; Playwright sucht dort trotzdem, darum im Dialog
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Erascope' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.intro')).toHaveCount(0);
 }
 
 const panelTitle = (page: Page) => page.locator('.panel .panel-head h2');
@@ -86,7 +97,7 @@ test('Escape schließt das Panel auch nach einem Klick auf einen Reiter', async 
 
 test('Ohne Verbindung: eine Meldung und ein zweiter Versuch, der klappt', async ({ page }) => {
   await page.route('**/data/polities.json', (route) => route.abort('internetdisconnected'));
-  await page.goto('/?lang=de');
+  await page.goto('/?lang=de&year=2024');
   await expect(page.getByRole('alert')).toContainText('Die Karte konnte nicht geladen werden');
   await expect(page.getByRole('alert')).toContainText('keine Verbindung');
   await page.unroute('**/data/polities.json');
@@ -99,6 +110,7 @@ test('Der Hinweis für den ersten Besuch: nicht bei geteilten Links, weg beim Su
   await expect(page.locator('.hint')).toHaveCount(0);
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?lang=de');
+  await skipIntro(page);
   await expect(page.locator('.hint')).toBeVisible();
   await page.getByRole('combobox').click();
   await expect(page.locator('.hint')).toHaveCount(0);

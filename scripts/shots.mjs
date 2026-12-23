@@ -20,8 +20,13 @@ const SIZES = {
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
 };
 
-/** Ansicht: Adresse, dann optionale Schritte; panel = auf dem Handy das Sheet ganz öffnen. */
+/**
+ * Ansicht: Adresse, dann optionale Schritte; panel = auf dem Handy das Sheet ganz öffnen. Ohne Adresse steht der
+ * Startbildschirm davor: intro zeigt ihn (title oder pick), sonst wird er geschlossen.
+ */
 const VIEWS = [
+  { id: 'intro', query: '', intro: 'title' },
+  { id: 'intro-pick', query: '', intro: 'pick' },
   { id: 'start', query: '' },
   { id: 'search', query: '', steps: [['search', 'Rom']] },
   { id: 'civ', query: 'year=117&civ=rome', panel: true },
@@ -61,6 +66,22 @@ for (const [size, options] of Object.entries(SIZES)) {
       );
       const page = await context.newPage();
       await page.goto(`${BASE}/?lang=${lang}${view.query ? `&${view.query}` : ''}`);
+      if (view.intro) {
+        if (view.intro === 'pick') await page.locator('.intro-start').click();
+        await page.locator('.intro-progress.is-done').waitFor({ state: 'attached' });
+        await page.waitForTimeout(view.intro === 'pick' ? 1200 : 700);
+        const file = path.join(OUT, `${size}-${lang}-${view.id}.png`);
+        await page.screenshot({ path: file });
+        count++;
+        process.stdout.write(`${file}\n`);
+        await context.close();
+        continue;
+      }
+      if (!view.query) {
+        await page.locator('.intro').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('.intro').waitFor({ state: 'detached' });
+      }
       await page.locator('.year-count').waitFor();
       await page.waitForLoadState('networkidle').catch(() => {});
       const phone = size === 'phone';

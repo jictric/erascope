@@ -155,6 +155,11 @@ async function measure(browser, query) {
   // Was nach der ersten Karte noch lädt (Bezugspunkte, Ortsnamen), soll die Seite nicht einfrieren
   await page.waitForLoadState('networkidle').catch(() => {});
   await wait(1500);
+  // Die Karte steht hinter dem Startbildschirm; für die Gesten muss er weg
+  if (await page.locator('.intro').count()) {
+    await page.keyboard.press('Escape');
+    await page.locator('.intro').waitFor({ state: 'detached' });
+  }
   const long = await page.evaluate(() => window.__long);
   const before = long.filter((t) => t.start < first.mark);
   const after = long.filter((t) => t.start >= first.mark);

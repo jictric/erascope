@@ -96,6 +96,7 @@
   --z-backdrop: 8;
   --z-phone-pop: 9; /* Suche, Menü und Ströme auf dem Handy */
   --z-popover: 10;
+  --z-intro: 40; /* Startbildschirm über allem außer dem Leuchtkasten */
   --z-lightbox: 50;
 }
 
@@ -297,6 +298,24 @@ button {
 }
 
 /* Sprache wechseln: klein neben dem Namen, die Kopfzeile selbst lässt Klicks durch */
+/* Der Name führt zurück zum Startbildschirm; er sieht weiter aus wie ein Name */
+.brand-home {
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.brand-home:hover {
+  color: var(--ink);
+}
+
 .lang-switch {
   pointer-events: auto;
   display: inline-flex;
@@ -3487,4 +3506,633 @@ button.slider-ends-era {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* ---------- Startbildschirm ----------
+   Zwei Schritte über der ganzen App: der Titel vor wechselnden Weltkarten, dann die Frage nach dem Jahr. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  overflow: hidden;
+  background: var(--sea);
+  color: var(--ink);
+  font-family: var(--font);
+  transition: opacity 0.28s ease;
+}
+
+.intro:focus {
+  outline: none;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-step {
+  position: absolute;
+  inset: 0;
+  animation: intro-in 0.24s ease-out;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.intro-mark circle {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.intro-mark line {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+/* Sprache und „Zurück zur Karte“: oben rechts, auf beiden Schritten gleich */
+.intro-corner {
+  position: absolute;
+  z-index: 5;
+  top: var(--space-6);
+  right: var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.intro-lang,
+.intro-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: 500 var(--text-sm) / 1 var(--font);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.intro-close {
+  border-color: var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.intro-lang:hover,
+.intro-close:hover {
+  background: var(--glass);
+  color: var(--ink);
+}
+
+/* Schritt 1: der Titel. Die Karten wechseln hinter einem Schleier, der unten links den Titel trägt. */
+.intro-title {
+  cursor: pointer;
+}
+
+.intro-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  user-select: none;
+}
+
+.intro-bg img.is-now {
+  z-index: 2;
+  opacity: 1;
+}
+
+/* Die vorige Karte bleibt voll stehen, bis die neue darüber ganz da ist */
+.intro-bg img.is-before {
+  z-index: 1;
+  opacity: 1;
+  transition: none;
+}
+
+:root[data-style='night'] .intro-bg img {
+  filter: brightness(0.32) saturate(0.8);
+}
+
+.intro-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--sea);
+  mask-image:
+    radial-gradient(ellipse 62% 78% at 0% 100%, #000 0%, rgb(0 0 0 / 0.9) 42%, transparent 78%),
+    linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 45%), linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1));
+}
+
+.intro-hero {
+  position: absolute;
+  z-index: 4;
+  left: clamp(24px, 5.3vw, 76px);
+  bottom: clamp(56px, 11.5vh, 104px);
+  max-width: calc(100% - 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.intro-hero .intro-mark {
+  margin-left: 4px;
+}
+
+.intro-name {
+  margin: 14px 0 0 -0.04em;
+  font-size: clamp(3.5rem, 13vw, 8.5rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.intro-tagline {
+  margin: var(--space-4) 0 0;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+.intro-start {
+  margin-top: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+  padding: 0 30px 0 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.28);
+  font: 600 var(--text-lg) / 1 var(--font);
+  color: var(--on-dark);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.intro-start:hover {
+  background: var(--accent-ink);
+}
+
+.intro-start:active {
+  transform: translateY(1px);
+}
+
+.intro-start:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Welches Jahr hinter dem Titel steht */
+.intro-shown {
+  position: absolute;
+  z-index: 4;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 14px var(--space-2) var(--space-3);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-shown .kind-icon {
+  color: var(--ink-3);
+}
+
+.intro-shown span {
+  animation: intro-in 0.5s ease-out;
+}
+
+/* Laden: ein Strich am unteren Rand, der sich füllt und verschwindet, wenn die Karte da ist */
+.intro-progress {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--line);
+  transition: opacity 0.4s ease 0.3s;
+}
+
+.intro-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+  transform-origin: left;
+  animation: intro-load 10s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.intro-progress.is-done {
+  opacity: 0;
+}
+
+.intro-progress.is-done span {
+  animation: none;
+}
+
+@keyframes intro-load {
+  from {
+    transform: scaleX(0.03);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Schritt 2: das Jahr, die Momente und die anderen Wege hinein */
+.intro-pick {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: var(--space-6) clamp(16px, 3.3vw, 48px) 0;
+}
+
+.intro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.intro-pick .intro-corner {
+  position: static;
+}
+
+.intro-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: calc(-1 * var(--space-2));
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: 800 var(--text-lg) / 1 var(--font);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.intro-home:hover {
+  background: var(--hover);
+}
+
+.intro-home .intro-mark circle,
+.intro-home .intro-mark line {
+  stroke-width: 2;
+}
+
+.intro-main {
+  width: 100%;
+  max-width: 1120px;
+  margin: clamp(16px, 4vh, 34px) auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro-ask {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.4vw, 2.875rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.intro-form {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.intro-year {
+  width: 220px;
+  height: 60px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  font: 600 1.75rem / 1 var(--font);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+}
+
+.intro-year::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.intro-year[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.intro-era {
+  display: flex;
+  height: 60px;
+  padding: var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.intro-era button {
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: 500 var(--text-md) / 1 var(--font);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.intro-era button[aria-pressed='true'] {
+  background: var(--dark);
+  font-weight: 600;
+  color: var(--on-dark);
+}
+
+.intro-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 26px 0 30px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  font: 600 1.0625rem / 1 var(--font);
+  color: var(--on-dark);
+  cursor: pointer;
+}
+
+.intro-go:hover {
+  background: var(--accent-ink);
+}
+
+.intro-range {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.intro-range.is-error {
+  color: var(--danger);
+}
+
+.intro-or {
+  align-self: flex-start;
+  margin: clamp(20px, 4vh, 34px) 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.intro-moments {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.intro-moments li {
+  display: flex;
+}
+
+/* Alle Karten einer Reihe gleich hoch, auch wenn ein Titel umbricht */
+.intro-moment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.intro-moment:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+/* Die Bilder werden auf niedrigen Bildschirmen flacher, damit beide Reihen ohne Scrollen passen */
+.intro-moment-img {
+  display: block;
+  height: clamp(88px, calc((100dvh - 580px) / 2), 168px);
+  overflow: hidden;
+  background: var(--sea);
+}
+
+.intro-moment-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  transition: transform 0.4s ease;
+}
+
+.intro-moment:hover .intro-moment-img img {
+  transform: scale(1.04);
+}
+
+:root[data-style='night'] .intro-moment-img img {
+  filter: brightness(0.6);
+}
+
+.intro-moment-text {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 18px var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.intro-moment-year {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+
+.intro-moment-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.intro-more {
+  margin-top: auto;
+  padding: clamp(20px, 4vh, 40px) 0 34px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.intro-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font: 500 var(--text-md) / 1 var(--font);
+  color: var(--ink);
+}
+
+button.intro-pill {
+  cursor: pointer;
+}
+
+button.intro-pill:hover {
+  border-color: var(--muted);
+  background: var(--hover);
+}
+
+.intro-life {
+  display: flex;
+  color: var(--kind-life);
+}
+
+.intro-born {
+  gap: 10px;
+  padding-right: var(--space-1);
+}
+
+.intro-born input {
+  width: 76px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font: 600 var(--text-md) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+}
+
+.intro-born input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.intro-born button {
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  font: 600 var(--text-sm) / 1 var(--font);
+  color: var(--on-dark);
+  cursor: pointer;
+}
+
+.intro-born-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  color: var(--danger);
+}
+
+@media (max-width: 760px) {
+  .intro-corner {
+    top: var(--space-4);
+    right: var(--space-4);
+  }
+
+  .intro-shown {
+    right: var(--space-4);
+    bottom: var(--space-6);
+  }
+
+  .intro-pick {
+    padding-top: var(--space-4);
+  }
+
+  .intro-year {
+    flex: 1 1 100%;
+  }
+
+  .intro-moment-img {
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-bg img,
+  .intro-moment,
+  .intro-moment-img img,
+  .intro-start {
+    transition: none;
+  }
+
+  .intro-step,
+  .intro-shown span {
+    animation: none;
+  }
+
+  .intro-moment:hover {
+    transform: none;
+  }
+
+  .intro-moment:hover .intro-moment-img img {
+    transform: none;
+  }
+
+  .intro-progress span {
+    animation: none;
+    opacity: 0.4;
+  }
 }
