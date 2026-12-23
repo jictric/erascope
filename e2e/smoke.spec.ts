@@ -95,14 +95,19 @@ test('Escape schließt das Panel auch nach einem Klick auf einen Reiter', async 
   await expect(page.locator('.panel')).toHaveCount(0);
 });
 
-test('Ohne Verbindung: eine Meldung und ein zweiter Versuch, der klappt', async ({ page }) => {
+test('Ohne Verbindung: eine Meldung schon auf dem Startbildschirm und ein zweiter Versuch, der klappt', async ({
+  page,
+}) => {
   await page.route('**/data/polities.json', (route) => route.abort('internetdisconnected'));
   await page.goto('/?lang=de&year=2024');
-  await skipIntro(page);
-  await expect(page.getByRole('alert')).toContainText('Die Karte konnte nicht geladen werden');
-  await expect(page.getByRole('alert')).toContainText('keine Verbindung');
+  const alert = page.getByRole('dialog').getByRole('alert');
+  await expect(alert).toContainText('Die Karte konnte nicht geladen werden');
+  await expect(alert).toContainText('keine Verbindung');
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Starten' })).toHaveCount(0);
   await page.unroute('**/data/polities.json');
-  await page.getByRole('button', { name: 'Noch einmal versuchen' }).click();
+  await alert.getByRole('button', { name: 'Noch einmal versuchen' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Starten' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.locator('.year-count')).toContainText(/Staaten/);
 });
 

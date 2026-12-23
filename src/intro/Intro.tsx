@@ -7,6 +7,7 @@ import { tx } from '../lib/lang';
 import { MAX_YEAR, MIN_BORN, MIN_YEAR, validBorn } from '../lib/year';
 import { KindIcon } from '../ui/KindIcon';
 import { LangSwitch } from '../ui/LangSwitch';
+import { LoadFailed } from '../ui/LoadStatus';
 import { BACKDROP_DELAY_MS, BACKDROP_MS, BACKDROPS, introImage, introYear, MOMENTS, readYear } from './moments';
 
 export type IntroChoice =
@@ -27,6 +28,9 @@ interface Props {
   reopened: boolean;
   /** Wohin „Starten“ führt: zur Frage nach dem Jahr, oder zur Ansicht eines geteilten Links. */
   startTo: 'pick' | 'view';
+  /** Die Kartendaten kamen nicht: Der Bildschirm sagt es selbst, statt den Fehler hinter sich zu verbergen. */
+  failed: 'network' | 'missing' | null;
+  onRetry: () => void;
   /** Ausgewählt: Der Bildschirm blendet aus und nimmt keine Klicks mehr an. */
   leaving: boolean;
   onChoose: (choice: IntroChoice) => void;
@@ -113,7 +117,7 @@ function useBackdrops(ready: boolean) {
   return { order, ...shown };
 }
 
-export function Intro({ stops, ready, reopened, startTo, leaving, onChoose }: Props) {
+export function Intro({ stops, ready, reopened, startTo, failed, onRetry, leaving, onChoose }: Props) {
   const [step, setStep] = useState<'title' | 'pick'>('title');
   const rootRef = useRef<HTMLDivElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
@@ -158,6 +162,13 @@ export function Intro({ stops, ready, reopened, startTo, leaving, onChoose }: Pr
     </button>
   );
 
+  // Ohne Karte führt keine Wahl weit: Der Fehler steht an der Stelle von „Starten“ und über der Frage nach dem Jahr
+  const failure = failed && (
+    <div className="intro-failed" role="alert" onClick={(e) => e.stopPropagation()}>
+      <LoadFailed error={failed} onRetry={onRetry} heading="h2" />
+    </div>
+  );
+
   return (
     <div
       ref={rootRef}
@@ -193,17 +204,19 @@ export function Intro({ stops, ready, reopened, startTo, leaving, onChoose }: Pr
             <p className="intro-tagline">
               {tx('Weltgeschichte auf einer Karte, Jahr für Jahr', 'World history on one map, year by year')}
             </p>
-            <button
-              type="button"
-              className="intro-start"
-              onClick={(e) => {
-                e.stopPropagation();
-                next();
-              }}
-            >
-              {tx('Starten', 'Start')}
-              <Arrow />
-            </button>
+            {failure || (
+              <button
+                type="button"
+                className="intro-start"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  next();
+                }}
+              >
+                {tx('Starten', 'Start')}
+                <Arrow />
+              </button>
+            )}
           </div>
           <p className="intro-shown" aria-hidden="true">
             <KindIcon kind="year" size={14} />
@@ -219,9 +232,10 @@ export function Intro({ stops, ready, reopened, startTo, leaving, onChoose }: Pr
           setBornOpen={setBornOpen}
           yearRef={yearRef}
           close={close}
+          failure={failure}
         />
       )}
-      <div className={`intro-progress${ready ? ' is-done' : ''}`} aria-hidden="true">
+      <div className={`intro-progress${ready || failed ? ' is-done' : ''}`} aria-hidden="true">
         <span />
       </div>
     </div>
@@ -236,10 +250,11 @@ interface PickProps {
   setBornOpen: (open: boolean) => void;
   yearRef: RefObject<HTMLInputElement | null>;
   close: ReactNode;
+  failure: ReactNode;
 }
 
 /** Zweiter Schritt: ein Jahr eingeben oder einen Moment wählen; darunter die anderen Wege hinein. */
-function Pick({ stops, onChoose, onHome, bornOpen, setBornOpen, yearRef, close }: PickProps) {
+function Pick({ stops, onChoose, onHome, bornOpen, setBornOpen, yearRef, close, failure }: PickProps) {
   const id = useId();
   const [value, setValue] = useState('');
   const [bc, setBc] = useState(false);
@@ -294,6 +309,7 @@ function Pick({ stops, onChoose, onHome, bornOpen, setBornOpen, yearRef, close }
       </header>
 
       <main className="intro-main">
+        {failure}
         <h1 className="intro-ask">{tx('In welches Jahr willst du?', 'Which year do you want to see?')}</h1>
         <form className="intro-form" onSubmit={go} noValidate>
           <label className="sr-only" htmlFor={`${id}-year`}>

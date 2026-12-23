@@ -321,6 +321,11 @@ export default function App() {
     fly(selection ? 'selection' : 'world');
   }, [fly, selection]);
 
+  const retryLoad = useCallback(() => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
+
   useEffect(() => {
     let alive = true;
     loadAtlas()
@@ -622,13 +627,7 @@ export default function App() {
             styleId={style.id}
           />
         ) : (
-          <LoadStatus
-            error={error}
-            onRetry={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          />
+          <LoadStatus error={error} onRetry={retryLoad} />
         )}
 
         <header className="year-card" aria-live="polite">
@@ -913,6 +912,8 @@ export default function App() {
           ready={Boolean(atlas)}
           reopened={intro === 'reopened'}
           startTo={introTo}
+          failed={error}
+          onRetry={retryLoad}
           leaving={intro === 'leaving'}
           onChoose={chooseIntro}
         />

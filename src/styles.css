@@ -248,6 +248,7 @@ button {
 }
 
 .app-failed-card h1,
+.app-failed-card h2,
 .panel-failed h2 {
   margin: 0 0 8px;
   font-size: var(--text-lg);
@@ -3723,6 +3724,16 @@ button.slider-ends-era {
 
 .intro-shown span {
   animation: intro-in 0.5s ease-out;
+}
+
+/* Die Karte kam nicht: auf dem Titel an der Stelle von „Starten“, bei der Frage nach dem Jahr darüber */
+.intro-failed {
+  margin-top: 36px;
+  max-width: 420px;
+}
+
+.intro-main > .intro-failed {
+  margin: 0 0 var(--space-8);
 }
 
 /* Laden: ein Strich am unteren Rand, der sich füllt und verschwindet, wenn die Karte da ist */
