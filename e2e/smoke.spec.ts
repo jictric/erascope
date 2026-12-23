@@ -103,10 +103,10 @@ test('Ohne Verbindung: eine Meldung schon auf dem Startbildschirm und ein zweite
   const alert = page.getByRole('dialog').getByRole('alert');
   await expect(alert).toContainText('Die Karte konnte nicht geladen werden');
   await expect(alert).toContainText('keine Verbindung');
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Starten' })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Zur Karte' })).toHaveCount(0);
   await page.unroute('**/data/polities.json');
   await alert.getByRole('button', { name: 'Noch einmal versuchen' }).click();
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Starten' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Zur Karte' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.year-count')).toContainText(/Staaten/);
 });

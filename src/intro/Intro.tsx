@@ -27,7 +27,7 @@ interface Props {
   ready: boolean;
   /** Über das Logo zurückgeholt: Dahinter steht schon eine Karte, zu der ein Knopf zurückführt. */
   reopened: boolean;
-  /** Wohin „Starten“ führt: zur Frage nach dem Jahr, oder zur Ansicht eines geteilten Links. */
+  /** Wohin der Knopf auf dem Titel führt: zur Frage nach dem Jahr, oder zur Ansicht eines geteilten Links. */
   startTo: 'pick' | 'view';
   /** Die Kartendaten kamen nicht: Der Bildschirm sagt es selbst, statt den Fehler hinter sich zu verbergen. */
   failed: 'network' | 'missing' | null;
@@ -38,19 +38,6 @@ interface Props {
 }
 
 /** Das Zeichen von Erascope: ein Kreis, durch den die Zeit als Linie läuft. */
-const Arrow = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-    <path
-      d="M5 12h14M13 6l6 6-6 6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 /**
  * Die Karten hinter dem Titel: Rom 117 sofort, die übrigen erst, wenn die erste Karte steht, damit sie ihr keine
  * Leitung und keine Zeit wegnehmen. Alle sechs Sekunden blendet die nächste über die vorige; bei „Bewegung reduzieren“ bleibt
@@ -120,7 +107,7 @@ export function Intro({ stops, ready, reopened, startTo, failed, onRetry, leavin
     else setStep('pick');
   }, [startTo, onChoose]);
 
-  // Beim Titel hält der Bildschirm selbst den Fokus, ohne Ring über „Starten“; dann steht er im Jahresfeld. Auf dem
+  // Beim Titel hält der Bildschirm selbst den Fokus, ohne Ring über dem Knopf; dann steht er im Jahresfeld. Auf dem
   // Handy nicht im Feld, sonst schiebt sich die Tastatur über die Momente.
   useEffect(() => {
     if (step === 'title') rootRef.current?.focus();
@@ -154,7 +141,7 @@ export function Intro({ stops, ready, reopened, startTo, failed, onRetry, leavin
     </button>
   );
 
-  // Ohne Karte führt keine Wahl weit: Der Fehler steht an der Stelle von „Starten“ und über der Frage nach dem Jahr
+  // Ohne Karte führt keine Wahl weit: Der Fehler steht an der Stelle des Knopfs und über der Frage nach dem Jahr
   const failure = failed && (
     <div className="intro-failed" role="alert" onClick={(e) => e.stopPropagation()}>
       <LoadFailed error={failed} onRetry={onRetry} heading="h2" />
@@ -205,8 +192,7 @@ export function Intro({ stops, ready, reopened, startTo, failed, onRetry, leavin
                   next();
                 }}
               >
-                {tx('Starten', 'Start')}
-                <Arrow />
+                {startTo === 'view' ? tx('Zur Karte', 'To the map') : tx('Jahr wählen', 'Choose a year')}
               </button>
             )}
           </div>
@@ -332,7 +318,6 @@ function Pick({ stops, onChoose, onHome, bornOpen, setBornOpen, yearRef, close, 
           </div>
           <button type="submit" className="intro-go">
             {tx('Los', 'Go')}
-            <Arrow />
           </button>
         </form>
         <p id={`${id}-range`} className={`intro-range${error ? ' is-error' : ''}`} aria-live="polite">

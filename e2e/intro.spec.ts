@@ -13,7 +13,7 @@ function watchErrors(page: Page) {
 }
 
 async function toPick(page: Page) {
-  await dialog(page).getByRole('button', { name: 'Starten' }).click();
+  await dialog(page).getByRole('button', { name: 'Jahr wählen' }).click();
   await expect(dialog(page).getByRole('heading', { name: 'In welches Jahr willst du?' })).toBeVisible();
 }
 
@@ -27,7 +27,7 @@ test('Titel, Jahr eingeben, Los: die Karte im gewählten Jahr; nach dem Neuladen
   await expect(intro(page)).toHaveCount(0);
   await expect(page.locator('.year-num')).toHaveText('1492');
   await expect(page.locator('.year-count')).toContainText(/Staaten/);
-  await expect(page.locator('.hint')).toContainText('Willkommen im Jahr 1492');
+  await expect(page.locator('.hint')).toContainText('Du bist im Jahr 1492');
   await expect(page).toHaveURL(/year=1492/);
 
   await page.reload();
@@ -101,11 +101,11 @@ test('Suchen öffnet die Karte mit dem Suchfeld im Fokus', async ({ page }) => {
   await expect(page.getByRole('combobox')).toBeFocused();
 });
 
-test('Ein geteilter Link beginnt mit dem Titel, „Starten“ führt zu seiner Ansicht', async ({ page }) => {
+test('Ein geteilter Link beginnt mit dem Titel, „Zur Karte“ führt zu seiner Ansicht', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/?lang=de&year=117&civ=rome');
   await expect(dialog(page).getByRole('heading', { name: 'Erascope' })).toBeVisible();
-  await dialog(page).getByRole('button', { name: 'Starten' }).click();
+  await dialog(page).getByRole('button', { name: 'Zur Karte' }).click();
   await expect(intro(page)).toHaveCount(0);
   await expect(page.locator('.panel .panel-head h2')).toHaveText(/Römisches Reich/);
   await expect(page.locator('.year-num')).toHaveText('117');
@@ -117,7 +117,7 @@ test('Ein geteilter Link beginnt mit dem Titel, „Starten“ führt zu seiner A
   await expect(intro(page)).toHaveCount(0);
   await expect(page.locator('.year-num')).toHaveText('117');
 
-  // Wer neu lädt, hat die Ansicht schon gesehen: „Starten“ fragt nach dem Jahr
+  // Wer neu lädt, hat die Ansicht schon gesehen: der Knopf fragt nach dem Jahr
   await page.reload();
   await toPick(page);
   expect(errors).toEqual([]);
@@ -136,6 +136,6 @@ test('Sprache wechseln auf der Karte: Sie bleibt, ohne Titel davor', async ({ pa
 test('Sprache wechseln auf dem Titel: Er bleibt, nun auf Englisch', async ({ page }) => {
   await page.goto('/?lang=de');
   await dialog(page).getByRole('button', { name: 'English' }).click();
-  await expect(dialog(page).getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: 'Choose a year' })).toBeVisible();
   await expect(dialog(page).getByText('World history on one map, year by year')).toBeVisible();
 });

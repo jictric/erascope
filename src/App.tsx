@@ -61,12 +61,12 @@ const landPanelWidth = (vw: number) => Math.min(360, Math.round(vw * 0.46));
 
 const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
-/** Sitzung: Der Startbildschirm ist offen, und wohin „Starten“ führt. Ein Sprachwechsel lädt neu und kommt dort wieder an. */
+/** Sitzung: Der Startbildschirm ist offen, und wohin sein Knopf führt. Ein Sprachwechsel lädt neu und kommt dort an. */
 const INTRO_KEY = 'erascope:intro';
 /** So lange blendet der Startbildschirm aus, nachdem jemand gewählt hat. */
 const INTRO_FADE_MS = 280;
 
-/** Wohin „Starten“ führt: zur Frage nach dem Jahr, oder bei einem frisch geöffneten geteilten Link zur Ansicht. */
+/** Wohin der Knopf auf dem Titel führt: zur Frage nach dem Jahr, oder bei einem frisch geöffneten geteilten Link zur Karte. */
 type IntroTo = 'pick' | 'view';
 
 /**
@@ -836,12 +836,12 @@ export default function App() {
             ) : (
               <>
                 <p className="hint-title">
-                  {tx(`Willkommen im Jahr ${introYear(year)}`, `Welcome to ${introYear(year)}`)}
+                  {tx(`Du bist im Jahr ${introYear(year)}`, `You are in ${introYear(year)}`)}
                 </p>
                 <p className="hint-text">
                   {tx(
-                    'Klick einen Staat an, um mehr über ihn zu erfahren. Oder zieh unten das Jahr und sieh zu, wie sich die Grenzen verschieben.',
-                    'Click a state to learn more about it. Or drag the year below and watch the borders shift.',
+                    'Klick einen Staat an, um seine Geschichte zu lesen. Oder zieh unten das Jahr und sieh zu, wie sich die Grenzen verschieben.',
+                    'Click a state to read its history. Or drag the year below and watch the borders shift.',
                   )}
                 </p>
               </>
