@@ -23,6 +23,7 @@ import { TimeSlider } from './timeline/TimeSlider';
 import { Caption } from './tour/Caption';
 import { ErrorBoundary, PanelFailed } from './ui/ErrorBoundary';
 import { LoadStatus } from './ui/LoadStatus';
+import { Mark } from './ui/Mark';
 import { LangSwitch } from './ui/LangSwitch';
 import { PhoneTools } from './ui/PhoneTools';
 import { StyleSwitch } from './ui/StyleSwitch';
@@ -639,7 +640,8 @@ export default function App() {
                 onClick={reopenIntro}
                 title={tx('Zum Startbildschirm', 'To the start screen')}
               >
-                Erascope
+                <Mark size={22} />
+                <span className="wordmark">Erascope</span>
               </button>
             </h1>
             {!phone && <LangSwitch />}

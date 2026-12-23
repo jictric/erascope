@@ -130,9 +130,9 @@ Past the start screen without a choice, Erascope shows the present (2024) and fr
   a short Wikipedia extract and its life story (see below). Picking a civilization there flies the map to it.
 - **Panel layout** (`src/panel/Detail.tsx`), the same for civilizations, states and reference points, like a
   place in a maps app: the lead image as a cover at the top, the title with kind and time span, one row of
-  action buttons (the jump to the right year filled in blue, "Wer herrschte hier?" for a place), then tabs.
+  action buttons (the jump to the right year filled in green, "Wer herrschte hier?" for a place), then tabs.
   "Überblick" holds the text, a box with what happens in the selected year and key facts as label and value
-  rows, values that lead elsewhere in blue with "›". "Steckbrief" holds the fact file, "Zeit" the phases,
+  rows, values that lead elsewhere in green with "›". "Steckbrief" holds the fact file, "Zeit" the phases,
   life story, distances and contemporaries, "Bilder" all images as a grid (only with two or more). The tabs
   stay at the top while the panel scrolls; on the phone they scroll along, since the buttons to fold and close
   the sheet sit there. Arrow keys, Home and End move between tabs. A new selection opens on "Überblick".
@@ -158,7 +158,7 @@ Past the start screen without a choice, Erascope shows the present (2024) and fr
   Values without a name in the interface language are left out rather than mixing languages.
 - **Life story:** the panel of a civilization or state shows its area over time from Cliopatria, with the
   largest extent marked ("Am größten 117: 5,3 Mio. km²"), a civilization's curated peak as a light band and the
-  selected year as a blue line. A line under the heading says how to read it. Hovering reads off area, year
+  selected year as a green line. A line under the heading says how to read it. Hovering reads off area, year
   and phase; clicking or dragging sets the year. "Als Tabelle" lists the largest area per phase. Below, on the
   same time axis, the best-known contemporaries as bars (share of the shared time times fame), in order of their
   start, each with the years both existed at once and a line explaining bar and number; "Alle zeigen" lists the
@@ -403,7 +403,8 @@ How school licences for learning apps work and what could fit Erascope: [SCHOOLS
 - Borders: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), Seshat Global History
   Databank, CC BY 4.0 – the attribution is shown in the time slider.
 - Coastlines: Natural Earth (public domain) via the `world-atlas` package. Lakes: Natural Earth (public domain).
-- Font: Inter (SIL Open Font License) via Fontsource, self-hosted.
+- Fonts: Inter for text and Lexend for the year, names and titles (both SIL Open Font License) via Fontsource,
+  self-hosted.
 - Texts in the panel: Wikipedia, CC BY-SA, fetched live.
 - Pictures in the panel: Wikimedia Commons, each under its own licence (named under the image, with a link to the
   file page), loaded live from the Wikimedia servers like the texts.

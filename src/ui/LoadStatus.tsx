@@ -1,4 +1,5 @@
 import { tx } from '../lib/lang';
+import { Mark } from './Mark';
 
 type LoadError = 'network' | 'missing';
 
@@ -7,7 +8,10 @@ export function LoadStatus({ error, onRetry }: { error: LoadError | null; onRetr
   if (!error) {
     return (
       <div className="load-status" role="status">
-        <p className="load-name">Erascope</p>
+        <p className="load-name">
+          <Mark size={22} />
+          <span className="wordmark">Erascope</span>
+        </p>
         <p className="load-text">{tx('Die Karte wird geladen …', 'Loading the map …')}</p>
         <span className="load-bar" aria-hidden="true" />
       </div>

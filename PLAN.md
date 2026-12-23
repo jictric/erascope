@@ -232,9 +232,14 @@ The look stays light and calm, but gets a handwriting of its own and rules that 
       on the canvas "Erascope identity": A Chronik (Fraunces, sealing-wax red, warm), B Instrument (Space
       Grotesk, ochre, cool and fine-lined), C Atlas für alle (Lexend, atlas green, round and brighter), each
       as a sheet and as the start screen with a panel over the map rendered in its palette. The phone waits,
-      as agreed (laptop first). **Waiting for the owner's choice.**
+      as agreed (laptop first). The owner chose C, Atlas für alle.
 - [ ] **Apply the chosen variant** to every component; remove every colour literal and off-scale value;
-      icons from one module. (L)
+      icons from one module. (L) Started: the colours of C as tokens (cool greys, atlas green, its map palette
+      and kinds, a night version of both), Lexend for the year, the name, titles and card names, the globe as
+      mark and favicon, the name as a lower-case word mark, the start screen maps rendered anew. With it the
+      marks of generated sites the owner asked to remove: no Tailwind colours left, no spaced capitals above
+      headings, no coloured glow, no hover that lifts or zooms, pills only for chips, buttons that say where
+      they lead. Open: icons from one module, the in-between spacing values.
 - [ ] **One panel layout** for every kind of selection: civilizations, states, reference points, epochs,
       places, lifetimes, relations, all with cover (where there is an image), title block, actions, tabs.
       (M)
@@ -387,7 +392,7 @@ Since nobody else tests before 1.0:
 
 ## What the owner does
 
-- Choose an identity variant (M2).
+- ~~Choose an identity variant (M2).~~ C, Atlas für alle.
 - Read the marked points and a sample of each text batch (M5).
 - Choose hosting and a domain, provide the details for the imprint (M8).
 - Run the self-test (after M3 and before launch).

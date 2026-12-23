@@ -1,4 +1,5 @@
-// Kartenstile: alle Farben und Schriften der Karte an einer Stelle. „Clear“ ist die Vorgabe, „Atlas“ der alte
+// Kartenstile: alle Farben und Schriften der Karte an einer Stelle. „Clear“ ist die Vorgabe, in den Farben der
+// Handschrift „Atlas für alle“ (PLAN.md, M2), „Atlas“ der alte
 // Kartenlook mit Papier und Serifen, „Night“ die dunkle Fassung. Ein Wechsel zeichnet die Karte sofort neu
 // und merkt sich die Wahl. Die Farben der Bedienelemente stehen als CSS-Variablen in styles.css; dort setzt
 // `data-style` am Wurzelelement, was ein Stil außerhalb der Karte ändert.
@@ -59,20 +60,20 @@ export function mix(a: string, b: string, t: number): string {
 /** Mischt eine Farbe mit Weiß, t = 0 lässt sie unverändert, t = 1 ergibt Weiß. */
 export const tint = (hex: string, t: number): string => mix(hex, '#ffffff', t);
 
-const CLEAR_PALE = ['#C9CF95', '#F4BC88', '#A9D6A1', '#EBA6AE', '#C6B4E6', '#F1D47F', '#93D2C9', '#DDB894'];
-const CLEAR_STRONG = ['#7D8A2A', '#D9731F', '#3E9A4F', '#C8465A', '#7A55C2', '#C99A1C', '#1E9A8C', '#A8693A'];
+const CLEAR_PALE = ['#D6E08C', '#FFC48A', '#9FDF9F', '#FFA9B5', '#CBB5FF', '#FFDC73', '#8EDCD1', '#F0C69A'];
+const CLEAR_STRONG = ['#7A8C17', '#E8741A', '#2FA34F', '#DE4763', '#7B57E0', '#D9A40F', '#13A394', '#B8702F'];
 
 const CLEAR: MapStyle = {
   id: 'clear',
   name: { de: 'Clear', en: 'Clear' },
-  sea: '#EAF0F4',
-  land: '#DDD9D1',
-  ink: '#111827',
-  inkSoft: '#374151',
-  outline: '#1F2937',
+  sea: '#D6E9F2',
+  land: '#EEE8DA',
+  ink: '#1F2933',
+  inkSoft: '#3E4C59',
+  outline: '#1F2933',
   halo: '#FFFFFF',
   labelHalo: 'rgba(255,255,255,0.92)',
-  relation: 'rgba(31,41,55,0.45)',
+  relation: 'rgba(31,41,51,0.45)',
   labelFont: FONT,
   capsSpacing: '1px',
   pale: CLEAR_PALE,
@@ -128,13 +129,13 @@ const NIGHT: MapStyle = {
   id: 'night',
   name: { de: 'Nacht', en: 'Night' },
   sea: NIGHT_SEA,
-  land: '#1E2533',
-  ink: '#F3F4F6',
-  inkSoft: '#CBD5E1',
-  outline: '#F9FAFB',
+  land: '#1F2833',
+  ink: '#F5F7FA',
+  inkSoft: '#CBD2D9',
+  outline: '#F5F7FA',
   halo: NIGHT_SEA,
   labelHalo: 'rgba(12,17,28,0.9)',
-  relation: 'rgba(203,213,225,0.45)',
+  relation: 'rgba(203,210,217,0.45)',
   labelFont: FONT,
   capsSpacing: '1.2px',
   pale: NIGHT_PALE,

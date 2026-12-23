@@ -7,6 +7,7 @@ import { tx } from '../lib/lang';
 import { MAX_YEAR, MIN_BORN, MIN_YEAR, validBorn } from '../lib/year';
 import { KindIcon } from '../ui/KindIcon';
 import { LangSwitch } from '../ui/LangSwitch';
+import { Mark } from '../ui/Mark';
 import { LoadFailed } from '../ui/LoadStatus';
 import { BACKDROP_DELAY_MS, BACKDROP_MS, BACKDROPS, introImage, introYear, MOMENTS, readYear } from './moments';
 
@@ -37,15 +38,6 @@ interface Props {
 }
 
 /** Das Zeichen von Erascope: ein Kreis, durch den die Zeit als Linie läuft. */
-function Mark({ size }: { size: number }) {
-  return (
-    <svg className="intro-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" />
-      <line x1="12" y1="1" x2="12" y2="23" />
-    </svg>
-  );
-}
-
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
     <path
@@ -199,8 +191,8 @@ export function Intro({ stops, ready, reopened, startTo, failed, onRetry, leavin
             {close}
           </div>
           <div className="intro-hero">
-            <Mark size={52} />
-            <h1 className="intro-name">Erascope</h1>
+            <Mark size={56} className="intro-mark" />
+            <h1 className="intro-name wordmark">Erascope</h1>
             <p className="intro-tagline">
               {tx('Weltgeschichte auf einer Karte, Jahr für Jahr', 'World history on one map, year by year')}
             </p>
@@ -299,8 +291,8 @@ function Pick({ stops, onChoose, onHome, bornOpen, setBornOpen, yearRef, close, 
           title={tx('Zum Titel', 'Back to the title')}
           aria-label={tx('Erascope, zum Titel', 'Erascope, back to the title')}
         >
-          <Mark size={24} />
-          <span>Erascope</span>
+          <Mark size={26} className="intro-mark" />
+          <span className="wordmark">Erascope</span>
         </button>
         <div className="intro-corner">
           <LangSwitch className="intro-lang" />
