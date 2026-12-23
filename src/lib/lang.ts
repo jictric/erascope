@@ -54,9 +54,17 @@ export const tx = (de: string, en: string): string => (LANG === 'en' ? en : de);
 /** Zahlen und Daten im Format der Sprache. */
 export const LOCALE = LANG === 'en' ? 'en-US' : 'de-DE';
 
+/** Sitzung: Die Seite lädt gerade wegen eines Sprachwechsels neu, nicht weil jemand sie neu geöffnet hat. */
+export const LANG_SWITCHED_KEY = 'erascope:lang-switched';
+
 /** Wechselt die Sprache: merkt sie sich, setzt sie in die Adresse und lädt neu. */
 export function switchLang(lang: Lang): void {
   remember(lang);
+  try {
+    sessionStorage.setItem(LANG_SWITCHED_KEY, '1');
+  } catch {
+    // Ohne Speicher beginnt die neu geladene Seite eben mit dem Startbildschirm
+  }
   const url = new URL(location.href);
   url.searchParams.set('lang', lang);
   location.href = url.toString();

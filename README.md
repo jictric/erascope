@@ -65,14 +65,15 @@ Erascope speaks English and German. It follows the browser's language (English u
 German); the button next to the name switches and remembers the choice, `?lang=en` or `?lang=de` in the
 address sets it directly. Switching reloads the page, so texts, numbers and years change together.
 
-Every load and reload starts with the start screen; only a shared link (one with a year or a selection in the
-address) opens its view directly. First the title over world maps of six years that fade into each other, one
-click on it, then "Which year do you want to see?": a year (a number counts in the chosen era, "44 BC" says it
+Every load and reload starts with the start screen, a shared link too; only a language switch on the map reloads
+straight back to the map. First the title over world maps of six years that fade into each other, one click on
+it, then "Which year do you want to see?": a year (a number counts in the chosen era, "44 BC" says it
 itself), one of six moments that each open their chapter of the documentary (the Great Pyramid, Rome in 117,
 Genghis Khan, Columbus, the First World War, the present), the guided tour from its first chapter, the own
-lifetime from a birth year, or search. Escape goes straight to the map, the name at the top left brings the
-start screen back. It needs no map data: the data loads behind it, and a choice that needs the map waits for
-it. The maps are pictures from `npm run intro-maps`; the five that only fade in later load after the first map.
+lifetime from a birth year, or search. A freshly opened shared link (one with a year or a selection in the
+address) skips the question: one click on the title opens the shared view. Escape goes straight to the map, the
+name at the top left brings the start screen back. It needs no map data: the data loads behind it, and a choice
+that needs the map waits for it. The maps are pictures from `npm run intro-maps`; the five that only fade in later load after the first map.
 
 Past the start screen without a choice, Erascope shows the present (2024) and frames the states of that year.
 

@@ -47,10 +47,10 @@ export function readYear(input: string, bc: boolean): number | null {
 }
 
 /**
- * Ob Erascope mit dem Startbildschirm beginnt: bei jedem Laden und Neuladen, außer ein geteilter Link wird frisch
- * geöffnet. Nach dem ersten Besuch trägt die Adresse immer ein Jahr, darum zählt beim Neuladen die Art des Ladens.
- * `pending`: Beim Sprachwechsel auf dem Startbildschirm lädt die Seite neu und soll dort bleiben.
+ * Ob Erascope mit dem Startbildschirm beginnt: bei jedem Öffnen und Neuladen, auch mit einem geteilten Link. Nur
+ * wenn ein Sprachwechsel die Seite neu lädt (`switched`), bleibt sie, wo sie war: auf der Karte, oder auf dem
+ * Startbildschirm, wenn er offen war (`pending`).
  */
-export function startsWithIntro({ shared, reload, pending }: { shared: boolean; reload: boolean; pending: boolean }) {
-  return pending || reload || !shared;
+export function startsWithIntro({ switched, pending }: { switched: boolean; pending: boolean }) {
+  return !switched || pending;
 }

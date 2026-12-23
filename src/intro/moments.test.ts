@@ -41,10 +41,10 @@ describe('Startbildschirm', () => {
     expect(introYear(1492)).toBe('1492');
   });
 
-  it('erscheint beim Laden und Neuladen, nur ein frisch geöffneter geteilter Link führt direkt zur Ansicht', () => {
-    expect(startsWithIntro({ shared: false, reload: false, pending: false })).toBe(true);
-    expect(startsWithIntro({ shared: true, reload: true, pending: false })).toBe(true);
-    expect(startsWithIntro({ shared: true, reload: false, pending: false })).toBe(false);
-    expect(startsWithIntro({ shared: true, reload: false, pending: true })).toBe(true);
+  it('erscheint bei jedem Öffnen und Neuladen, nach einem Sprachwechsel nur, wenn er offen war', () => {
+    expect(startsWithIntro({ switched: false, pending: false })).toBe(true);
+    expect(startsWithIntro({ switched: false, pending: true })).toBe(true);
+    expect(startsWithIntro({ switched: true, pending: false })).toBe(false);
+    expect(startsWithIntro({ switched: true, pending: true })).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 // Der Startbildschirm in zwei Schritten: erst der Titel, ein Klick, dann die Frage nach dem Jahr. Er braucht keine
 // Kartendaten; die laden dahinter, und wer früher wählt, sieht die Karte, sobald sie da ist.
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import type { Stop } from '../lib/documentary';
 import { t } from '../lib/history';
 import { tx } from '../lib/lang';
@@ -25,6 +25,8 @@ interface Props {
   ready: boolean;
   /** Über das Logo zurückgeholt: Dahinter steht schon eine Karte, zu der ein Knopf zurückführt. */
   reopened: boolean;
+  /** Wohin „Starten“ führt: zur Frage nach dem Jahr, oder zur Ansicht eines geteilten Links. */
+  startTo: 'pick' | 'view';
   /** Ausgewählt: Der Bildschirm blendet aus und nimmt keine Klicks mehr an. */
   leaving: boolean;
   onChoose: (choice: IntroChoice) => void;
@@ -111,12 +113,16 @@ function useBackdrops(ready: boolean) {
   return { order, ...shown };
 }
 
-export function Intro({ stops, ready, reopened, leaving, onChoose }: Props) {
+export function Intro({ stops, ready, reopened, startTo, leaving, onChoose }: Props) {
   const [step, setStep] = useState<'title' | 'pick'>('title');
   const rootRef = useRef<HTMLDivElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
   const [bornOpen, setBornOpen] = useState(false);
   const backdrop = useBackdrops(ready);
+  const next = useCallback(() => {
+    if (startTo === 'view') onChoose({ type: 'close' });
+    else setStep('pick');
+  }, [startTo, onChoose]);
 
   // Beim Titel hält der Bildschirm selbst den Fokus, ohne Ring über „Starten“; dann steht er im Jahresfeld. Auf dem
   // Handy nicht im Feld, sonst schiebt sich die Tastatur über die Momente.
@@ -131,7 +137,7 @@ export function Intro({ stops, ready, reopened, leaving, onChoose }: Props) {
       if (leaving) return;
       if (e.key === 'Enter' && step === 'title' && !(e.target as HTMLElement).closest('button, a, input')) {
         e.preventDefault();
-        setStep('pick');
+        next();
         return;
       }
       if (e.key !== 'Escape') return;
@@ -141,7 +147,7 @@ export function Intro({ stops, ready, reopened, leaving, onChoose }: Props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, bornOpen, leaving, onChoose]);
+  }, [step, bornOpen, leaving, onChoose, next]);
 
   const close = reopened && (
     <button type="button" className="intro-close" onClick={() => onChoose({ type: 'close' })}>
@@ -163,7 +169,7 @@ export function Intro({ stops, ready, reopened, leaving, onChoose }: Props) {
     >
       {step === 'title' ? (
         // Ein Klick irgendwo führt weiter; der Knopf ist der Weg für Tastatur und Vorleser
-        <div className="intro-step intro-title" onClick={() => setStep('pick')}>
+        <div className="intro-step intro-title" onClick={next}>
           <div className="intro-bg" aria-hidden="true">
             {backdrop.order.map((y) => (
               <img
@@ -192,7 +198,7 @@ export function Intro({ stops, ready, reopened, leaving, onChoose }: Props) {
               className="intro-start"
               onClick={(e) => {
                 e.stopPropagation();
-                setStep('pick');
+                next();
               }}
             >
               {tx('Starten', 'Start')}

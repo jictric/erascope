@@ -40,6 +40,10 @@ for (const year of YEARS) {
   });
   const page = await context.newPage();
   await page.goto(`${BASE}/?lang=en&year=${year}`);
+  // Der Startbildschirm steht vor jeder Karte
+  await page.locator('.intro').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.intro').waitFor({ state: 'detached' });
   await page.locator('.year-count').waitFor();
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForTimeout(800);

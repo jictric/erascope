@@ -252,8 +252,8 @@ Laptop first; iPad and phone follow in each item.
       landing, the fall of the Berlin Wall, the internet, the end of the Second World War, each at its
       place), a hint that leads to one first action, a calm loading screen with the logo. (M) The start
       screen is done, chosen by the owner from three mockups: on every load and reload a big title over six
-      fading world maps, one click, then the year with six moments, the tour, the lifetime and search; shared
-      links skip it, the name brings it back, and it stands while the data loads. Its hint greets in the
+      fading world maps, one click, then the year with six moments, the tour, the lifetime and search; a shared
+      link shows the title too and its click opens the shared view, the name brings it back, and it stands while the data loads. Its hint greets in the
       chosen year. Open: the curated cards for the present.
 - [ ] **Top bar** as described under [Features](#features): name and year, search, "Entdecken",
       settings. (M)

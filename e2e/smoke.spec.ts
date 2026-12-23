@@ -3,14 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 // Die Hauptwege durch Erascope, so wie jemand sie zum ersten Mal geht
 
 /**
- * Öffnet Erascope und wartet, bis die Karte steht; Fehler auf der Seite lassen den Test scheitern. Ohne Jahr in der
- * Adresse steht der Startbildschirm davor, Escape führt an ihm vorbei zur Karte (e2e/intro.spec.ts prüft ihn).
+ * Öffnet Erascope und wartet, bis die Karte steht; Fehler auf der Seite lassen den Test scheitern. Vor jeder Karte
+ * steht der Startbildschirm, Escape führt an ihm vorbei (e2e/intro.spec.ts prüft ihn).
  */
 async function open(page: Page, query = '') {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`/?lang=de${query}`);
-  if (!query) await skipIntro(page);
+  await skipIntro(page);
   await expect(page.locator('canvas').first()).toBeVisible();
   await expect(page.locator('.year-count')).toContainText(/Staaten/);
   return errors;
@@ -98,6 +98,7 @@ test('Escape schließt das Panel auch nach einem Klick auf einen Reiter', async 
 test('Ohne Verbindung: eine Meldung und ein zweiter Versuch, der klappt', async ({ page }) => {
   await page.route('**/data/polities.json', (route) => route.abort('internetdisconnected'));
   await page.goto('/?lang=de&year=2024');
+  await skipIntro(page);
   await expect(page.getByRole('alert')).toContainText('Die Karte konnte nicht geladen werden');
   await expect(page.getByRole('alert')).toContainText('keine Verbindung');
   await page.unroute('**/data/polities.json');

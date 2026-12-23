@@ -21,8 +21,8 @@ const SIZES = {
 };
 
 /**
- * Ansicht: Adresse, dann optionale Schritte; panel = auf dem Handy das Sheet ganz öffnen. Ohne Adresse steht der
- * Startbildschirm davor: intro zeigt ihn (title oder pick), sonst wird er geschlossen.
+ * Ansicht: Adresse, dann optionale Schritte; panel = auf dem Handy das Sheet ganz öffnen. Vor jeder Ansicht steht
+ * der Startbildschirm: intro zeigt ihn (title oder pick), sonst wird er geschlossen.
  */
 const VIEWS = [
   { id: 'intro', query: '', intro: 'title' },
@@ -77,11 +77,9 @@ for (const [size, options] of Object.entries(SIZES)) {
         await context.close();
         continue;
       }
-      if (!view.query) {
-        await page.locator('.intro').waitFor();
-        await page.keyboard.press('Escape');
-        await page.locator('.intro').waitFor({ state: 'detached' });
-      }
+      await page.locator('.intro').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.intro').waitFor({ state: 'detached' });
       await page.locator('.year-count').waitFor();
       await page.waitForLoadState('networkidle').catch(() => {});
       const phone = size === 'phone';

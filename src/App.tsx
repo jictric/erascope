@@ -5,7 +5,7 @@ import { worldStops } from './lib/documentary';
 import { epoch as epochById, epochHighlights } from './lib/epochs';
 import { foundSelection, foundYear, type Found } from './lib/find';
 import { civ as civById, ref as refById, refWhen, t, type LonLat } from './lib/history';
-import { tx } from './lib/lang';
+import { LANG_SWITCHED_KEY, tx } from './lib/lang';
 import { eventIn, lifeEvents } from './lib/lifetime';
 import { placeRulers, rulerIn } from './lib/place';
 import { loadPlaces } from './lib/placenames';
@@ -60,21 +60,36 @@ const landPanelWidth = (vw: number) => Math.min(360, Math.round(vw * 0.46));
 
 const HINT_KEY = 'erascope:hint-seen';
 const MOMENTS_KEY = 'erascope:moments';
-/** Sitzung: Der Startbildschirm ist offen. Ein Sprachwechsel lädt neu und soll dort wieder ankommen. */
+/** Sitzung: Der Startbildschirm ist offen, und wohin „Starten“ führt. Ein Sprachwechsel lädt neu und kommt dort wieder an. */
 const INTRO_KEY = 'erascope:intro';
 /** So lange blendet der Startbildschirm aus, nachdem jemand gewählt hat. */
 const INTRO_FADE_MS = 280;
 
-/** Beginnt Erascope mit dem Startbildschirm? Bei jedem Laden, außer ein geteilter Link wird frisch geöffnet. */
-function introAtStart(): boolean {
-  let pending = false;
+/** Wohin „Starten“ führt: zur Frage nach dem Jahr, oder bei einem frisch geöffneten geteilten Link zur Ansicht. */
+type IntroTo = 'pick' | 'view';
+
+/**
+ * Wie Erascope beginnt, einmal je Laden ermittelt: StrictMode ruft Initialisierer doppelt auf, und das Merkzeichen
+ * des Sprachwechsels gilt nur für dieses eine Laden.
+ */
+let atStart: { intro: boolean; to: IntroTo } | undefined;
+function introAtStart() {
+  if (atStart) return atStart;
+  let pending: string | null = null;
+  let switched = false;
   try {
-    pending = sessionStorage.getItem(INTRO_KEY) === '1';
+    switched = sessionStorage.getItem(LANG_SWITCHED_KEY) === '1';
+    sessionStorage.removeItem(LANG_SWITCHED_KEY);
+    // Nur ein Sprachwechsel kehrt zum offenen Startbildschirm zurück; sonst ist das Merkzeichen von früher
+    if (switched) pending = sessionStorage.getItem(INTRO_KEY);
   } catch {
-    // Ohne Speicher zählt nur die Art des Ladens
+    // Ohne Speicher beginnt jedes Laden mit dem Startbildschirm
   }
   const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-  return startsWithIntro({ shared: isSharedLink(), reload: nav?.type === 'reload', pending });
+  const to: IntroTo =
+    pending === 'pick' || pending === 'view' ? pending : isSharedLink() && nav?.type !== 'reload' ? 'view' : 'pick';
+  atStart = { intro: startsWithIntro({ switched, pending: pending !== null }), to };
+  return atStart;
 }
 
 /** Suchfeld und Schalter oben neben der Jahresanzeige. */
@@ -137,7 +152,10 @@ export default function App() {
   }, [selection]);
   const [camera, setCamera] = useState<CameraRequest>({ seq: 0, target: 'world' });
   // Startbildschirm: offen beim Laden, über das Logo zurückgeholt, nach einer Wahl am Ausblenden, oder weg
-  const [intro, setIntro] = useState<'open' | 'reopened' | 'leaving' | null>(() => (introAtStart() ? 'open' : null));
+  const [intro, setIntro] = useState<'open' | 'reopened' | 'leaving' | null>(() =>
+    introAtStart().intro ? 'open' : null,
+  );
+  const [introTo, setIntroTo] = useState<IntroTo>(() => introAtStart().to);
   const introOpen = intro === 'open' || intro === 'reopened';
   const introOpenRef = useRef(introOpen);
   introOpenRef.current = introOpen;
@@ -221,12 +239,12 @@ export default function App() {
   // Startbildschirm: Die Sitzung merkt sich, dass er offen ist, damit ein Sprachwechsel dort wieder ankommt
   useEffect(() => {
     try {
-      if (introOpen) sessionStorage.setItem(INTRO_KEY, '1');
+      if (introOpen) sessionStorage.setItem(INTRO_KEY, introTo);
       else sessionStorage.removeItem(INTRO_KEY);
     } catch {
       // Ohne Speicher landet ein Sprachwechsel auf dem Startbildschirm auf der Karte
     }
-  }, [introOpen]);
+  }, [introOpen, introTo]);
 
   useEffect(() => {
     if (intro !== 'leaving') return;
@@ -241,6 +259,7 @@ export default function App() {
 
   const reopenIntro = useCallback(() => {
     stopTour();
+    setIntroTo('pick');
     setIntro('reopened');
   }, [stopTour]);
 
@@ -893,6 +912,7 @@ export default function App() {
           stops={introStops}
           ready={Boolean(atlas)}
           reopened={intro === 'reopened'}
+          startTo={introTo}
           leaving={intro === 'leaving'}
           onChoose={chooseIntro}
         />
